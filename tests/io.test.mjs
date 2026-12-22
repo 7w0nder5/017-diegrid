@@ -134,6 +134,12 @@ test('packed input words follow the Synthesizable Verilog bus order',()=>{
   assert.match(outputWords(rows),/^[a-f0-9]{13}\n$/)
 })
 const cli=(...args)=>execFileSync(process.execPath,['cli.mjs',...args],{encoding:'utf8'})
+test('CLI list includes the exact bilingual example metadata and rejects extra operands',()=>{
+  const entries=JSON.parse(cli('list'))
+  assert.deepEqual(entries,cases)
+  assert.deepEqual(Object.keys(entries[0]),['id','page','seed','strategy','zh','en'])
+  assert.notEqual(spawnSync(process.execPath,['cli.mjs','list','unused']).status,0)
+})
 test('CLI deterministic generation, report, fit and replay',()=>{
   assert.deepEqual(JSON.parse(cli('seed','17001382')),preset())
   const r=JSON.parse(cli('report','examples/protect.json'))

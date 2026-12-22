@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto'
 import { evidence } from '../src/evidence.mjs'
 import { fingerprint } from './runlog.mjs'
 import { verifyRun } from './endurance-check.mjs'
+import { verifyScreens } from './screens.mjs'
 import { cases, preset, writeProject } from '../src/project.mjs'
 import { pulseDesign, pulseRun, pulseSteps, strategies } from '../src/pulse.mjs'
 import { peakBounds, decide } from '../src/enclosure.mjs'
@@ -266,14 +267,16 @@ assert.ok(script && site.includes('sha256-'+sha(script[1],'base64')))
 assert.ok(!site.includes('<script src=') && !site.includes('__SCRIPT_HASH__'))
 if(!progress) {
   const screen=boundReport('browser')
-  assert.equal(screen.errors.length,0)
-  assert.equal(screen.pages.length,25)
-  assert.equal(screen.sweeps.length,4)
-  assert.deepEqual(screen.cases,cases.map(c=>c.id))
+  verifyScreens(screen,evidence.timing)
   for(const [key,value] of Object.entries(screen.shots)) assert.equal(sha(readFileSync('docs/'+key+'.png')),value)
   const r=verifyRun('validation/seven-hours')
   assert.deepEqual(evidence['seven-hours'],{config:json('seven-hours/config'),...json('seven-hours/summary')})
-  assert.equal(evidence.minutes.length,r.minutes)
+  const samples=read('validation/seven-hours/minutes.jsonl').trim().split('\n').map(line=>{
+    const {draws,seconds,cpuSeconds,rssMiB,pass}=JSON.parse(line)
+    return [draws,seconds,cpuSeconds,rssMiB,...pass]
+  })
+  assert.equal(samples.length,r.minutes)
+  assert.deepEqual(evidence.minutes,samples)
   console.log('Continuous run',r)
 }
 console.log(progress?'Intermediate checks':'Release gate passed',finished.join(', '))

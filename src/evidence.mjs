@@ -309,7 +309,7 @@ export const evidence={
   "mismatches": 0
  },
  "decimal": {
-  "startUtc": "2026-12-22T08:25:52.243+00:00",
+  "startUtc": "2026-12-22T09:58:48.748+00:00",
   "python": "3.12.12",
   "inputs": {
    "validation/decimal_peak.py": "b61616f270e315a1cc48a5dfb847ba467819199b768ed849bb8f74755dff3d0e",
@@ -317,10 +317,10 @@ export const evidence={
    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
    "src/project.mjs": "1304c26eeca843f44bb9da5b09d1b059ba798251dbc919f01f9891e102e24407",
-   "cli.mjs": "9a1d882aea28d833c449135a88b4a9b19c6102f5bacbc3a12d197eacde1b2f63"
+   "cli.mjs": "f01096536bac000653c7144ec58efa78eaa1c137557e831ec33867d1fc8c3ce7"
   },
-  "seconds": 12.6873065999971,
-  "utc": "2026-12-22T08:26:04.930+00:00",
+  "seconds": 10.48426909999398,
+  "utc": "2026-12-22T09:58:59.232+00:00",
   "rows": [
    {
     "seed": 17049347,

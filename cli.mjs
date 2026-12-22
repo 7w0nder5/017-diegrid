@@ -18,7 +18,7 @@ import { spiceDeck } from './src/spice.mjs'
 import { thermalReplay } from './src/probes.mjs'
 
 const usage=`DieGrid 1.0 | node cli.mjs ACTION [PROJECT] [INPUT]
-list                         built-in IDs
+list                         example metadata including IDs and default views
 project ID                   export JSON
 seed UINT32                  generate JSON from a reproducible seed
 report PROJECT               electrical, AC, mesh and thermal JSON
@@ -51,7 +51,10 @@ function read(name,max) {
 function run(args) {
   const [action,file,other]=args
   if(!action || action==='--help') return usage+'\n'
-  if(action==='list') return cases
+  if(action==='list') {
+    check(args.length===1,'list takes no arguments')
+    return cases
+  }
   check(args.length===(['fit','replay'].includes(action)?3:2),'Argument count. Use --help')
   if(action==='seed') {
     check(/^(0|[1-9]\d{0,9})$/.test(file),'Expected decimal seed')
