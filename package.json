@@ -1,0 +1,9 @@
+{
+  "name": "diegrid",
+  "version": "1.0.0",
+  "description": "Coupled power delivery and thermal analysis for chiplet packages",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {"test":"node --test","build":"node tools/build.mjs","examples":"node tools/examples.mjs","audit":"node validation/audit.mjs"}
+}
