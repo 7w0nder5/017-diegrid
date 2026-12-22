@@ -1,0 +1,22 @@
+{
+  "mode": "--seconds",
+  "target": 25260,
+  "first": 17000001,
+  "strategies": [
+    "sync",
+    "spread",
+    "bank",
+    "both"
+  ],
+  "limitMv": 80,
+  "stepPs": 20,
+  "steps": 1024,
+  "refineEvery": 16,
+  "node": "v24.22.0",
+  "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+    "validation/endurance.mjs": "dcf2946cb5de4138de9012ff6238748d3d7209a4502c968399273ce8df5a4029"
+  },
+  "startUtc": "2026-12-22T05:59:50.676Z"
+}

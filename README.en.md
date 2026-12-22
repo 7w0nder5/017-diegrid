@@ -26,6 +26,8 @@ Choose one of 23 editable experiments, then explore the 25 views. Focus a graph 
 
 ## What the experiments show
 
+The continuous run lasted **7 hours and 1 minute** and covered 9,855,322 matched designs, 41,885,116 solves and 45,413,318,656 time steps. At a 20 ps sampling step, adding the two capacitors to synchronously launched loads rescued 5,584,696 designs while pushing 5,882 previously passing designs above the 80 mV limit. The opening experiment illustrates the latter group.
+
 - **Sampling changes decisions.** Comparing 1,048,576 designs under four strategies produced 440 false passes and 464 false rejects at a 20 ps midpoint step. [Follow-up calculations](validation/threshold/summary.json) and an [independent decimal solver](validation/decimal.json) resolved the two closest cases.
 - **A corner objective can hurt independent trials.** With 256 tolerance draws per design and 8,192 nominal designs, minimizing the nominal peak produced 212,582 violations. Minimizing the worst of nine correlated corners produced 231,985. Both groups used the same 2,097,152 holdout draws. [Part selection data](validation/parts/summary.json)
 - **Fewer sustained violations cost service.** Across 65,536 paired electrothermal scenarios the number of frames above 80 mV fell from 2,673,692 to 42,643. Mean dynamic demand served fell from 100% to 88.59%. A single excursion can precede the corrective action. [Feedback data](validation/control/summary.json)

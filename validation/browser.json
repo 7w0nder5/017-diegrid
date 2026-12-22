@@ -1,0 +1,114 @@
+{
+  "startUtc": "2026-12-22T13:02:41.320+00:00",
+  "inputs": {
+    "docs/index.html": "7723d04143ac4cc272c4bab12cfe413e39e42ec91b417983e1a53b40c296714d",
+    "validation/browser.py": "a33f27a9896155dff1fd1a8fd7cea0bfd216c5737bfeaf760969b2f81d931d44"
+  },
+  "python": "3.12.12",
+  "playwright": "1.66.1",
+  "offline": true,
+  "shots": {
+    "overview": "cadbef9b012e30a732fd908c0e2c232802ce54aa24cf8024e01d04e07d7769ba",
+    "bounds": "a81ff510bcbb282a674330570eb993a0b4725c5a8cca890bc9cdb79e77672447",
+    "fourier": "1cda124e01d3db8f601364189aac35657e376b2764436efcc5749a74f5ece1ab",
+    "placement": "0d17f86248dea44e789271acab3271da56024f19741abcc2b1240f295ce0ba94",
+    "plane": "c8551d79a358201e063456362305769dd2c94e423e2865d00bd25dff84af052e",
+    "heat": "e02e8475c8ca607c03131d9231b01e0c78334011c0b44127731deb161fb3cb7b",
+    "feedback": "4a8a41c89b702ab60a5d73dfab55a3fa10bda9e7f9d4863b683f88a8df060883",
+    "sensing": "d416c07ba1b0ddc407eda8559b4df314c391ebddc9129769b213f5594258469a",
+    "fit": "dfd8847240fa7594260aec5a960928a62071acf1f3f028b07ee86d320341c543",
+    "validation": "a307c051391688bfde721fd82cf50ecb0bf8051f462a7efbad009fa82857e469",
+    "english": "395768f5a91ec994c4b904b08af1d14ca97c84b8eb59c8e3622b59184602a78c",
+    "mobile": "81fd67ef5be71f471de4420973c9d36e91b613591bc7056cb5ad870f901cc1d7"
+  },
+  "sweeps": [
+    {
+      "width": 1440,
+      "language": "zh-CN",
+      "views": 25
+    },
+    {
+      "width": 1280,
+      "language": "en",
+      "views": 25
+    },
+    {
+      "width": 390,
+      "language": "en",
+      "views": 25
+    },
+    {
+      "width": 360,
+      "language": "zh-CN",
+      "views": 25
+    }
+  ],
+  "edge": "159.0.4402.72",
+  "cases": [
+    "reversal",
+    "rescue",
+    "miss",
+    "reject",
+    "skew",
+    "recover",
+    "transfer",
+    "matrix",
+    "align",
+    "ring",
+    "extract",
+    "budget",
+    "redesign",
+    "crowding",
+    "pads",
+    "open",
+    "hot",
+    "cool",
+    "leak",
+    "protect",
+    "fault",
+    "ev6",
+    "capture"
+  ],
+  "pages": [
+    "page-overview",
+    "page-project",
+    "page-report",
+    "page-scope",
+    "page-bounds",
+    "page-schedule",
+    "page-sweep",
+    "page-matrix",
+    "page-phase",
+    "page-fourier",
+    "page-parts",
+    "page-mesh",
+    "page-placement",
+    "page-outage",
+    "page-thermal",
+    "page-transient",
+    "page-fixed",
+    "page-loop",
+    "page-guard",
+    "page-sensors",
+    "page-workload",
+    "page-capture",
+    "page-fit",
+    "page-spice",
+    "page-evidence"
+  ],
+  "replayed": [
+    "frozen-0-firstRegression",
+    "frozen-0-largestBenefit",
+    "frozen-1-firstRegression",
+    "frozen-1-largestBenefit"
+  ],
+  "wavePeakMv": [
+    80.10884006259171,
+    195.2172188963035,
+    80.94101264032345,
+    75.22202685922213
+  ],
+  "seconds": 50.75073360001261,
+  "utc": "2026-12-22T13:03:32.071+00:00",
+  "errors": []
+}

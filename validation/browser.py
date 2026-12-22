@@ -60,6 +60,7 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
         good(key)
     def shot(key):
         good(key)
+        pg.wait_for_function("()=>!document.querySelector('#status').textContent.trim()")
         pg.evaluate("window.scrollTo(0,0)")
         pg.mouse.move(1,1)
         dest=target/(key+'.png')
@@ -234,10 +235,14 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     assert json.loads(save('project'))==json.loads((root/'examples/reversal.json').read_text('utf8'))
     click('exports')
     assert json.loads(save('report'))['source']['draw']['seed']==17001382
+    goto('reversal')
     click('page-evidence')
     evidence=json.loads(save('evidence'))
     assert 'metrology' in evidence
     assert evidence['timing']['schedules']==75628544
+    assert len(evidence['minutes'])==421
+    assert f"{evidence['seven-hours']['draws']:,}" in pg.locator('#view').inner_text()
+    assert f"{evidence['seven-hours']['runs']:,}" in pg.locator('#view').inner_text()
     click('notice')
     assert 'HotSpot' in pg.locator('dialog').inner_text()
     click('close')
