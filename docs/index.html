@@ -1,0 +1,3893 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-Z9W9Jb0uYbpOvCga4LLSbf8LTdoy9wzXjjKPJvSbdjE='; base-uri 'none'; form-action 'none'">
+<meta name="description" content="DieGrid · 多芯粒封装供电完整性、热扩散与闭环保护实验台。Offline power integrity and electrothermal design lab for chiplet packages.">
+<title>DieGrid 017 · Chiplet Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310303e'/%3E%3Cpath fill='%237be4c1' d='M5 5h10v10H5zM17 5h10v10H17zM5 17h10v10H5z'/%3E%3Cpath fill='%23efad5b' d='M17 17h10v10H17z'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--ink:#142e3a;--sub:#546b78;--teal:#006f66;--accent:#188b78;--edge:#dce4e6;--wash:#f1f5f6;--paper:#fff;--orange:#ae411f;--nav:#122c39;--g:clamp(14px,1.6vw,26px);--side:210px;font-family:Inter,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);background:var(--wash);font-size:14px;line-height:1.55;scroll-padding:86px}
+body,h1,h2,h3,p,figure,fieldset{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button,a,select,input{touch-action:manipulation}
+button,.control select,.control input{background:white;border:1px solid #ccd8dd;border-radius:7px;min-height:36px;padding:7px 12px;line-height:1.35}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;transition:background .14s,color .14s,border-color .14s}
+button:hover{border-color:var(--accent);color:var(--teal);background:#f1fcf9}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--teal);border-color:var(--teal);color:white}
+button.primary:hover{background:#005a54}
+button.textlink{background:none;color:var(--teal);border:0;padding:4px 0;min-height:26px}
+button.textlink:hover{text-decoration:underline}
+button.iconbtn{padding:7px 8px}
+button.mini{padding:3px 8px;min-height:28px;font-size:12px}
+button.active,.active:hover{background:#e4f5f1;border-color:#97cec2;color:#005c51}
+a{color:var(--teal);text-underline-offset:3px}
+:focus-visible{outline:3px solid #e0882b;outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block;max-width:100%}
+.icon{width:17px;height:17px;display:inline-block;flex:none;vertical-align:middle}
+.skip{position:fixed;top:-90px;left:10px;background:white;padding:6px;z-index:30}
+.skip:focus{top:8px}
+#side{width:var(--side);position:fixed;inset:0 auto 0 0;z-index:12;background:var(--nav);color:#e9faf9;display:flex;flex-direction:column}
+.identity{height:71px;flex:none;display:flex;gap:12px;align-items:center;padding:0 23px;border-bottom:1px solid #ffffff14;letter-spacing:-.7px;font-size:22px;font-weight:700}
+.identity svg{width:31px;height:31px}
+.identity small{font-size:11px;line-height:1;padding:4px 5px;border:1px solid #52717e;color:#acccd2;letter-spacing:.6px;border-radius:5px;font-family:monospace;margin-left:auto}
+#side nav{overflow:auto;padding:4px 12px 24px;scrollbar-width:thin;scrollbar-color:#3f5d6a transparent;overscroll-behavior:contain}
+.group{display:flex;align-items:center;gap:8px;margin:20px 10px 6px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#97b8c3;font-weight:600}
+.group svg{width:15px;height:15px}
+#side nav button{width:100%;justify-content:flex-start;min-height:34px;border:0;gap:13px;padding:7px 11px;color:#d1dde3;background:transparent;font-weight:400;text-align:left;font-size:13px}
+#side nav button:hover{background:#ffffff0d}
+#side nav button.active{background:#20505a;color:#a8f6dc;font-weight:650;box-shadow:inset 3px 0 #69dac0}
+#side nav button small{width:17px;font:11px ui-monospace,Consolas,monospace;opacity:.78;color:#9fbac3}
+#side nav button.active small{color:#a8f6dc}
+.bottom{border-top:1px solid #ffffff17;padding:14px 22px;display:flex;align-items:center;gap:9px;font:11px Consolas,monospace;color:#b3cbd2}
+.bottom b{margin-left:auto;letter-spacing:.8px;font-weight:400}
+#shell{margin-left:var(--side)}
+header{min-height:71px;border-bottom:1px solid var(--edge);background:white;padding:12px var(--g);display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:7}
+header .control{flex-direction:row;align-items:center;gap:12px}
+header .control span{font-size:13px}
+header .control select{background:#f6f9fa;font-weight:600;min-width:258px;max-width:370px}
+.grow{flex:1}
+.mobile{display:none}
+main,footer{padding:0 var(--g);max-width:1700px;margin:auto}
+main:focus{outline:none}
+footer{display:flex;justify-content:space-between;gap:14px;color:var(--sub);font-size:12px;margin-top:24px;padding-bottom:25px}
+#heading{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin:23px 0 18px}
+h1{font-size:clamp(23px,2.05vw,34px);line-height:1.25;letter-spacing:-.6px;font-weight:700}
+h2{font-size:16px;line-height:1.35;letter-spacing:-.1px;font-weight:650}
+h3{font-size:14px;margin-bottom:8px}
+.kicker{font:600 11px/1.45 Consolas,monospace;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:6px;color:var(--teal)}
+.caption{font-size:13px;color:var(--sub);line-height:1.65;margin:9px 0}
+#heading .caption{margin:6px 0 0;max-width:74ch}
+#view{display:grid;gap:16px;min-width:0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:white;border:1px solid var(--edge);border-radius:12px;box-shadow:0 2px 5px #24425904}
+.metric{position:relative;padding:16px clamp(13px,1.5vw,24px);display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.metric+.metric:before{content:"";background:var(--edge);width:1px;position:absolute;left:0;top:18px;bottom:18px}
+.metric span{font-weight:500;font-size:13px;color:var(--sub)}
+.metric strong{font:600 clamp(20px,1.95vw,32px)/1.32 "Segoe UI",sans-serif;letter-spacing:-.7px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.metric small{font-size:12px;color:var(--sub);font-weight:400;letter-spacing:normal}
+.metric strong small{margin-left:5px;font-weight:500;font-size:13px}
+.metric.pass strong,.text-good{color:var(--teal)}
+.metric.fail strong,.text-bad{color:var(--orange)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.c12{grid-column:span 12}.c9{grid-column:span 9}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
+.card{padding:18px 20px;background:var(--paper);border:1px solid var(--edge);border-radius:12px;min-width:0;box-shadow:0 2px 5px #24425904;overflow:hidden}
+.cardhead,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cardhead{min-height:26px;margin-bottom:14px}
+.cardhead .control{flex-direction:row;align-items:center;gap:9px}
+.cardhead .control select{min-height:32px;padding:5px}
+.card .row+.row{margin-top:11px}
+.badge{display:inline-flex;align-items:center;font:600 12px/1.3 "Segoe UI","Microsoft YaHei UI",sans-serif;padding:4px 8px;border-radius:5px;white-space:nowrap;background:#edf2f5;color:#3d5869}
+.badge.pass{background:#dff5ed;color:#066452}
+.badge.fail{background:#ffebe2;color:#a43c1c}
+.badge.open{background:#fcf2ce;color:#815720}
+.note{font-size:13px;line-height:1.75;color:#295856;background:#e8f5f2;border-left:3px solid #35a38c;border-radius:5px;padding:11px 15px;margin-top:13px}
+.note:first-child{margin-top:0}
+.note.warn,#alert{background:#fff2e9;color:#8f351a;border-color:#d87044}
+#alert{padding:12px 16px;margin-top:16px;border-left:3px solid #dd613c;border-radius:5px;overflow-wrap:anywhere}
+.controls{display:flex;gap:12px 16px;align-items:flex-end;flex-wrap:wrap}
+.controls+.controls,.controls+button{margin-top:15px}
+.control,.slider{display:flex;flex-direction:column;gap:4px;font-weight:500;max-width:100%;min-width:0}
+.control span,.slider span{color:var(--sub);font-size:12px}
+.control input,.control select{font-size:13px;max-width:100%;min-width:95px;font-variant-numeric:tabular-nums}
+.control input{width:118px}
+.slider{min-width:135px;flex:1}
+.slider span{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.slider b{font-family:Consolas,monospace;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--teal);margin:8px 0}
+.radio{background:#e2eaed;display:inline-flex;align-items:center;gap:2px;border-radius:8px;padding:3px;flex-wrap:wrap}
+.radio button{background:none;border:none;min-height:32px;font-weight:500;color:#47606c;padding:6px 13px}
+.radio button:hover{background:#eaf2f2}
+.radio button.active{background:white;color:var(--teal);box-shadow:0 1px 3px #112f4019;font-weight:650}
+.dot{display:inline-block;vertical-align:middle;margin-right:6px;width:9px;height:9px;border-radius:50%}
+.scroll{overflow:auto;max-height:425px}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid #e9eef0;font-weight:400}
+thead th{background:#f5f8f9;color:var(--sub);font-size:12px;position:sticky;top:0;z-index:1;font-weight:500}
+tbody th,thead th:first-child{text-align:left}
+tbody tr:hover{background:#f3faf8}
+tbody tr:last-child>*{border:0}
+td{font-family:Consolas,"Microsoft YaHei UI",monospace}
+td button{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif}
+.dark{background:#102e3d;color:#fff;border-color:#153745;position:relative;display:flex;flex-direction:column}
+.dark .cardhead,.dark .row{position:relative;z-index:1}
+.dark .caption{color:#b6d4da}
+.dark .badge{background:#244b57;color:#abdfd5;letter-spacing:.5px;font-family:Consolas,monospace}
+.dark button{background:#173c4a;border-color:#416573;color:#cedde1}
+.dark button.active,.dark button:hover{background:#235a60;color:#acffdf;border-color:#589d92}
+.package{width:calc(100% + 40px);max-width:none;margin:-15px -20px 3px;flex:1;max-height:380px;min-height:170px}
+.plot{position:relative;min-width:0}
+.plot svg,.scatter{width:100%;max-height:430px;overflow:visible}
+.plot svg{cursor:crosshair;touch-action:pan-y}
+.plot text,.scatter text{font:12px Consolas,"Microsoft YaHei UI",monospace;fill:#526b7a}
+.rule{stroke:#dae5e8}.gridline{stroke:#e9eff0}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;color:#435b68;font-size:12px;line-height:1.4;margin-bottom:7px}
+.tip{display:block;font-family:Consolas,"Microsoft YaHei UI",monospace;font-size:12px;color:var(--sub);min-height:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.field{max-width:405px;margin:0 auto}
+.field svg{width:100%;max-height:410px}
+.field figcaption{display:flex;align-items:center;gap:10px;font:12px Consolas,monospace}
+.field figcaption span{flex:1;height:9px;border-radius:4px;background:linear-gradient(90deg,#1b3e5f,#1e849a,#62c0ab,#f8de87,#e57444,#a22f3a)}
+.bars{display:grid;gap:15px;margin:12px 0 16px}
+.bars>div{display:grid;grid-template-columns:minmax(70px,auto) 1fr 87px;align-items:center;gap:10px;font-size:13px}
+.bars>div>div{background:#ecf1f2;height:9px;border-radius:3px;overflow:hidden}
+.bars i{display:block;height:100%}
+.bars b{text-align:right;font:13px Consolas,monospace}
+.tilemap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tilemap button{aspect-ratio:1.3;padding:2px;min-height:44px;flex-direction:column;font-size:17px;font-family:Consolas,monospace;gap:0}
+.tilemap small{font-size:11px}
+.tilemap button:hover,.tilemap button:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+.axes{display:grid;grid-template-columns:70px repeat(4,minmax(0,1fr));gap:5px;align-items:center;text-align:center;font-size:12px}
+.axes button{font:15px Consolas,monospace;border:none;min-height:52px}
+.axes button.active{outline:2px solid var(--ink);outline-offset:1px}
+.buttons{display:flex;gap:8px;flex-wrap:wrap}
+textarea{width:100%;min-height:360px;border:1px solid var(--edge);border-radius:5px;padding:12px;font:13px/1.6 Consolas,monospace;background:#f8fafb;color:var(--ink);resize:vertical}
+code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+dialog{border:0;padding:23px;background:white;color:var(--ink);width:min(92vw,640px);border-radius:14px;box-shadow:0 20px 60px #06253145}
+dialog::backdrop{background:#061d2880}
+dialog .buttons button{justify-content:flex-start}
+dialog h3{margin-top:18px}
+#status{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:20;background:#193745;color:#fff;padding:10px 18px;border-radius:9px;max-width:90vw;box-shadow:0 5px 22px #0e243224}
+#status:empty{display:none}
+@media(min-width:1500px){:root{--side:231px}#side nav button{min-height:38px;font-size:14px}.card{padding:22px 24px}.package{width:calc(100% + 48px);margin-left:-24px;margin-right:-24px}}
+@media(max-width:1230px){:root{--side:188px;--g:16px}.card{padding:15px}.identity{padding:0 15px;gap:8px}.grid{gap:12px}.package{width:calc(100% + 30px);margin-left:-15px;margin-right:-15px}header .control span,.toplabel{display:none}header .control select{min-width:210px}.metric strong{font-size:23px}.radio button{padding:6px 10px}.c4,.c5{grid-column:span 5}.c8,.c7{grid-column:span 7}.c4:nth-child(3):last-child{grid-column:span 12}}
+@media(max-width:1000px){:root{--side:0px}#side{display:none}.mobile{display:inline-flex}#side.open{display:flex;width:240px;box-shadow:0 0 0 100vw #0c222f85}.identity{height:60px}header{min-height:60px}.c3,.c4,.c5,.c6,.c7,.c8,.c9{grid-column:span 12}.metric{padding:13px}.package{max-height:325px}.dark .caption{margin:4px 0}.plot svg{max-height:none}}
+@media(max-width:650px){:root{--g:12px;font-size:13px}header{gap:6px;flex-wrap:wrap;padding:9px 12px}header .control{flex:1;max-width:none;min-width:0}header .control select{width:100%;min-width:0}header .grow,header .narrow,header button .label{display:none}header button{padding:7px 8px}button{min-height:38px}#heading{align-items:flex-start;margin:18px 0 12px;gap:10px}.kicker{font-size:10px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:12px;gap:1px}.metric strong{font-size:21px}.metric span,.metric small{font-size:11.5px}.metric:nth-child(3):before{display:none}.metric:nth-child(n+3){border-top:1px solid var(--edge)}.controls{gap:10px}.control input,.control select{width:100%;min-width:0}.controls .control{flex:1 1 110px}.radio{display:grid;grid-template-columns:repeat(2,1fr);width:100%}.radio button{min-height:36px}.card{padding:13px}.package{width:calc(100% + 26px);margin-left:-13px;margin-right:-13px}.cardhead{margin-bottom:11px}h2{font-size:15px}.tip{font-size:11px}.grid,#view{gap:12px}.plot text{font-size:15px}.plot svg{min-height:135px}.axes{grid-template-columns:49px repeat(4,minmax(0,1fr));font-size:11px}.axes button{font-size:12px;padding:2px}.buttons{gap:6px}.buttons button{font-size:12px}.scroll{max-height:335px}th,td{padding:8px}.cardhead .control{width:auto}footer{flex-direction:column}.field svg{max-height:350px}}
+@media print{#side,header,button,#status,.controls,.radio,footer,.skip{display:none!important}#shell{margin:0}main{padding:0}.scroll{overflow:visible;max-height:none}.card,.metrics{break-inside:avoid}.card{box-shadow:none}.grid{display:block}.card{margin:10px 0}body,:root{background:white}.metric strong{font-size:17px}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<a href="#workspace" class="skip">跳至工作区 · Skip to workspace</a>
+<aside id="side"></aside>
+<div id="shell">
+<header></header>
+<main tabindex="-1" id="workspace">
+<div id="alert" role="alert" hidden></div>
+<div id="heading"></div>
+<div id="view"></div>
+</main>
+<footer></footer>
+</div>
+<input type="file" id="file" hidden>
+<dialog id="modal"></dialog>
+<div id="status" role="status" aria-live="polite"></div>
+<noscript>请启用 JavaScript。 JavaScript is required for simulation.</noscript>
+<script>'use strict'
+const module0=(()=>{
+const numbers=new Map()
+const palette=['#007971','#385db2','#bd591b','#8555a4','#5e7480','#b62e55']
+const rails=['同步','错峰','去耦','联合']
+const englishRails=['Synchronous','Staggered','Decoupled','Combined']
+let en=false
+function language(english) {en=english}
+function L(zh,eng) {return en?eng:zh}
+function rail(k) {return L(rails,englishRails)[k]}
+function port(i) {return L(['计算 A','计算 B','存储','I/O'],['Compute A','Compute B','Memory','I/O'])[i]}
+function F(value,digits=2) {
+  if(!Number.isFinite(value)) return '—'
+  if(!numbers.has(digits)) numbers.set(digits,new Intl.NumberFormat('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits}))
+  return numbers.get(digits).format(value)
+}
+function N(value) {return F(value,0)}
+function percent(value,digits=1) {return F(value*100,digits)+'%'}
+function E(value) {
+  return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+}
+function icon(id) {
+  const paths={
+    home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    scope:'M2 12h4l3-9 5 18 3-9h5',
+    stack:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+    dial:'M3 18a10 10 0 1 1 18 0M12 14l4-6M12 15h.1',
+    edit:'M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11M9 4v4m9 2v4m-8 2v4',
+    chip:'M6 6h12v12H6zM10 10h4v4h-4zM9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3',
+    flame:'M10 2Q20 9 18 16a7 7 0 1 1-13-3l3-6 1 5q4-4 1-10z',
+    data:'M4 3h16v18H4zM8 8h8M8 12h8M8 16h5',
+    down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+    up:'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
+    next:'M4 12h15m-6-6 6 6-6 6',
+    globe:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18',
+    close:'M5 5l14 14M5 19 19 5',
+    reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+    menu:'M3 5h18M3 12h18M3 19h18',
+    magnify:'M4 10a6 6 0 1 0 12 0A6 6 0 1 0 4 10m10 4 6 6'
+  }
+  return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
+}
+function button(key,text,style='',extra='') {
+  return `<button type="button" data-action="${E(key)}" class="${style}" ${extra}>${text}</button>`
+}
+function go(page,text) {return button('page-'+page,text+icon('next'),'textlink')}
+function note(text,kind='') {return `<div class="note ${kind}">${text}</div>`}
+function badge(text,kind='') {return `<span class="badge ${kind}">${text}</span>`}
+function decision(state) {
+  const labels={pass:L('通过','Pass'),fail:L('越限','Over'),open:L('待细分','Unresolved')}
+  return badge(labels[state],state)
+}
+function card(title,body,span=12,extra='',style='') {
+  return `<section class="card c${span} ${style}"><div class="cardhead"><h2>${title}</h2>${extra}</div>${body}</section>`
+}
+function grid(...items) {return '<div class="grid">'+items.join('')+'</div>'}
+function metrics(items) {
+  return `<div class="metrics">${items.map(([label,value,unit='',caption='',kind=''])=>`<div class="metric ${kind}"><span>${label}</span><strong>${value}<small>${unit}</small></strong>${caption?`<small>${caption}</small>`:''}</div>`).join('')}</div>`
+}
+function table(head,rows,extra='') {
+  return `<div class="scroll" tabindex="0"><table class="${extra}"><thead><tr>${head.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map((x,i)=>i?'<td>'+x+'</td>':'<th scope="row">'+x+'</th>').join('')+'</tr>').join('')}</tbody></table></div>`
+}
+function select(field,title,value,options,extra='') {
+  return `<label class="control"><span>${title}</span><select data-field="${field}" ${extra}>${options.map(([key,label])=>`<option value="${E(key)}"${String(key)===String(value)?' selected':''}>${E(label)}</option>`).join('')}</select></label>`
+}
+function number(field,title,value,min,max,step='any') {
+  return `<label class="control"><span>${title}</span><input type="number" data-field="${field}" value="${value}" min="${min}" max="${max}" step="${step}"></label>`
+}
+function slider(field,title,value,min,max,step=1,unit='') {
+  return `<label class="slider"><span>${title} <b>${value} ${unit}</b></span><input type="range" data-field="${field}" value="${value}" min="${min}" max="${max}" step="${step}"></label>`
+}
+function controls(...items) {return '<div class="controls">'+items.join('')+'</div>'}
+function radio(field,value,pairs) {
+  return `<div class="radio">${pairs.map(([key,label])=>button('set-'+field+'-'+key,label,String(value)===String(key)?'active':'',`aria-pressed="${String(value)===String(key)}"`)).join('')}</div>`
+}
+function portOptions() {return [0,1,2,3].map(i=>[i,port(i)])}
+function portControl(focus) {return select('port',L('观测端','Sense'),focus.port,portOptions())}
+function driveControl(focus) {return select('drive',L('激励端','Drive'),focus.drive,portOptions())}
+function caption(s) {return `<p class="caption">${s}</p>`}
+function dot(i) {return `<i class="dot" style="background:${palette[i]}"></i>`}
+
+return {palette,rails,englishRails,language,L,rail,port,F,N,percent,E,icon,button,go,note,badge,decision,card,grid,metrics,table,select,number,slider,controls,radio,portOptions,portControl,driveControl,caption,dot}
+})()
+
+const module1=(()=>{
+// Voltage drop in mV relative to the ideal supply. A positive branch current
+// flows from a to b. The supply is -1, never an unknown in the nodal system.
+// Units: ps, mΩ, pH, nF, A. Stored perturbation energy is in fJ.
+function check(ok,message) {
+  if (!ok) throw new RangeError(message)
+}
+function limit(x,min,max,name,integer=false) {
+  check(Number.isFinite(x) && x>=min && x<=max && (!integer || Number.isSafeInteger(x)),name+' outside '+min+' to '+max)
+  return x
+}
+function shape(obj,keys,name) {
+  check(obj && typeof obj==='object' && !Array.isArray(obj) && Object.keys(obj).length===keys.length &&
+    keys.every(key=>Object.hasOwn(obj,key)),'Expected '+name+' fields '+keys.join(', '))
+}
+function random(seed) {
+  let s=limit(seed,0,4294967295,'seed',true)
+  return ()=>{
+    s=(s+0x9e3779b9)>>>0
+    let v=s
+    v=Math.imul(v^(v>>>16),0x21f0aaad)
+    v=Math.imul(v^(v>>>15),0x735a2d97)
+    return (((v^(v>>>15))>>>0)+.5)/4294967296
+  }
+}
+function vector(n,fn) {
+  return Array.from({length:n},(_,i)=>fn(i))
+}
+function network(caps,links) {
+  const n=limit(caps.length,1,128,'Node count',true)
+  const m=limit(links.length,1,1024,'Branch count',true)
+  const c=Float64Array.from(caps,x=>limit(x,.0001,1e6,'nF'))
+  const a=new Int32Array(m),b=new Int32Array(m),r=new Float64Array(m),l=new Float64Array(m)
+  const neighbors=vector(n+1,()=>[])
+  for(let k=0;k<m;k++) {
+    const edge=links[k]
+    shape(edge,['a','b','r','l'],'branch')
+    a[k]=limit(edge.a,-1,n-1,'a',true)
+    b[k]=limit(edge.b,0,n-1,'b',true)
+    check(a[k]!==b[k],'Self-loop')
+    r[k]=limit(edge.r,.0001,1e6,'mΩ')
+    l[k]=limit(edge.l,0,1e6,'pH')
+    neighbors[a[k]+1].push(b[k]+1)
+    neighbors[b[k]+1].push(a[k]+1)
+  }
+  const seen=new Set([0])
+  for (const k of seen) for (const j of neighbors[k]) seen.add(j)
+  check(seen.size===n+1,'Floating island')
+  return {n,m,a,b,r,l,c}
+}
+function factor(matrix,n) {
+  const f=matrix.slice()
+  for(let i=0;i<n;i++) for(let j=0;j<=i;j++) {
+    let x=f[i*n+j]
+    for(let k=0;k<j;k++) x-=f[i*n+k]*f[j*n+k]
+    if (i===j) {
+      check(x>0 && Number.isFinite(x),'Non-positive pivot '+i)
+      f[i*n+j]=Math.sqrt(x)
+    } else f[i*n+j]=x/f[j*n+j]
+  }
+  return x=>{
+    for(let i=0;i<n;i++) {
+      let s=x[i]
+      for(let k=0;k<i;k++) s-=f[i*n+k]*x[k]
+      x[i]=s/f[i*n+i]
+    }
+    for(let i=n-1;i>=0;i--) {
+      let s=x[i]
+      for(let k=i+1;k<n;k++) s-=f[k*n+i]*x[k]
+      x[i]=s/f[i*n+i]
+    }
+    return x
+  }
+}
+function stamp(A,n,i,j,g) {
+  A[j*n+j]+=g
+  if(i<0) return
+  A[i*n+i]+=g
+  A[i*n+j]-=g
+  A[j*n+i]-=g
+}
+function state(net) {
+  return {d:new Float64Array(net.n),i:new Float64Array(net.m)}
+}
+function dcSolver(net) {
+  const {n,m,a,b,r}=net,A=new Float64Array(n*n)
+  for(let k=0;k<m;k++) stamp(A,n,a[k],b[k],1/r[k])
+  const solve=factor(A,n)
+  return load=>{
+    check(load.length===n && load.every(Number.isFinite),'Expected one finite current per node')
+    const out=state(net)
+    out.d.set(load)
+    const d=solve(out.d)
+    for(let k=0;k<m;k++) out.i[k]=(d[b[k]]-(a[k]<0?0:d[a[k]]))/r[k]
+    return out
+  }
+}
+function stored(net,x) {
+  let sum=0
+  for(let j=0;j<net.n;j++) sum+=net.c[j]*x.d[j]**2
+  for(let k=0;k<net.m;k++) sum+=1000*net.l[k]*x.i[k]**2
+  return sum/2
+}
+
+// Implicit midpoint. Factor the Schur complement once for a fixed step.
+// load contains currents at the midpoint. Advance the caller-owned state.
+function integrator(net,ps) {
+  limit(ps,.0001,1e9,'Step ps')
+  const {n,m,c,a,b,r,l}=net
+  const A=new Float64Array(n*n),u=new Float64Array(n)
+  const K=c.map(x=>2*x/ps)
+  const G=new Float64Array(m),H=new Float64Array(m)
+  for(let j=0;j<n;j++) A[j*n+j]=K[j]
+  for(let k=0;k<m;k++) {
+    const h=2000*l[k]/ps
+    G[k]=1/(r[k]+h)
+    H[k]=h*G[k]
+    stamp(A,n,a[k],b[k],G[k])
+  }
+  const solve=factor(A,n)
+  return (x,load)=>{
+    const {d,i}=x
+    check(load.length===n && d.length===n && i.length===m,'Wrong state or load dimension')
+    for(let j=0;j<n;j++) {
+      check(Number.isFinite(load[j]),'Nonfinite current')
+      u[j]=K[j]*d[j]+load[j]
+    }
+    for(let k=0;k<m;k++) {
+      const f=H[k]*i[k]
+      if(a[k]>=0) u[a[k]]+=f
+      u[b[k]]-=f
+    }
+    solve(u)
+    for(let k=0;k<m;k++) {
+      const mid=H[k]*i[k]+G[k]*(u[b[k]]-(a[k]<0?0:u[a[k]]))
+      i[k]=2*mid-i[k]
+    }
+    for(let j=0;j<n;j++) d[j]=2*u[j]-d[j]
+    return x
+  }
+}
+
+return {check,limit,shape,random,vector,network,factor,stamp,state,dcSolver,stored,integrator}
+})()
+
+const module2=(()=>{
+const { L, F, N, E, palette, port }=module0
+const { vector }=module1
+
+const slots=[]
+function clearPlots() {slots.length=0}
+function tick(n) {
+  if(n===0) return '0'
+  if(Math.abs(n)<.001 || Math.abs(n)>=1e5) return n.toExponential(1)
+  return String(Number(n.toPrecision(4)))
+}
+function sampleIndices(values,max) {
+  if(values.length<=max) return vector(values.length,i=>i)
+  const step=Math.ceil(values.length*2/max),pick=[0]
+  for(let j=1;j<values.length-1;j+=step) {
+    let lo=j,hi=j
+    for(let i=j;i<Math.min(j+step,values.length-1);i++) {
+      if(values[i]<values[lo]) lo=i
+      if(values[i]>values[hi]) hi=i
+    }
+    pick.push(Math.min(lo,hi))
+    if(lo!==hi) pick.push(Math.max(lo,hi))
+  }
+  pick.push(values.length-1)
+  return pick
+}
+function line(x,curves,{unit='',axis='',threshold,log=false,height=265,width=720,marker,area=false,
+  steps=false,min,max,focus,precision=3}={}) {
+  const left=63,top=28,right=width-17,bottom=height-38,slot=slots.length
+  const low=log?Math.log10(x[0]):x[0],high=log?Math.log10(x.at(-1)):x.at(-1)
+  const px=v=>left+((log?Math.log10(v):v)-low)/(high-low||1)*(right-left)
+  const signals=curves.map(([name,v,color],i)=>({name,v,color:color||palette[i]}))
+  const all=signals.flatMap(q=>[Math.min(...q.v),Math.max(...q.v)])
+  if(threshold!==undefined) all.push(threshold)
+  let a=Math.min(...all),b=Math.max(...all)
+  const range=b-a||Math.abs(b)*.05||1
+  a=min??a-range*.09;b=max??b+range*.10
+  if(b<=a) b=a+1
+  const py=v=>bottom-(v-a)/(b-a)*(bottom-top)
+  let body=`<text x="8" y="15">${unit}</text><text x="${right}" y="${height-3}" text-anchor="end">${axis}</text>`
+  for(let i=0;i<5;i++) {
+    const value=a+i*(b-a)/4,y=py(value)
+    body+=`<path d="M${left} ${y}H${right}" class="rule"/><text x="${left-10}" y="${y+4}" text-anchor="end">${tick(value)}</text>`
+  }
+  const divisions=width>600?6:4
+  for(let i=0;i<=divisions;i++) {
+    const v=low+(high-low)*i/divisions,p=log?10**v:v,u=px(p)
+    body+=`<path d="M${u} ${bottom}V${top}" class="gridline"/><text x="${u}" y="${bottom+19}" text-anchor="${i===divisions?'end':i===0?'start':'middle'}">${tick(p)}</text>`
+  }
+  if(threshold!==undefined) {
+    const y=py(threshold)
+    body+=`<path d="M${left} ${y}H${right}" stroke="#c44b36" stroke-width="1.4" stroke-dasharray="5 4"/><text x="${right-3}" y="${y-5}" style="fill:#a03324" text-anchor="end">${threshold} ${unit}</text>`
+  }
+  for(const [j,q] of signals.entries()) {
+    const d=sampleIndices(q.v,1600).map((i,k)=>{
+      const xx=px(x[i]).toFixed(2),yy=py(q.v[i]).toFixed(2)
+      return !k?'M'+xx+' '+yy:steps?'H'+xx+'V'+yy:'L'+xx+' '+yy
+    }).join('')
+    if(area && j===0) body+=`<path d="${d} L${right} ${bottom}H${left}Z" fill="${q.color}" opacity=".08"/>`
+    body+=`<path d="${d}" fill="none" stroke="${q.color}" stroke-linejoin="round" stroke-width="${focus===j?2.9:1.9}" opacity="${focus==null||focus===j?1:.62}" vector-effect="non-scaling-stroke"/>`
+  }
+  if(marker!=null && marker>=x[0] && marker<=x.at(-1))
+    body+=`<path d="M${px(marker)} ${top}V${bottom}" stroke="#6b7c89" stroke-dasharray="3 3"/>`
+  slots.push({x,signals,px,py,axis,unit,precision,width,left,right,index:0})
+  const title=signals.map(q=>q.name).join(' / ')+' · '+unit+' · '+axis
+  const legend=signals.map(q=>`<span><i class="dot" style="background:${q.color}"></i>${E(q.name)}</span>`).join('')
+  return `<div class="plot" data-slot="${slot}"><div class="legend">${legend}</div>
+    <svg viewBox="0 0 ${width} ${height}" tabindex="0" role="slider" aria-label="${E(title)}" aria-valuemin="0" aria-valuemax="${x.length-1}" aria-valuenow="0">
+      <title>${E(title)}</title>${body}<g class="cursor" visibility="hidden"><path stroke="#445d6d" d="M0 ${top}V${bottom}"/></g></svg>
+    <output class="tip"></output></div>`
+}
+function bindPlots(root) {
+  for(const el of root.querySelectorAll('[data-slot]')) {
+    const v=slots[+el.dataset.slot],svg=el.querySelector('svg'),cursor=svg.querySelector('.cursor')
+    const tip=el.querySelector('output')
+    const update=i=>{
+      v.index=Math.max(0,Math.min(i,v.x.length-1))
+      const xx=v.px(v.x[v.index])
+      cursor.setAttribute('visibility','visible')
+      cursor.setAttribute('transform','translate('+xx+' 0)')
+      const values=v.signals.map(s=>s.name+' '+F(s.v[v.index],v.precision)+' '+v.unit)
+      tip.textContent=[tick(v.x[v.index])+' '+v.axis,...values].join('   ·   ')
+      svg.setAttribute('aria-valuenow',v.index)
+      svg.setAttribute('aria-valuetext',tip.textContent)
+    }
+    const point=e=>{
+      const r=svg.getBoundingClientRect(),p=(e.clientX-r.left)/r.width*v.width
+      let a=0,b=v.x.length-1
+      while(b-a>1) {
+        const k=(a+b)>>1
+        if(v.px(v.x[k])<p) a=k
+        else b=k
+      }
+      update(p-v.px(v.x[a])<v.px(v.x[b])-p?a:b)
+    }
+    svg.onpointermove=point
+    svg.onpointerdown=point
+    svg.onfocus=()=>update(v.index)
+    svg.onkeydown=e=>{
+      const step=e.shiftKey?10:1
+      const map={ArrowLeft:v.index-step,ArrowRight:v.index+step,Home:0,End:v.x.length-1}
+      if(Object.hasOwn(map,e.key)) {e.preventDefault();update(map[e.key])}
+    }
+  }
+}
+function heat(t) {
+  const stops=[[27,62,95],[30,132,154],[98,192,171],[248,222,135],[229,116,68],[162,47,58]]
+  const f=Math.max(0,Math.min(.999999,t))*(stops.length-1),i=Math.floor(f)
+  return 'rgb('+stops[i].map((x,j)=>Math.round(x+(stops[i+1][j]-x)*(f-i))).join(',')+')'
+}
+function field(values,size,unit,{pins=[],active=[],missing=-1,arrows=[],label='',names=true,extent}={}) {
+  const lo=extent?.[0]??Math.min(...values),hi=extent?.[1]??Math.max(...values)
+  const cell=320/size
+  let body=''
+  for(let j=0;j<values.length;j++) {
+    const x=cell*(j%size),y=cell*Math.floor(j/size),v=values[j],t=(v-lo)/(hi-lo||1)
+    body+=`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${heat(t)}" stroke="#ffffff26" stroke-width=".5"><title>(${j%size}, ${Math.floor(j/size)}) · ${F(v,3)} ${unit}</title></rect>`
+    if(size<=8) body+=`<text x="${x+cell/2}" y="${y+cell/2+4}" text-anchor="middle" fill="${t>.25&&t<.8?'#0a2631':'white'}" font-size="11">${F(v,1)}</text>`
+  }
+  body+='<path stroke="white" opacity=".8" stroke-width="1.5" stroke-dasharray="5 4" d="M160 0V320M0 160H320"/>'
+  const pos=i=>[(i%size+.5)*cell,(Math.floor(i/size)+.5)*cell]
+  for(const [from,to,weight] of arrows) {
+    const [x,y]=pos(from),[u,v]=pos(to),dir=Math.atan2(v-y,u-x)*180/Math.PI
+    body+=`<path d="M-6 0H5M1 -3L5 0 1 3" stroke="white" stroke-linecap="round" stroke-width="${1+weight*1.4}" fill="none" opacity=".8" transform="translate(${(x+u)/2} ${(y+v)/2}) rotate(${dir})"/>`
+  }
+  for(const [k,i] of pins.entries()) {
+    const [x,y]=pos(i),used=active.includes(k)
+    body+=`<g transform="translate(${x} ${y})"><circle r="10" fill="${k===missing?'#a52034':used?'#122e3e':'#ffffff50'}" stroke="white" stroke-width="${used?1.6:.6}"/>
+      <text y="4" text-anchor="middle" fill="${used||k===missing?'white':'#182f43'}" font-size="11" font-weight="700">${k===missing?'×':k}</text></g>`
+  }
+  if(names && !pins.length) for(let j=0;j<4;j++)
+    body+=`<text x="${80+160*(j%2)}" y="${j<2?-9:338}" text-anchor="middle" fill="#405566" font-size="12">${port(j)}</text>`
+  const alt=E(label+' '+F(lo)+' – '+F(hi)+' '+unit)
+  return `<figure class="field"><svg role="img" aria-label="${alt}" viewBox="-6 -22 332 366"><title>${alt}</title>${body}</svg><figcaption><b>${F(lo,1)}</b><span></span><b>${F(hi,1)} ${unit}</b></figcaption></figure>`
+}
+function bars(rows,unit) {
+  const hi=Math.max(...rows.map(r=>Math.abs(r[1])))||1
+  return '<div class="bars">'+rows.map(([name,v,color])=>`<div><span>${name}</span><div><i style="width:${100*Math.abs(v)/hi}%;background:${color||palette[0]}"></i></div><b>${F(v)} ${unit}</b></div>`).join('')+'</div>'
+}
+function scatter(points,primary,secondary) {
+  const box=[Math.min(...points.map(p=>p.peak)),Math.max(...points.map(p=>p.peak)),Math.min(...points.map(p=>p.worst)),Math.max(...points.map(p=>p.worst))]
+  const [left,right,lo,hi]=box
+  const x=v=>60+540*(v-left)/(right-left||1),y=v=>252-219*(v-lo)/(hi-lo||1)
+  const bin=new Set()
+  let body='<path d="M50 18V260H620" stroke="#9dabb3" fill="none"/>'
+  for(const p of points) {
+    const a=x(p.peak),b=y(p.worst)
+    const key=Math.round(a/3)*1000+Math.round(b/3)
+    if(bin.has(key)) continue
+    bin.add(key)
+    body+=`<circle cx="${a}" cy="${b}" r="1.7" fill="#276ca3" opacity=".35"/>`
+  }
+  for(const [i,p] of [primary,secondary].entries()) body+=`<circle cx="${x(p.peak)}" cy="${y(p.worst)}" r="6" stroke="white" fill="${palette[i?2:0]}"/>`
+  return `<svg class="scatter" role="img" aria-label="${N(points.length)} ${L('种布局','layouts')}" viewBox="0 0 652 308">${body}
+    <text x="3" y="20">${F(hi,1)}</text><text x="3" y="259">${F(lo,1)}</text><text x="61" y="280">${F(left,1)}</text><text x="604" y="280" text-anchor="end">${F(right,1)}</text>
+    <text x="50" y="13">${L('最坏断点','Worst open')} / mV</text><text x="330" y="297" text-anchor="middle">${L('正常','Intact')} / mV</text></svg>`
+}
+
+return {clearPlots,line,bindPlots,heat,field,bars,scatter}
+})()
+
+const module3=(()=>{
+const { port, L, F }=module0
+
+// Isometric construction in package coordinates. The bumps and upper
+// metal are explanatory. The numeric overlays use the current simulation.
+function stack(active,drops,bank) {
+  const xy=(x,y,z)=>[293+1.07*(x-y),69+.5*(x+y)-z]
+  const pos=(x,y,z)=>xy(x,y,z).join(',')
+  const tile=(x,y,w,h,z,fill,stroke='none',sw=.7)=>`<polygon points="${pos(x,y,z)} ${pos(x+w,y,z)} ${pos(x+w,y+h,z)} ${pos(x,y+h,z)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
+  function layer(x,y,w,h,z,height,top,front,right,edge) {
+    return `<polygon points="${pos(x+w,y,z)} ${pos(x+w,y+h,z)} ${pos(x+w,y+h,z-height)} ${pos(x+w,y,z-height)}" fill="${right}"/>
+      <polygon points="${pos(x,y+h,z)} ${pos(x+w,y+h,z)} ${pos(x+w,y+h,z-height)} ${pos(x,y+h,z-height)}" fill="${front}"/>`+tile(x,y,w,h,z,top,edge)
+  }
+  let body=''
+  for(let k=-15;k<28;k++) {
+    body+=`<path d="M${pos(k*18,-320,-6)} L${pos(k*18,530,-6)} M${pos(-320,k*18,-6)} L${pos(530,k*18,-6)}" stroke="#365867" stroke-width=".5" opacity=".55"/>`
+  }
+  body+=tile(-6,-6,236,236,-36,'#06151e')
+  for(let j=4;j<224;j+=12) for(const i of [210,222]) {
+    for(const [x,y] of [[j,i],[i,j]]) body+=`<ellipse cx="${xy(x,y,-23)[0]}" cy="${xy(x,y,-23)[1]}" rx="5.4" ry="4.8" fill="url(#solder)"/>`
+  }
+  body+=layer(0,0,224,224,-1,17,'#245160','#153749','#102f3f','#74a3ad')
+  for(let k=0;k<3;k++) body+=`<polyline points="${pos(0,224,-6-k*4)} ${pos(224,224,-6-k*4)} ${pos(224,0,-6-k*4)}" fill="none" stroke="${k===1?'#c58a51':'#397180'}" stroke-width=".9"/>`
+  for(let i=0;i<12;i++) {
+    const a=35+13*i
+    body+=`<path d="M${pos(a,218,0)}L${pos(a,205,0)}L${pos(a+5,198,0)} L${pos(a+5,170,0)} M${pos(218,a,0)}L${pos(208,a,0)}L${pos(188,a-8,0)}" fill="none" stroke="#daae73" stroke-width=".9"/>`
+  }
+  body+=layer(14,14,196,196,19,10,'url(#sub)','#39747e','#244a59','#85c2c6')
+  for(let i=0;i<26;i++) {
+    const t=20+7*i
+    body+=`<path d="M${pos(t,19,20)}L${pos(t,205,20)} M${pos(19,t,20)}L${pos(205,t,20)}" stroke="#4e8190" stroke-width=".55"/>`
+  }
+  for(let j=0;j<4;j++) {
+    const x=25+(j%2)*92,y=25+Math.floor(j/2)*92,z=52
+    const color=['#48b8a4','#5598c3','#c28a58','#9275b4'][j],lit=j===active
+    body+=tile(x-2,y-2,86,86,20,'#163444')
+    for(let k=0;k<10;k++) {
+      const d=3+k*8.3
+      for(const [a,b] of [[x+d,y+80],[x+80,y+d]])
+        body+=`<path d="M${pos(a,b,23)} L${pos(a,b,35)}" stroke="#d89c51" stroke-width="3.7" stroke-linecap="round"/>`
+    }
+    body+=layer(x,y,82,82,z,16,lit?'#1f5e6a':'#234658','#102c39','#102333',lit?'#bafbf0':'#739fa6')
+    body+=tile(x+2,y+2,78,78,z+.1,color+'4d',color)
+    for(let a=0;a<4;a++) for(let b=0;b<4;b++) {
+      const u=x+5+18.2*a,v=y+5+18.2*b
+      body+=tile(u,v,16.6,16.6,z+.2,a===b?color:color+'99','#a2cad4')
+      body+=tile(u+1.8,v+2,8.2,12.2,z+.3,'#163849')
+      for(let i=0;i<3;i++) body+=tile(u+11.6,v+2+i*4.6,3,3,z+.4,'#265264')
+    }
+    if(lit) body+=tile(x-2,y-2,86,86,z+1,'none','#cafff1',2.1)
+  }
+  if(bank) for(const [x,y] of [[3,54],[142,3]]) for(let i=0;i<4;i++) {
+    const u=x+(x===3?0:11*i),v=y+(x===3?11*i:0)
+    body+=layer(u,v,8,8,25,11,'#ffd392','#b76932','#7c4f3c','#ffe0bc')
+  }
+  const anchors=[[135,48],[462,66],[98,264],[472,268]]
+  for(let i=0;i<4;i++) {
+    const [x,y]=anchors[i],left=i%2===0
+    const target=xy(64+(i%2)*92,64+Math.floor(i/2)*92,54)
+    const shade=active===i?'#9bffdf':'#d1e9ed',tx=x+(left?-8:8)
+    body+=`<path d="M${target.join(',')} L${x+(left?32:-32)} ${y}H${x}" fill="none" stroke="${shade}" stroke-width="1.1"/>
+      <circle cx="${target[0]}" cy="${target[1]}" r="3.5" fill="${shade}" stroke="#102b37"/>
+      <g text-anchor="${left?'end':'start'}" fill="${shade}"><text x="${tx}" y="${y-4}" font-size="13" font-weight="600">${port(i)}</text>
+      <text x="${tx}" y="${y+15}" font-size="13" font-family="monospace">${F(drops[i],1)} mV</text></g>`
+  }
+  return `<svg class="package" viewBox="0 0 586 334" role="img" aria-label="${L('四芯粒封装示意，端口峰值压降','Four-chiplet package and peak droop per port')}">
+      <defs><linearGradient id="sub"><stop stop-color="#367078"/><stop offset="1" stop-color="#183f51"/></linearGradient>
+      <radialGradient id="solder" cx=".22" cy=".2" r=".75"><stop stop-color="#ffe1ac"/><stop offset="1" stop-color="#916439"/></radialGradient></defs>${body}</svg>`
+}
+
+return {stack}
+})()
+
+const module4=(()=>{
+const { check, limit, network, vector, random, dcSolver, integrator, stored }=module1
+
+const strategies=['sync','spread','bank','both']
+const pulseLimit=80
+const pulseStep=20
+const pulseSteps=1024
+const variantNames=['Compute A','Compute B','Memory','I/O','Bridge','Decap A','Decap B']
+
+// One shared random draw for the 2×2 package, its two extra banks, and
+// the switching trace. Delays never change delivered load charge.
+function pulseDesign(seed) {
+  const u=random(seed),pick=(a,b)=>a+(b-a)*u()
+  const base=[1.8,1.65,1.1,.95].map(x=>x*pick(.75,1.25))
+  const swing=[2.55,2.15,1.45,1.35].map(x=>x*pick(.58,1.48))
+  const caps=vector(4,()=>pick(14,32))
+  caps.push(pick(28,85),pick(25,90),pick(25,90))
+  const links=[{a:-1,b:4,r:pick(1.1,2.7),l:pick(3,17)}]
+  for(let j=0;j<4;j++) links.push({a:4,b:j,r:pick(2.3,7),l:pick(6,32)})
+  for(const [a,b] of [[0,1],[2,3],[0,2],[1,3]]) links.push({a,b,r:pick(2.6,9),l:pick(2,16)})
+  for(const [a,b] of [[0,5],[1,6]]) links.push({a,b,r:pick(.8,12),l:pick(2,27)})
+  const rise=20*(10+Math.floor(40*u())),hold=20*(30+Math.floor(115*u()))
+  const period=20*(265+Math.floor(66*u()))
+  const gap=20*(4+Math.floor(20*u()))
+  return {seed,base,swing,caps,links,rise,hold,period,gap}
+}
+
+function pulseNetwork(draw,bank) {
+  return network(draw.caps.slice(0,bank?7:5),draw.links.slice(0,bank?11:9))
+}
+
+function pulseLoad(draw,spread,t,out) {
+  const {base,swing,rise,hold,period,gap}=draw
+  for(let j=0;j<4;j++) {
+    const local=t-400-(spread?j*gap:0)
+    let f=0
+    for(let k=0;k<3;k++) {
+      const x=local-k*period
+      if(x>0 && x<2*rise+hold) f+=Math.min(1,x/rise,(2*rise+hold-x)/rise)
+    }
+    out[j]=base[j]+swing[j]*f
+  }
+  return out
+}
+
+function pulseRun(draw,strategy,options={}) {
+  check(strategies.includes(strategy),'Unknown pulse strategy')
+  const split=limit(options.split??1,1,32,'Step divisor',true)
+  const h=pulseStep/split,steps=pulseSteps*split
+  const spread=strategy==='spread'||strategy==='both'
+  const net=pulseNetwork(draw,strategy==='bank'||strategy==='both')
+  const {n,m,a,b,r,l,c}=net
+  const load=new Float64Array(n),x=dcSolver(net)(pulseLoad(draw,spread,0,load))
+  const advance=integrator(net,h)
+  const samples=options.record?[{ps:0,drop:Array.from(x.d),branch:Array.from(x.i),load:Array.from(load)}]:null
+  const priorD=x.d.slice(),priorI=x.i.slice(),residual=new Float64Array(n)
+  let dc=Math.max(...x.d.slice(0,4)),peak=dc,site=x.d.indexOf(dc),when=0
+  let min=Math.min(...x.d.slice(0,4)),above=0,kcl=0,kvl=0,energy=0,charge=0,loss=0,work=0
+  const startEnergy=stored(net,x)
+  for(let s=1;s<=steps;s++) {
+    pulseLoad(draw,spread,(s-.5)*h,load)
+    priorD.set(x.d);priorI.set(x.i)
+    advance(x,load)
+    let worst=-Infinity
+    for(let j=0;j<n;j++) {
+      const v=x.d[j]
+      if(j<4) {
+        if(v>peak) {peak=v;site=j;when=s*h}
+        worst=Math.max(v,worst)
+        min=Math.min(v,min)
+      }
+      charge+=h*load[j]
+      work+=h*load[j]*(priorD[j]+v)/2
+      residual[j]=c[j]*(v-priorD[j])/h-load[j]
+    }
+    if(worst>pulseLimit) above+=h
+    for(let k=0;k<m;k++) {
+      const mid=(x.i[k]+priorI[k])/2
+      loss+=h*r[k]*mid**2
+      residual[b[k]]+=mid
+      if(a[k]>=0) residual[a[k]]-=mid
+      const v=(x.d[b[k]]+priorD[b[k]]-(a[k]<0?0:x.d[a[k]]+priorD[a[k]]))/2
+      kvl=Math.max(kvl,Math.abs(1000*l[k]*(x.i[k]-priorI[k])/h+r[k]*mid-v))
+    }
+    for(let j=0;j<n;j++) kcl=Math.max(kcl,Math.abs(residual[j]))
+    if(samples) samples.push({ps:s*h,drop:Array.from(x.d),branch:Array.from(x.i),load:Array.from(pulseLoad(draw,spread,s*h,load))})
+  }
+  energy=Math.abs(stored(net,x)-startEnergy-work+loss)/Math.max(1,Math.abs(work)+loss)
+  check(kcl<1e-8 && kvl<1e-7 && energy<1e-9 && Number.isFinite(peak),'Conservation failed at '+draw.seed+' '+strategy)
+  return {strategy,dc,peak,site,when,min,above,kcl,kvl,energy,loss,work,charge,steps,samples}
+}
+
+return {strategies,pulseLimit,pulseStep,pulseSteps,variantNames,pulseDesign,pulseNetwork,pulseLoad,pulseRun}
+})()
+
+const module5=(()=>{
+const { check, limit, vector, factor }=module1
+
+// Row-major square copper plate with insulated edges. Positive loads draw
+// current from contacts tied to a common ideal supply. No implicit ground.
+const meshDefaults=Object.freeze({
+  size:16,sheet:1.65,contact:3.2,alpha:.0039,
+  pads:Object.freeze([0,2,5,7,8,10,13,15]),
+  currents:Object.freeze([24,21,14,9]),temperature:Object.freeze([25,25,25,25]),
+  hotspots:Object.freeze([])
+})
+function fourValues(v,lo,hi,name) {
+  check((Array.isArray(v)||v instanceof Float64Array) && v.length===4,'Expected four '+name)
+  return Array.from(v,t=>limit(t,lo,hi,name))
+}
+function contacts(pads,min=1) {
+  check(Array.isArray(pads) && pads.length>=min && pads.length<=16 && new Set(pads).size===pads.length,'Contact selection')
+  return Array.from(pads,p=>limit(p,0,15,'Pad index',true))
+}
+function deposit(size,q,peaks,load) {
+  const remaining=[1,1,1,1]
+  check(Array.isArray(peaks) && peaks.length<=64,'Hotspots')
+  for(const p of peaks) {
+    check(p && Object.keys(p).length===4,'Hotspot fields')
+    const k=limit(p.chiplet,0,3,'Hotspot chiplet',true)
+    const f=limit(p.fraction,0,1,'Fraction')
+    remaining[k]-=f
+    check(remaining[k]>=-1e-12,'Excess hotspot share')
+    const offset=v=>Math.min(size/2-1,Math.floor(limit(v,0,1,'Hotspot position')*size/2))
+    const i=((k>=2?size/2:0)+offset(p.y))*size+(k%2)*size/2+offset(p.x)
+    load[i]+=f*q[k]
+  }
+  for(let i=0;i<load.length;i++) {
+    const k=(i%size>=size/2?1:0)+(i>=size*size/2?2:0)
+    load[i]+=4*Math.max(0,remaining[k])*q[k]/(size*size)
+  }
+}
+
+function plate(options={}) {
+  check(options && typeof options==='object' && Object.keys(options).every(k=>Object.hasOwn(meshDefaults,k)),'Mesh fields')
+  const {size,sheet,contact,alpha,pads,currents,temperature,hotspots}={...meshDefaults,...options}
+  limit(size,8,48,'Grid side',true)
+  check(size%4===0,'Side must be divisible by four')
+  contacts(pads)
+  limit(sheet,.01,50,'Sheet mΩ/sq')
+  limit(contact,.01,100,'Contact mΩ')
+  limit(alpha,0,.008,'Resistance coefficient')
+  const amps=fourValues(currents,0,200,'Currents')
+  const scale=fourValues(temperature,-40,400,'Temperatures').map(t=>1+alpha*(t-25))
+  const n=size*size,load=new Float64Array(n)
+  deposit(size,amps,hotspots,load)
+  const edges=[],region=Int8Array.from({length:n},(_,i)=>(i>=n/2?2:0)+(i%size>=size/2?1:0))
+  for(let i=0;i<n;i++) {
+    const add=j=>edges.push([j,i,sheet*(scale[region[i]]+scale[region[j]])*.5])
+    if(i>=size) add(i-size)
+    if(i%size) add(i-1)
+  }
+  const near=Math.floor((size-1)/8),far=Math.floor(3*(size-1)/8)
+  const coords=[near,far,size-1-far,size-1-near]
+  const at=vector(16,j=>coords[j%4]+size*coords[j>>2])
+  const via=at.map(i=>contact*scale[region[i]])
+  return {n,size,load,region,edges,at,via,pads:pads.slice(),amps}
+}
+
+// Compact Cholesky with lower bandwidth equal to row width. Lock vertex
+// zero only to construct Green columns of a floating sheet.
+function sheetSolver(p,pads=p.pads,lock=false) {
+  const {n,size,at,edges,via}=p,w=size+1
+  const A=new Float64Array(n*w)
+  for(const [i,j,r] of edges) {
+    const g=1/r
+    A[i*w]+=g
+    A[j*w]+=g
+    if(!lock || i!==0) A[j*w+j-i]-=g
+  }
+  if(lock) A[0]=1
+  else for(const k of contacts(pads)) A[at[k]*w]+=1/via[k]
+  for(let i=0;i<n;i++) {
+    const start=Math.max(0,i-size)
+    for(let j=start;j<=i;j++) {
+      const ix=i*w+i-j
+      let v=A[ix]
+      for(let k=start;k<j;k++) v-=A[i*w+i-k]*A[j*w+j-k]
+      if(i===j) {
+        check(v>0 && Number.isFinite(v),'Singular sheet')
+        A[ix]=Math.sqrt(v)
+      } else A[ix]=v/A[j*w]
+    }
+  }
+  return rhs=>{
+    check(rhs.length===n && rhs.every(Number.isFinite),'Mesh RHS')
+    const u=Float64Array.from(rhs)
+    if(lock) u[0]=0
+    for(let i=0;i<n;i++) {
+      let v=u[i]
+      for(let j=1;j<=size && j<=i;j++) v-=A[i*w+j]*u[i-j]
+      u[i]=v/A[i*w]
+    }
+    for(let i=n-1;i>=0;i--) {
+      let v=u[i]
+      for(let j=1;j<=size && j+i<n;j++) v-=A[(i+j)*w+j]*u[i+j]
+      u[i]=v/A[i*w]
+    }
+    return u
+  }
+}
+function meshResult(p,pads,drop) {
+  const {load,region,at,via,edges,n}=p
+  const viaA=new Float64Array(16),residual=load.slice(),chipLoss=[0,0,0,0]
+  const maxDrop=[-Infinity,-Infinity,-Infinity,-Infinity],minDrop=maxDrop.map(()=>Infinity),delivered=[0,0,0,0]
+  let supply=0,heat=0,peak=-Infinity,site=0,contactLoss=0,kcl=0
+  for(const k of pads) {
+    const i=at[k],u=drop[i]/via[k],mw=drop[i]*u
+    viaA[k]=u
+    residual[i]-=u
+    contactLoss+=mw
+    chipLoss[region[i]]+=mw
+  }
+  for(let i=0;i<n;i++) {
+    const k=region[i]
+    supply+=load[i]*drop[i]
+    delivered[k]+=load[i]*(800-drop[i])*.001
+    maxDrop[k]=Math.max(maxDrop[k],drop[i])
+    minDrop[k]=Math.min(minDrop[k],drop[i])
+    if(drop[i]>peak) {peak=drop[i];site=i}
+  }
+  const current=new Float64Array(edges.length)
+  for(let k=0;k<edges.length;k++) {
+    const [i,j,r]=edges[k],u=(drop[j]-drop[i])/r,mw=r*u*u
+    current[k]=u
+    residual[i]+=u;residual[j]-=u
+    heat+=mw
+    chipLoss[region[i]]+=.5*mw
+    chipLoss[region[j]]+=.5*mw
+  }
+  for(const x of residual) kcl=Math.max(kcl,Math.abs(x))
+  const powerResidual=Math.abs(supply-contactLoss-heat)/Math.max(1,supply)
+  check(kcl<1e-7 && powerResidual<1e-8,'Mesh balance error')
+  return {drop,viaA,current,peak,site,chipLoss,delivered,maxDrop,minDrop,kcl,powerResidual,
+    sheetLoss:heat,contactLoss,loss:heat+contactLoss}
+}
+function solveMesh(p,pads=p.pads) {
+  return meshResult(p,pads,sheetSolver(p,pads)(p.load))
+}
+
+function sheetBasis(p) {
+  const solve=sheetSolver(p,[],true)
+  const columns=p.at.map(i=>{
+    const rhs=new Float64Array(p.n)
+    rhs[i]=1
+    return solve(rhs)
+  })
+  return {p,columns,base:solve(p.load),amps:p.load.reduce((a,b)=>a+b,0)}
+}
+
+// Recover the common offset from Σ i = Σ load. Projecting the inverse
+// eliminates that offset and allows a single contact to be removed exactly.
+function analyzePads(basis,selection,{fields=false,outages=true}={}) {
+  const pads=contacts(selection,outages?2:1),m=pads.length
+  const {p,columns,base,amps}=basis,{at,via,n}=p
+  const A=new Float64Array(m*m)
+  for(let j=0;j<m;j++) for(let i=0;i<m;i++)
+    A[j*m+i]=columns[pads[i]][at[pads[j]]]+(i===j?via[pads[i]]:0)
+  const solve=factor(A,m)
+  const z=solve(new Float64Array(m).fill(1)),y=solve(Float64Array.from(pads,k=>base[at[k]]))
+  const total=z.reduce((a,b)=>a+b,0)
+  const offset=(amps-y.reduce((a,b)=>a+b,0))/total
+  const currents=y.map((v,i)=>v+z[i]*offset)
+  const drop=base.map(v=>v+offset)
+  for(let j=0;j<m;j++) {
+    const col=columns[pads[j]],u=currents[j]
+    for(let i=0;i<n;i++) drop[i]-=u*col[i]
+  }
+  let peak=-Infinity
+  for(let i=0;i<n;i++) peak=Math.max(peak,drop[i])
+  const faults=[]
+  let worst=peak,missing=null
+  if(outages) {
+    const perturb=new Float64Array(n)
+    for(let k=0;k<m;k++) {
+      const column=new Float64Array(m)
+      column[k]=1
+      solve(column)
+      for(let j=0;j<m;j++) column[j]-=z[j]*z[k]/total
+      check(column[k]>0,'Last contact removal')
+      const t=currents[k]/column[k]
+      perturb.fill(z[k]/total*t)
+      for(let j=0;j<m;j++) {
+        const col=columns[pads[j]],q=column[j]*t
+        for(let i=0;i<n;i++) perturb[i]+=q*col[i]
+      }
+      let high=-Infinity,site=0
+      for(let i=0;i<n;i++) {
+        const v=drop[i]+perturb[i]
+        if(v>high) {high=v;site=i}
+      }
+      faults.push({pad:pads[k],peak:high,site,drop:fields?drop.map((v,i)=>v+perturb[i]):null})
+      if(high>worst) {worst=high;missing=pads[k]}
+    }
+  }
+  return {pads,peak,worst,missing,faults,currents,drop:fields?drop:null}
+}
+function enumeratePads(p,budget,progress) {
+  limit(budget,2,16,'Pad count',true)
+  const basis=sheetBasis(p),selection=[],ranking=[]
+  function visit(first) {
+    if(selection.length===budget) {
+      const {pads,peak,worst,missing}=analyzePads(basis,selection)
+      ranking.push({pads,peak,worst,missing})
+      if(progress && ranking.length%1000===0) progress(ranking.length)
+      return
+    }
+    for(let i=first;i<=16-budget+selection.length;i++) {
+      selection.push(i)
+      visit(i+1)
+      selection.pop()
+    }
+  }
+  visit(0)
+  ranking.sort((a,b)=>a.peak-b.peak||a.worst-b.worst)
+  let best=Infinity
+  const frontier=ranking.filter(r=>{
+    if(r.worst>=best) return false
+    best=r.worst
+    return true
+  })
+  return {budget,count:ranking.length,nominal:ranking[0],robust:frontier.at(-1),frontier,ranking}
+}
+
+return {meshDefaults,fourValues,contacts,plate,sheetSolver,meshResult,solveMesh,sheetBasis,analyzePads,enumeratePads}
+})()
+
+const module6=(()=>{
+// Reduced-order package thermal model. SI units throughout: m, s, W, J, K.
+// Temperatures are exposed in degrees Celsius; temperature differences are K.
+
+const finite=(x,name)=>{
+  if(!Number.isFinite(x)) throw new RangeError(name+' must be finite')
+  return x
+}
+const between=(x,lo,hi,name,integer=false)=>{
+  finite(x,name)
+  if(x<lo || x>hi || (integer && !Number.isSafeInteger(x))) throw new RangeError(name+' outside '+lo+' to '+hi)
+  return x
+}
+const exact=(value,keys,name)=>{
+  if(!value || typeof value!=='object' || Array.isArray(value) || Object.keys(value).some(k=>!keys.includes(k)))
+    throw new TypeError('Invalid '+name+' fields')
+}
+const layer=(name,thicknessM,kWmK,densityKgM3,heatCapacityJkgK)=>Object.freeze({name,thicknessM,kWmK,densityKgM3,heatCapacityJkgK})
+
+const defaultThermalConfig=Object.freeze({
+  nx:8, ny:8, widthM:.024, heightM:.024,
+  topH:6000, bottomH:25,
+  layers:Object.freeze([
+    layer('silicon',.00015,120,2330,700),
+    layer('tim',.00005,4,2500,1000),
+    layer('spreader',.001,390,8960,385),
+    layer('cooling',.002,200,2700,900)
+  ])
+})
+
+function checkedLayer(x,i) {
+  exact(x,['name','thicknessM','kWmK','densityKgM3','heatCapacityJkgK'],'layer '+i)
+  if(typeof x.name!=='string' || !x.name) throw new TypeError('Layer name')
+  return Object.freeze({
+    name:x.name,
+    thicknessM:between(x.thicknessM,1e-6,.1,'thicknessM'),
+    kWmK:between(x.kWmK,.01,10000,'kWmK'),
+    densityKgM3:between(x.densityKgM3,1,30000,'densityKgM3'),
+    heatCapacityJkgK:between(x.heatCapacityJkgK,1,10000,'heatCapacityJkgK')
+  })
+}
+
+function thermalModel(options={}) {
+  exact(options,['nx','ny','widthM','heightM','topH','bottomH','layers'],'thermal options')
+  const c={...defaultThermalConfig,...options}
+  const nx=between(c.nx,2,24,'nx',true),ny=between(c.ny,2,24,'ny',true)
+  if(nx%2 || ny%2) throw new RangeError('nx and ny must be even')
+  const widthM=between(c.widthM,1e-4,1,'widthM'),heightM=between(c.heightM,1e-4,1,'heightM')
+  const topH=between(c.topH,.01,1e7,'topH'),bottomH=between(c.bottomH,0,1e7,'bottomH')
+  if(!Array.isArray(c.layers) || c.layers.length<2 || c.layers.length>12) throw new RangeError('Expected 2 to 12 layers')
+  const layers=Object.freeze(c.layers.map(checkedLayer)),nz=layers.length,n=nx*ny*nz
+  const dx=widthM/nx,dy=heightM/ny,cellAreaM2=dx*dy
+  const capacityJk=new Float64Array(n),edges=[]
+  const index=(x,y,z)=>(z*ny+y)*nx+x
+  for(let z=0;z<nz;z++) {
+    const q=layers[z]
+    for(let y=0;y<ny;y++) for(let x=0;x<nx;x++) {
+      const i=index(x,y,z)
+      capacityJk[i]=q.densityKgM3*q.heatCapacityJkgK*q.thicknessM*cellAreaM2
+      if(x) edges.push([i-1,i,q.kWmK*q.thicknessM*dy/dx])
+      if(y) edges.push([i-nx,i,q.kWmK*q.thicknessM*dx/dy])
+      if(z) {
+        const p=layers[z-1]
+        const g=cellAreaM2/(p.thicknessM/(2*p.kWmK)+q.thicknessM/(2*q.kWmK))
+        edges.push([index(x,y,z-1),i,g])
+      }
+    }
+  }
+  const chipletOf=new Int8Array(nx*ny),chipletCells=Array.from({length:4},()=>[])
+  for(let y=0;y<ny;y++) for(let x=0;x<nx;x++) {
+    const q=(y>=ny/2?2:0)+(x>=nx/2?1:0),i=y*nx+x
+    chipletOf[i]=q
+    chipletCells[q].push(i)
+  }
+  return Object.freeze({nx,ny,nz,n,widthM,heightM,dx,dy,cellAreaM2,topH,bottomH,layers,
+    capacityJk,edges:Object.freeze(edges),chipletOf,chipletCells:Object.freeze(chipletCells.map(Object.freeze)),index})
+}
+
+function powers(value) {
+  if(!Array.isArray(value) && !(value instanceof Float64Array)) throw new TypeError('powersW must be an array')
+  if(value.length!==4) throw new RangeError('Expected four chiplet powers')
+  return Array.from(value,(x,i)=>between(x,0,1e5,'power '+i))
+}
+function cooling(value=1) {
+  const a=typeof value==='number'?[value,value,value,value]:Array.from(value??[])
+  if(a.length!==4) throw new RangeError('coolingScale must be one number or four values')
+  return a.map((x,i)=>between(x,.001,1000,'coolingScale '+i))
+}
+function checkedHotspots(value=[]) {
+  if(!Array.isArray(value)) throw new TypeError('hotspots must be an array')
+  const sum=[0,0,0,0]
+  const out=value.map((h,i)=>{
+    exact(h,['chiplet','x','y','fraction'],'hotspot '+i)
+    const q=between(h.chiplet,0,3,'hotspot chiplet',true)
+    const v={chiplet:q,x:between(h.x,0,1,'hotspot x'),y:between(h.y,0,1,'hotspot y'),fraction:between(h.fraction,0,1,'hotspot fraction')}
+    sum[q]+=v.fraction
+    return v
+  })
+  if(sum.some(x=>x>1+1e-12)) throw new RangeError('Hotspot fractions exceed chiplet power')
+  return {out,sum}
+}
+function runOptions(run,transient=false) {
+  const keys=['hotspots','coolingScale']
+  if(transient) keys.push('durationS','steps','initialC','recordEvery')
+  exact(run,keys,'run options')
+  return {hotspots:checkedHotspots(run.hotspots),coolingScale:cooling(run.coolingScale),
+    ...(transient?{
+      durationS:between(run.durationS??.1,1e-9,1e6,'durationS'),
+      steps:between(run.steps??100,1,100000,'steps',true),
+      initialC:run.initialC??null,
+      recordEvery:between(run.recordEvery??0,0,100000,'recordEvery',true)
+    }:{})}
+}
+function add(A,n,i,j,g) {
+  A[i*n+i]+=g; A[j*n+j]+=g; A[i*n+j]-=g; A[j*n+i]-=g
+}
+function cholesky(A,n) {
+  const f=A.slice()
+  for(let i=0;i<n;i++) for(let j=0;j<=i;j++) {
+    let x=f[i*n+j]
+    for(let k=0;k<j;k++) x-=f[i*n+k]*f[j*n+k]
+    if(i===j) {
+      if(!(x>0) || !Number.isFinite(x)) throw new RangeError('Non-positive thermal pivot '+i)
+      f[i*n+i]=Math.sqrt(x)
+    } else f[i*n+j]=x/f[j*n+j]
+  }
+  return rhs=>{
+    const x=Float64Array.from(rhs)
+    for(let i=0;i<n;i++) {
+      let s=x[i]
+      for(let k=0;k<i;k++) s-=f[i*n+k]*x[k]
+      x[i]=s/f[i*n+i]
+    }
+    for(let i=n-1;i>=0;i--) {
+      let s=x[i]
+      for(let k=i+1;k<n;k++) s-=f[k*n+i]*x[k]
+      x[i]=s/f[i*n+i]
+    }
+    return x
+  }
+}
+function matrix(model,scale,dtS=Infinity) {
+  const {n,nx,ny,nz,edges,capacityJk,cellAreaM2,topH,bottomH,chipletOf}=model
+  const A=new Float64Array(n*n),boundaryWk=new Float64Array(n)
+  for(const [i,j,g] of edges) add(A,n,i,j,g)
+  for(let y=0;y<ny;y++) for(let x=0;x<nx;x++) {
+    const q=chipletOf[y*nx+x],top=((nz-1)*ny+y)*nx+x,bottom=y*nx+x
+    const gt=topH*cellAreaM2*scale[q],gb=bottomH*cellAreaM2
+    A[top*n+top]+=gt; boundaryWk[top]+=gt
+    A[bottom*n+bottom]+=gb; boundaryWk[bottom]+=gb
+  }
+  if(Number.isFinite(dtS)) for(let i=0;i<n;i++) A[i*n+i]+=capacityJk[i]/dtS
+  return {solve:cholesky(A,n),boundaryWk,dtS}
+}
+function source(model,powersW,hotspotInfo) {
+  const p=powers(powersW),s=new Float64Array(model.n),{out,sum}=hotspotInfo
+  for(let q=0;q<4;q++) {
+    const cells=model.chipletCells[q],share=p[q]*(1-sum[q])/cells.length
+    for(const i of cells) s[i]+=share
+  }
+  for(const h of out) {
+    const ox=(h.chiplet%2)*model.nx/2,oy=(h.chiplet>=2?1:0)*model.ny/2
+    const x=ox+Math.min(model.nx/2-1,Math.floor(h.x*model.nx/2))
+    const y=oy+Math.min(model.ny/2-1,Math.floor(h.y*model.ny/2))
+    s[y*model.nx+x]+=p[h.chiplet]*h.fraction
+  }
+  return {p,s,totalW:p.reduce((a,b)=>a+b,0)}
+}
+function summarize(model,fieldC,p,boundaryWk,ambientC,storedDeltaJ=0,dtS=Infinity) {
+  const chipletC=[],chipletPeakC=[]
+  for(const cells of model.chipletCells) {
+    let sum=0,peak=-Infinity
+    for(const i of cells) { sum+=fieldC[i]; peak=Math.max(peak,fieldC[i]) }
+    chipletC.push(sum/cells.length); chipletPeakC.push(peak)
+  }
+  let boundaryW=0,peakC=-Infinity
+  for(let i=0;i<fieldC.length;i++) { boundaryW+=boundaryWk[i]*(fieldC[i]-ambientC); peakC=Math.max(peakC,fieldC[i]) }
+  const accumulationW=Number.isFinite(dtS)?storedDeltaJ/dtS:0
+  return {chipletC,chipletPeakC,peakC,boundaryW,accumulationW,energyResidualW:p.reduce((a,b)=>a+b,0)-boundaryW-accumulationW}
+}
+
+function thermalState(model,ambientC=25) {
+  finite(ambientC,'ambientC')
+  return {fieldC:new Float64Array(model.n).fill(ambientC),timeS:0}
+}
+
+function solveSteady(model,powersW,ambientC=25,run={}) {
+  finite(ambientC,'ambientC')
+  const opt=runOptions(run),q=source(model,powersW,opt.hotspots),sys=matrix(model,opt.coolingScale)
+  const rhs=Float64Array.from(q.s,(x,i)=>x+sys.boundaryWk[i]*ambientC)
+  const fieldC=sys.solve(rhs),summary=summarize(model,fieldC,q.p,sys.boundaryWk,ambientC)
+  return {...summary,fieldC,iterations:1,coolingScale:opt.coolingScale}
+}
+
+const systems=new WeakMap()
+function transientSystem(model,dtS,scale) {
+  let cache=systems.get(model)
+  if(!cache) systems.set(model,cache=new Map())
+  const key=dtS+'|'+scale.join(',')
+  if(!cache.has(key)) cache.set(key,matrix(model,scale,dtS))
+  return cache.get(key)
+}
+
+function thermalStep(model,state,powersW,dtS,ambientC=25,run={}) {
+  finite(ambientC,'ambientC'); between(dtS,1e-9,1e6,'dtS')
+  exact(run,['hotspots','coolingScale'],'step options')
+  if(!state || !(state.fieldC instanceof Float64Array) || state.fieldC.length!==model.n || !Number.isFinite(state.timeS))
+    throw new TypeError('Invalid thermal state')
+  const opt=runOptions(run),q=source(model,powersW,opt.hotspots),sys=transientSystem(model,dtS,opt.coolingScale)
+  const rhs=Float64Array.from(q.s,(x,i)=>x+sys.boundaryWk[i]*ambientC+model.capacityJk[i]*state.fieldC[i]/dtS)
+  const next=sys.solve(rhs)
+  let storedDeltaJ=0
+  for(let i=0;i<model.n;i++) storedDeltaJ+=model.capacityJk[i]*(next[i]-state.fieldC[i])
+  const summary=summarize(model,next,q.p,sys.boundaryWk,ambientC,storedDeltaJ,dtS)
+  return {fieldC:next,timeS:state.timeS+dtS,...summary,steps:1}
+}
+
+function simulateTransient(model,powersW,ambientC=25,run={}) {
+  const opt=runOptions(run,true),dtS=opt.durationS/opt.steps
+  let state
+  if(opt.initialC===null) state=thermalState(model,ambientC)
+  else if(Number.isFinite(opt.initialC)) state=thermalState(model,opt.initialC)
+  else if(opt.initialC && opt.initialC.fieldC instanceof Float64Array && opt.initialC.fieldC.length===model.n)
+    state={fieldC:Float64Array.from(opt.initialC.fieldC),timeS:finite(opt.initialC.timeS,'initial time')}
+  else throw new TypeError('Invalid initialC')
+  const history=[]
+  for(let k=0;k<opt.steps;k++) {
+    state=thermalStep(model,state,powersW,dtS,ambientC,{hotspots:opt.hotspots.out,coolingScale:opt.coolingScale})
+    if(opt.recordEvery && ((k+1)%opt.recordEvery===0 || k+1===opt.steps)) history.push({timeS:state.timeS,chipletC:[...state.chipletC],peakC:state.peakC})
+  }
+  return {...state,steps:opt.steps,dtS,history}
+}
+
+function packageTemperatures(powersW,ambientC=25,options={}) {
+  exact(options,['model','hotspots','coolingScale'],'package options')
+  const model=options.model??thermalModel()
+  return solveSteady(model,powersW,ambientC,{hotspots:options.hotspots,coolingScale:options.coolingScale}).chipletC
+}
+
+
+return {defaultThermalConfig,thermalModel,thermalState,solveSteady,thermalStep,simulateTransient,packageTemperatures}
+})()
+
+const module7=(()=>{
+// Cycle-accurate reference for the synthesizable four-chiplet guard.
+// Voltages are integer mV, temperatures integer degC, limits 8-bit full-scale codes.
+const GUARD=Object.freeze({
+  chiplets:4, nominalMv:800, droopLimitMv:80, tripMv:720, releaseMv:760,
+  tripC:95, releaseC:85, persistentCycles:3, recoveryCycles:4,
+  mode:Object.freeze({normal:0,limited:1,recover:2,fault:3})
+})
+
+function check(ok,message) {
+  if(!ok) throw new RangeError(message)
+}
+function integer(value,min,max,name) {
+  check(Number.isSafeInteger(value) && value>=min && value<=max,name+' outside '+min+' to '+max)
+  return value
+}
+function four(value,name,min,max,boolean=false) {
+  check((Array.isArray(value) || ArrayBuffer.isView(value)) && value.length===4,'Expected four '+name)
+  return Array.from(value,(x,i)=>boolean ? (check(x===true || x===false || x===0 || x===1,name+' '+i+' is not binary'),Boolean(x)):
+    integer(x,min,max,name+' '+i))
+}
+function settings(options) {
+  check(options && typeof options==='object' && !Array.isArray(options),'Expected guard options')
+  const allowed=['tripMv','releaseMv','tripC','releaseC','persistentCycles','recoveryCycles']
+  check(Object.keys(options).every(k=>allowed.includes(k)),'Unknown guard option')
+  const p={...GUARD,...options}
+  integer(p.tripMv,0,4095,'tripMv')
+  integer(p.releaseMv,p.tripMv,4095,'releaseMv')
+  integer(p.tripC,0,1023,'tripC')
+  integer(p.releaseC,0,p.tripC,'releaseC')
+  integer(p.persistentCycles,2,255,'persistentCycles')
+  integer(p.recoveryCycles,2,255,'recoveryCycles')
+  return Object.freeze({tripMv:p.tripMv,releaseMv:p.releaseMv,tripC:p.tripC,releaseC:p.releaseC,
+    persistentCycles:p.persistentCycles,recoveryCycles:p.recoveryCycles})
+}
+
+function createGuard(options={}) {
+  return {cycle:0,settings:settings(options),mode:[0,0,0,0],limitQ8:[255,255,255,255],
+    badCycles:[0,0,0,0],goodCycles:[0,0,0,0],droopAlarm:[false,false,false,false],
+    thermalAlarm:[false,false,false,false],faultLatched:[false,false,false,false]}
+}
+
+function guardState(state) {
+  const keys=['cycle','settings','mode','limitQ8','badCycles','goodCycles','droopAlarm','thermalAlarm','faultLatched']
+  check(state && typeof state==='object' && !Array.isArray(state) && Object.keys(state).length===keys.length &&
+    keys.every(k=>Object.hasOwn(state,k)),'Expected guard state fields '+keys.join(', '))
+  integer(state.cycle,0,Number.MAX_SAFE_INTEGER,'cycle')
+  const p=settings(state.settings)
+  const mode=four(state.mode,'mode',0,3),limitQ8=four(state.limitQ8,'limitQ8',0,255)
+  const badCycles=four(state.badCycles,'badCycles',0,255),goodCycles=four(state.goodCycles,'goodCycles',0,255)
+  const droopAlarm=four(state.droopAlarm,'droopAlarm',0,1,true)
+  const thermalAlarm=four(state.thermalAlarm,'thermalAlarm',0,1,true)
+  const faultLatched=four(state.faultLatched,'faultLatched',0,1,true)
+  check(faultLatched.every((v,i)=>v===(mode[i]===GUARD.mode.fault)),'Fault latch disagrees with mode')
+  return {p,mode,limitQ8,badCycles,goodCycles,droopAlarm,thermalAlarm,faultLatched}
+}
+
+function frame(input) {
+  check(input && typeof input==='object' && !Array.isArray(input),'Expected guard frame')
+  const keys=['supplyMv','temperatureC','injectFault','clearFault']
+  check(Object.keys(input).length===keys.length && keys.every(k=>Object.hasOwn(input,k)),'Expected guard frame fields '+keys.join(', '))
+  return {supplyMv:four(input.supplyMv,'supply mV',0,4095),temperatureC:four(input.temperatureC,'temperature C',0,1023),
+    injectFault:four(input.injectFault,'injectFault',0,1,true),clearFault:four(input.clearFault,'clearFault',0,1,true)}
+}
+
+function stepGuard(state,input) {
+  const s=guardState(state),f=frame(input),p=s.p,m=GUARD.mode
+  const next={cycle:state.cycle+1,settings:p,mode:s.mode,limitQ8:s.limitQ8,
+    badCycles:s.badCycles,goodCycles:s.goodCycles,droopAlarm:Array(4),
+    thermalAlarm:Array(4),faultLatched:Array(4)}
+  for(let i=0;i<4;i++) {
+    const droop=f.supplyMv[i]<=p.tripMv, hot=f.temperatureC[i]>=p.tripC
+    const trip=droop || hot, release=f.supplyMv[i]>=p.releaseMv && f.temperatureC[i]<=p.releaseC
+    next.droopAlarm[i]=droop
+    next.thermalAlarm[i]=hot
+    if(f.injectFault[i]) {
+      next.mode[i]=m.fault; next.limitQ8[i]=0; next.badCycles[i]=p.persistentCycles; next.goodCycles[i]=0
+    } else if(state.mode[i]===m.normal) {
+      if(trip) { next.mode[i]=m.limited; next.limitQ8[i]=128; next.badCycles[i]=1; next.goodCycles[i]=0 }
+      else { next.limitQ8[i]=255; next.badCycles[i]=0; next.goodCycles[i]=0 }
+    } else if(state.mode[i]===m.limited) {
+      if(trip) {
+        if(state.badCycles[i]>=p.persistentCycles-1) {
+          next.mode[i]=m.fault; next.limitQ8[i]=0; next.badCycles[i]=p.persistentCycles; next.goodCycles[i]=0
+        } else { next.limitQ8[i]=64; next.badCycles[i]=state.badCycles[i]+1; next.goodCycles[i]=0 }
+      } else if(release) {
+        next.mode[i]=m.recover; next.limitQ8[i]=64; next.badCycles[i]=0; next.goodCycles[i]=1
+      }
+    } else if(state.mode[i]===m.recover) {
+      if(trip) { next.mode[i]=m.limited; next.limitQ8[i]=64; next.badCycles[i]=1; next.goodCycles[i]=0 }
+      else if(release) {
+        const good=state.goodCycles[i]+1
+        if(good>=p.recoveryCycles) {
+          next.mode[i]=m.normal; next.limitQ8[i]=255; next.badCycles[i]=0; next.goodCycles[i]=0
+        } else {
+          next.goodCycles[i]=good
+          next.limitQ8[i]=Math.min(224,64*(good))
+        }
+      }
+    } else if(state.mode[i]===m.fault) {
+      if(f.clearFault[i] && release) {
+        next.mode[i]=m.recover; next.limitQ8[i]=64; next.badCycles[i]=0; next.goodCycles[i]=1
+      } else { next.limitQ8[i]=0; next.badCycles[i]=p.persistentCycles; next.goodCycles[i]=0 }
+    } else throw new RangeError('Invalid guard mode '+state.mode[i])
+    next.faultLatched[i]=next.mode[i]===m.fault
+  }
+  return next
+}
+
+function guardTrace(frames,options={}) {
+  check(Array.isArray(frames),'Expected frame array')
+  let state=createGuard(options)
+  return frames.map(input=>(state=stepGuard(state,input)))
+}
+
+function packed(values,width) {
+  let out=0n
+  for(let i=0;i<4;i++) out|=BigInt(values[i])<<BigInt(i*width)
+  return out
+}
+function packGuardVector(input) {
+  const f=frame(input)
+  return {supply:packed(f.supplyMv,12),temperature:packed(f.temperatureC,10),
+    inject:packed(f.injectFault.map(Number),1),clear:packed(f.clearFault.map(Number),1)}
+}
+
+function packGuardOutput(state) {
+  const fault=packed(state.faultLatched.map(Number),1),thermal=packed(state.thermalAlarm.map(Number),1)
+  const droop=packed(state.droopAlarm.map(Number),1),mode=packed(state.mode,2),limit=packed(state.limitQ8,8)
+  return (fault<<48n)|(thermal<<44n)|(droop<<40n)|(mode<<32n)|limit
+}
+
+return {GUARD,createGuard,stepGuard,guardTrace,packGuardVector,packGuardOutput}
+})()
+
+const module8=(()=>{
+// Derived from UVA HotSpot example1 / f18831e48cef5d62580585cca0d7fab6c71bc3cc
+// See NOTICE-HotSpot.txt and docs/workload.md. Top left, top right, bottom left, bottom right.
+const ev6={"dtS":0.01,"powersW":[[19.434336735,33.690836735,3.008163265,3.008163265],
+[12.704136735,21.350836735,2.008163265,2.008163265],
+[11.515865306,26.662265306,2.236734694,2.236734694],
+[13.066346939,23.100346939,2.032653061,2.032653061],
+[12.864791837,22.338591837,2.020408163,2.020408163],
+[12.598665306,21.694265306,2.036734694,2.036734694],
+[11.545591837,26.347591837,2.220408163,2.220408163],
+[13.109291837,23.284591837,2.020408163,2.020408163],
+[12.711746939,21.809346939,2.032653061,2.032653061],
+[11.662642857,25.998142857,2.142857143,2.142857143],
+[12.592704082,22.594204082,2.089795918,2.089795918],
+[11.725236735,25.590836735,2.208163265,2.208163265],
+[12.774485714,23.604285714,2.085714286,2.085714286],
+[12.837628571,21.925428571,2.028571429,2.028571429],
+[13.097,23.222,2.0,2.0],
+[12.798836735,21.610836735,2.008163265,2.008163265],
+[13.112381633,23.025081633,1.995918367,1.995918367],
+[12.8322,21.93,2.0,2.0],
+[12.878455102,21.995755102,2.012244898,2.012244898],
+[12.010263265,25.214163265,2.191836735,2.191836735],
+[12.517042857,24.338142857,2.142857143,2.142857143],
+[12.876528571,22.401428571,2.028571429,2.028571429],
+[13.133136735,23.015836735,2.008163265,2.008163265],
+[12.862,22.05,2.0,2.0],
+[13.061963265,22.728163265,1.991836735,1.991836735],
+[12.8711,22.051,2.0,2.0],
+[12.643646939,21.465346939,2.032653061,2.032653061],
+[11.624283673,26.420183673,2.240816327,2.240816327],
+[12.94564898,23.11644898,2.07755102,2.07755102],
+[12.915510204,21.935510204,2.024489796,2.024489796],
+[13.059718367,23.179918367,2.004081633,2.004081633],
+[12.9037,21.76,2.0,2.0],
+[13.039563265,23.071163265,1.991836735,1.991836735],
+[12.736273469,21.772673469,2.016326531,2.016326531],
+[11.967689796,25.173489796,2.175510204,2.175510204],
+[12.601014286,24.181714286,2.114285714,2.114285714],
+[12.897410204,22.381510204,2.024489796,2.024489796],
+[13.1271,23.05,2.0,2.0],
+[12.845818367,21.963918367,2.004081633,2.004081633],
+[12.680546939,21.292346939,2.032653061,2.032653061],
+[11.517757143,26.775857143,2.257142857,2.257142857],
+[13.000565306,23.213265306,2.036734694,2.036734694],
+[12.969536735,22.040836735,2.008163265,2.008163265],
+[13.022636735,23.061836735,2.008163265,2.008163265],
+[12.735336735,21.401836735,2.008163265,2.008163265],
+[11.510428571,26.617428571,2.228571429,2.228571429],
+[13.017146939,23.329346939,2.032653061,2.032653061],
+[12.798928571,22.047428571,2.028571429,2.028571429],
+[12.21424898,23.91644898,2.07755102,2.07755102],
+[12.173453061,24.962653061,2.167346939,2.167346939],
+[12.905310204,22.520510204,2.024489796,2.024489796],
+[12.343322449,23.365122449,2.093877551,2.093877551],
+[11.9656,24.993,2.2,2.2],
+[12.997646939,23.218346939,2.032653061,2.032653061],
+[12.8702,21.647,2.0,2.0],
+[13.012636735,23.030836735,2.008163265,2.008163265],
+[12.8932,21.689,2.0,2.0],
+[12.787028571,22.215428571,2.028571429,2.028571429],
+[11.541793878,26.778693878,2.265306122,2.265306122],
+[13.077565306,23.190265306,2.036734694,2.036734694],
+[12.863991837,22.011591837,2.020408163,2.020408163],
+[13.104481633,23.268081633,1.995918367,1.995918367],
+[12.819736735,21.812836735,2.008163265,2.008163265],
+[12.662865306,21.526265306,2.036734694,2.036734694],
+[11.553593878,26.507693878,2.265306122,2.265306122],
+[13.094146939,23.200346939,2.032653061,2.032653061],
+[12.840373469,21.936673469,2.016326531,2.016326531],
+[13.092681633,23.247081633,1.995918367,1.995918367],
+[12.686773469,21.497673469,2.016326531,2.016326531],
+[11.902334694,25.126734694,2.163265306,2.163265306],
+[12.513777551,23.601877551,2.106122449,2.106122449],
+[12.955291837,22.610591837,2.020408163,2.020408163],
+[12.690965306,22.076265306,2.036734694,2.036734694],
+[11.733434694,25.618734694,2.163265306,2.163265306],
+[12.792404082,23.363204082,2.089795918,2.089795918],
+[12.913491837,22.498591837,2.020408163,2.020408163],
+[12.187712245,23.820612245,2.069387755,2.069387755],
+[11.949689796,24.520489796,2.175510204,2.175510204],
+[12.257522449,24.113122449,2.093877551,2.093877551],
+[12.173653061,24.961653061,2.167346939,2.167346939],
+[12.887346939,22.413346939,2.032653061,2.032653061],
+[13.029,22.715,2.0,2.0],
+[12.9205,22.313,2.0,2.0],
+[12.909955102,22.209755102,2.012244898,2.012244898],
+[12.085232653,24.970632653,2.118367347,2.118367347],
+[12.402853061,24.510653061,2.167346939,2.167346939],
+[12.859746939,22.362346939,2.032653061,2.032653061],
+[13.086563265,22.944163265,1.991836735,1.991836735],
+[12.882918367,22.122918367,2.004081633,2.004081633],
+[12.737765306,21.732265306,2.036734694,2.036734694],
+[11.566420408,26.622020408,2.248979592,2.248979592],
+[12.998165306,23.191265306,2.036734694,2.036734694],
+[12.932455102,21.951755102,2.012244898,2.012244898],
+[13.059281633,23.319081633,1.995918367,1.995918367],
+[12.668255102,21.421755102,2.012244898,2.012244898],
+[11.5583,26.645,2.2,2.2],
+[13.02527551,23.18577551,2.06122449,2.06122449],
+[12.787510204,22.065510204,2.024489796,2.024489796],
+[12.368312245,23.801612245,2.069387755,2.069387755],
+[12.038744898,25.287244898,2.187755102,2.187755102]]}
+
+return {ev6}
+})()
+
+const module9=(()=>{
+const { check, limit, vector }=module1
+const { plate, solveMesh, meshDefaults, contacts, fourValues }=module5
+const { thermalModel, thermalState, solveSteady, thermalStep }=module6
+const { createGuard, stepGuard }=module7
+const { ev6 }=module8
+
+const plantDefaults=Object.freeze({
+  ambient:35,cooling:1,leakage:.08,slope:.014,dt:.025,frames:160,
+  scale:1,guard:true,opened:-1,inject:-1,workload:'burst',
+  pads:meshDefaults.pads,currents:meshDefaults.currents,hotspots:meshDefaults.hotspots,
+  sheet:meshDefaults.sheet,contact:meshDefaults.contact,alpha:meshDefaults.alpha
+})
+function plantOptions(options={}) {
+  check(options && typeof options==='object' && Object.keys(options).every(k=>Object.hasOwn(plantDefaults,k)),'Plant fields')
+  const p={...plantDefaults,...options}
+  limit(p.ambient,0,80,'Ambient °C')
+  limit(p.cooling,.05,5,'Cooling')
+  limit(p.leakage,0,.3,'Leakage share')
+  limit(p.slope,0,.03,'Leakage slope')
+  limit(p.dt,.001,.5,'Step s')
+  limit(p.frames,10,2000,'Frame count',true)
+  limit(p.scale,.1,2.5,'Activity scale')
+  check(typeof p.guard==='boolean','Guard enable')
+  check(['burst','constant','ev6'].includes(p.workload),'Workload')
+  contacts(p.pads,2)
+  if(p.opened!==-1) check(p.pads.includes(p.opened),'Inactive pad')
+  limit(p.inject,-1,3,'Injection site',true)
+  fourValues(p.currents,0,80,'Requested current')
+  if(p.workload==='ev6') {p.frames=ev6.powersW.length;p.dt=ev6.dtS}
+  return p
+}
+
+function supplyPoint(p,temperature,currents,pads) {
+  const mesh=plate({currents,temperature,pads,hotspots:p.hotspots,sheet:p.sheet,contact:p.contact,alpha:p.alpha})
+  const result=solveMesh(mesh)
+  check(result.peak<800,'Voltage collapse in constant-current model')
+  // Split lateral I²R equally into the incident regions. Contact loss is
+  // deposited at its pad. All electrical input eventually becomes heat.
+  const watts=result.delivered.map((v,i)=>v+result.chipLoss[i]*.001)
+  const input=currents.reduce((s,i)=>s+.8*i,0)
+  const residual=input-watts.reduce((s,x)=>s+x,0)
+  check(Math.abs(residual)<1e-7,'Electrothermal power balance')
+  return {result,watts,input,residual}
+}
+function demand(p,dieC,request,code) {
+  return request.map((value,i)=>{
+    const staticPart=p.leakage*Math.exp(p.slope*(dieC[i]-25))
+    const drawn=value*(staticPart+(1-p.leakage)*code[i]/255)
+    return limit(drawn,0,200,'Demand A')
+  })
+}
+
+// Damped fixed point. Always retain residuals and report non-convergence.
+// Leakage is intentionally a compact empirical model valid only up to 150°C.
+function equilibrium(options={}) {
+  const p=plantOptions(options),model=thermalModel(),ambient=p.ambient
+  const request=p.currents.map(i=>i*p.scale)
+  const pads=p.pads.filter(k=>k!==p.opened)
+  const history=[]
+  let temps=[ambient,ambient,ambient,ambient],last
+  for(let i=1;i<=80;i++) {
+    const currents=demand(p,temps,request,[255,255,255,255])
+    const point=supplyPoint(p,temps,currents,pads)
+    const thermal=solveSteady(model,point.watts,ambient,{hotspots:p.hotspots,coolingScale:p.cooling})
+    const residual=Math.max(...thermal.chipletC.map((t,j)=>Math.abs(t-temps[j])))
+    const peak=thermal.peakC
+    history.push({iteration:i,peak,drop:point.result.peak,loss:point.result.loss,residual})
+    last={history,thermal,...point,temps,currents,residualK:residual}
+    if(peak>150) return {...last,status:'range'}
+    if(residual<1e-6) return {...last,status:'converged'}
+    temps=temps.map((t,j)=>t+.72*(thermal.chipletC[j]-t))
+  }
+  return {...last,status:'iteration'}
+}
+function activity(p,k) {
+  if(p.workload==='ev6') return ev6.powersW[k].map(w=>w*p.scale/.8)
+  let level=1
+  if(p.workload==='burst') level=k<.15*p.frames ? .35 : k<.60*p.frames ? 1.3 : k<.85*p.frames ? .48 : 1
+  return p.currents.map(a=>a*level*p.scale)
+}
+
+function sensorCodes(peakDrop,peakC) {
+  return {supplyMv:fourValues(peakDrop,0,800,'Voltage drop').map(x=>Math.round(800-x)),
+    temperatureC:fourValues(peakC,0,1023,'Peak °C').map(Math.round)}
+}
+
+// Sampled electrothermal controller. Each frame applies the prior guard
+// command, solves the mesh at prior die temperatures, then advances heat.
+function feedback(options={}) {
+  const p=plantOptions(options),model=thermalModel()
+  let state=thermalState(model,p.ambient),control=createGuard()
+  let temps=Array(4).fill(p.ambient)
+  let peakC=p.ambient,peakMv=0,inputJ=0,lossJ=0,boundaryJ=0,storedJ=0,worstBalance=0
+  let requested=0,served=0,limited=0,faults=0
+  const history=[]
+  for(let k=0;k<p.frames;k++) {
+    const request=activity(p,k)
+    const applied=p.guard?control.limitQ8:[255,255,255,255]
+    const currents=demand(p,temps,request,applied)
+    const open=k>=Math.floor(.3*p.frames) && k<Math.floor(.7*p.frames)
+    const pads=open?p.pads.filter(j=>j!==p.opened):p.pads
+    const {result,watts,input,residual}=supplyPoint(p,temps,currents,pads)
+    state=thermalStep(model,state,watts,p.dt,p.ambient,{hotspots:p.hotspots,coolingScale:p.cooling})
+    temps=state.chipletC
+    const frame={
+      ...sensorCodes(result.maxDrop,state.chipletPeakC),
+      injectFault:vector(4,j=>p.inject===j && k===Math.floor(.28*p.frames)),
+      clearFault:vector(4,()=>k>=Math.floor(.7*p.frames))
+    }
+    control=stepGuard(control,frame)
+    for(let i=0;i<4;i++) {
+      requested+=request[i]*p.dt
+      served+=request[i]*p.dt*(applied[i]/255)
+      limited+=Number(applied[i]!==255)
+      faults+=Number(control.faultLatched[i])
+    }
+    peakC=Math.max(peakC,state.peakC)
+    peakMv=Math.max(peakMv,result.peak)
+    inputJ+=p.dt*input
+    lossJ+=p.dt*result.loss*.001
+    boundaryJ+=p.dt*state.boundaryW
+    storedJ+=p.dt*state.accumulationW
+    worstBalance=Math.max(worstBalance,Math.abs(residual),Math.abs(state.energyResidualW))
+    history.push({time:state.timeS,input,loss:result.loss*.001,drop:result.peak,peak:state.peakC,
+      temps,watts,request,currents,applied,control,frame,removed:open?p.opened:-1})
+    if(state.peakC>150) break
+  }
+  const balance=inputJ-storedJ-boundaryJ
+  check(Math.abs(balance)<1e-5 && worstBalance<1e-6,'Transient energy balance')
+  return {settings:p,history,final:state,peakC,peakMv,inputJ,lossJ,boundaryJ,storedJ,balance,worstBalance,
+    limited,faults,served:requested?served/requested:1,status:peakC>150?'range':'complete'}
+}
+
+return {plantDefaults,plantOptions,equilibrium,activity,sensorCodes,feedback}
+})()
+
+const module10=(()=>{
+const { check, limit, random }=module1
+const { pulseRun }=module4
+
+// Illustrative on-package capacitor choices. "area" is a normalized cost.
+// Each branch includes the entire loop back to the local supply plate.
+const parts=Object.freeze([
+  {name:'C24',nf:24,r:1.1,l:3,area:2},
+  {name:'C48',nf:48,r:1.8,l:5,area:4},
+  {name:'D48',nf:48,r:8.0,l:5,area:4},
+  {name:'C82',nf:82,r:2.2,l:11,area:6},
+  {name:'D82',nf:82,r:11,l:11,area:6}
+].map(x=>Object.freeze(x)))
+
+function catalog(budget=12) {
+  limit(budget,0,12,'Area units',true)
+  const rows=[{pads:[],items:[],area:0,nf:0,id:'bare'}]
+  for(let a=0;a<4;a++) for(let b=a+1;b<4;b++) {
+    for(const i of parts) for(const j of parts) {
+      const area=i.area+j.area
+      if(area<=budget) rows.push({pads:[a,b],items:[i.name,j.name],area,nf:i.nf+j.nf,id:a+i.name+'-'+b+j.name})
+    }
+  }
+  return rows
+}
+function install(draw,row) {
+  if(!row.items.length) return draw
+  const setup=structuredClone(draw)
+  for(let j=0;j<2;j++) {
+    const part=parts.find(p=>p.name===row.items[j])
+    check(part,'Unknown part')
+    setup.caps[5+j]=part.nf
+    setup.links[9+j]={a:row.pads[j],b:5+j,r:part.r,l:part.l}
+  }
+  return setup
+}
+function variant(row,spread) {
+  return row.items.length?(spread?'both':'bank'):(spread?'spread':'sync')
+}
+const corners=Object.freeze([
+  [1,1,1],
+  ...[.85,1.15].flatMap(c=>[.90,1.25].flatMap(r=>[.8,1.2].map(l=>[c,r,l])))
+].map(v=>Object.freeze(v)))
+function processCorner(draw,index) {
+  const [c,r,l]=corners[limit(index,0,corners.length-1,'Corner',true)]
+  return {...draw,caps:draw.caps.map(x=>c*x),links:draw.links.map(v=>({...v,r:r*v.r,l:l*v.l}))}
+}
+function vary(draw,seed) {
+  const u=random(seed)
+  // Independent tolerances; keep the same draw order on bank-free cases.
+  const caps=draw.caps.map(x=>x*(.85+.30*u()))
+  const links=draw.links.map(edge=>({...edge,r:edge.r*(.90+.35*u()),l:edge.l*(.8+.4*u())}))
+  return {...draw,caps,links}
+}
+function rankParts(draw,{budget=12,spread=false,robust=true}={}) {
+  const rows=catalog(budget).map(row=>{
+    const setup=install(draw,row),strategy=variant(row,spread)
+    const values=corners.slice(0,robust?corners.length:1).map((_,j)=>pulseRun(processCorner(setup,j),strategy).peak)
+    const worst=Math.max(...values)
+    return {...row,strategy,values,nominal:values[0],worst,corner:values.indexOf(worst)}
+  })
+  rows.sort((a,b)=>a.worst-b.worst || a.area-b.area)
+  const nominal=rows.reduce((a,b)=>a.nominal<=b.nominal?a:b)
+  const frontier=[]
+  let cost=Infinity
+  for(const row of rows) {
+    if(row.area>=cost) continue
+    cost=row.area
+    frontier.push(row)
+  }
+  return {rows,nominal,robust:rows[0],frontier,baseline:rows.find(r=>!r.area)}
+}
+function evaluateParts(draw,rows,count,first) {
+  limit(count,1,100000,'Trials',true)
+  limit(first,0,4294967296-count,'First seed',true)
+  return rows.map(row=>{
+    const setup=install(draw,row)
+    let max=-Infinity,seed,fail=0,sum=0
+    const values=[]
+    for(let j=0;j<count;j++) {
+      const v=pulseRun(vary(setup,first+j),row.strategy).peak
+      if(v>max) {max=v;seed=first+j}
+      fail+=Number(v>80)
+      sum+=v
+      values.push(v)
+    }
+    values.sort((a,b)=>a-b)
+    return {id:row.id,max,seed,mean:sum/count,fail,p95:values[Math.ceil(.95*count)-1]}
+  })
+}
+
+return {parts,catalog,install,variant,corners,processCorner,vary,rankParts,evaluateParts}
+})()
+
+const module11=(()=>{
+const { check, limit, shape }=module1
+const { pulseDesign, pulseNetwork, strategies, pulseSteps, pulseStep }=module4
+const { plantDefaults, plantOptions }=module9
+const { plate, fourValues }=module5
+const { catalog, install }=module10
+
+const projectFormat='diegrid/1'
+const cases=[
+  ['reversal','overview',17001382,'bank','加电容后越限','When extra capacitance hurts'],
+  ['rescue','scope',17000001,'bank','去耦挽救越限','Decoupling rescue'],
+  ['miss','bounds',17003714,'bank','采样漏判','Missed violation'],
+  ['reject','bounds',17003448,'bank','采样误报','False rejection'],
+  ['skew','schedule',17000018,'both','错峰的代价','Staggering penalty'],
+  ['recover','schedule',17000022,'both','用相位挽回裕量','Timing rescue'],
+  ['transfer','sweep',17000527,'bank','跨芯粒谐振','Transfer resonance'],
+  ['matrix','matrix',17000671,'sync','共享供电耦合','Shared rail coupling'],
+  ['align','phase',17000218,'spread','激励相位合成','Drive phase alignment'],
+  ['ring','fourier',17001382,'bank','窗口残余振荡','Window ringing'],
+  ['extract','fit',17001382,'bank','参数反演','Parasitic extraction'],
+  ['budget','parts',17000411,'bank','受限去耦面积','Area-limited decoupling'],
+  ['redesign','scope',17001382,'bank','两颗 48 nF 重布','Relocated 48 nF pair'],
+  ['crowding','mesh',17000001,'sync','局部电流拥挤','Current crowding'],
+  ['pads','placement',17000022,'both','八个供电焊点','Eight supply contacts'],
+  ['open','outage',17000018,'spread','单焊点断开','Single open contact'],
+  ['hot','thermal',17000527,'bank','局部热点','Localized heat source'],
+  ['cool','transient',17000671,'both','散热退化','Cooling degradation'],
+  ['leak','fixed',17000411,'bank','漏电与温升','Leakage feedback'],
+  ['protect','loop',17000001,'both','电热过载保护','Electrothermal limiting'],
+  ['fault','guard',17000001,'bank','故障锁存与复位','Latch and recovery'],
+  ['ev6','workload',17000022,'sync','EV6 功耗回放','EV6 power replay'],
+  ['capture','capture',17000218,'spread','采集电流回放','Captured currents']
+].map(([id,page,seed,strategy,zh,en])=>({id,page,seed,strategy,zh,en}))
+
+function preset(id='reversal') {
+  const entry=cases.find(q=>q.id===id)
+  check(entry,'Unknown example')
+  let draw=pulseDesign(entry.seed)
+  if(id==='redesign') draw=install(draw,catalog().find(row=>row.id==='1C48-2C48'))
+  const plant=structuredClone(plantDefaults)
+  const focus={strategy:entry.strategy,port:3,drive:0,mhz:195.3125,angles:[0,45,90,135],budget:12}
+  if(id==='budget') focus.budget=6
+  if(id==='transfer') focus.port=1
+  if(id==='align') focus.angles=[0,90,180,-90]
+  if(id==='crowding') plant.hotspots=[{chiplet:0,x:.9,y:.8,fraction:.62}]
+  if(id==='open') plant.opened=5
+  if(id==='hot') plant.hotspots=[{chiplet:1,x:.3,y:.45,fraction:.48}]
+  if(id==='cool') Object.assign(plant,{cooling:.25,ambient:45,scale:1.1})
+  if(id==='leak') Object.assign(plant,{cooling:.55,ambient:42,scale:1.15,leakage:.13,slope:.017})
+  if(id==='protect') Object.assign(plant,{scale:1.4,cooling:.2,ambient:48,opened:5})
+  if(id==='fault') plant.inject=1
+  if(id==='ev6') Object.assign(plant,{workload:'ev6',frames:100,dt:.01,leakage:0})
+  return validateProject({schema:projectFormat,draw,plant,focus})
+}
+function validateDraw(draw) {
+  const sample=pulseDesign(0)
+  shape(draw,Object.keys(sample),'circuit')
+  limit(draw.seed,0,4294967295,'seed',true)
+  fourValues(draw.base,0,10,'Base A')
+  fourValues(draw.swing,0,12,'Swing A')
+  check(Array.isArray(draw.caps) && draw.caps.length===7,'Seven capacitors')
+  for(const c of draw.caps) limit(c,2,500,'nF')
+  check(Array.isArray(draw.links) && draw.links.length===11,'Eleven branches')
+  draw.links.forEach((link,i)=>{
+    shape(link,['a','b','r','l'],'branch')
+    check(link.b===sample.links[i].b && (i>=9?Number.isInteger(link.a)&&link.a>=0&&link.a<4:link.a===sample.links[i].a),'Topology at branch '+i)
+    limit(link.r,.05,80,'mΩ');limit(link.l,.5,150,'pH')
+  })
+  check(draw.links[9].a!==draw.links[10].a,'Choose distinct decap sites')
+  for(const k of ['period','rise','hold','gap']) {
+    limit(draw[k],k==='gap'?0:20,10000,k,true)
+    check(draw[k]%pulseStep===0,'20 ps alignment required')
+  }
+  const width=2*draw.rise+draw.hold
+  check(width<=draw.period,'Overlapping pulses on one port')
+  check(400+3*draw.gap+2*draw.period+width<=pulseStep*pulseSteps,'Trace window too short')
+  pulseNetwork(draw,true)
+  return draw
+}
+function validateProject(project) {
+  shape(project,['schema','draw','plant','focus'],'project')
+  check(project.schema===projectFormat,'Expected '+projectFormat)
+  const {draw,plant,focus}=project
+  validateDraw(draw)
+  shape(plant,Object.keys(plantDefaults),'plant')
+  plantOptions(plant)
+  plate({sheet:plant.sheet,contact:plant.contact,pads:plant.pads,hotspots:plant.hotspots,alpha:plant.alpha})
+  check(plant.hotspots.length<=16,'Up to sixteen hotspots')
+  if(plant.workload==='ev6') check(plant.dt===.01 && plant.frames===100,'EV6 timing')
+  shape(focus,['strategy','port','drive','mhz','angles','budget'],'focus')
+  check(strategies.includes(focus.strategy),'Unknown strategy')
+  limit(focus.port,0,3,'Receiver',true)
+  limit(focus.drive,0,3,'Drive',true)
+  limit(focus.mhz,1,5000,'MHz')
+  fourValues(focus.angles,-360,360,'Angles')
+  limit(focus.budget,0,12,'Budget',true)
+  return project
+}
+function readProject(text) {
+  check(typeof text==='string' && text.length<65536,'Expected a project under 64 KiB')
+  return validateProject(JSON.parse(text))
+}
+function writeProject(project) {
+  return JSON.stringify(validateProject(project),null,2)+'\n'
+}
+function switches(project) {
+  const {strategy}=project.focus
+  return {bank:strategy==='bank'||strategy==='both',spread:strategy==='spread'||strategy==='both'}
+}
+
+return {projectFormat,cases,preset,validateDraw,validateProject,readProject,writeProject,switches}
+})()
+
+const module12=(()=>{
+const { limit, check, dcSolver, vector }=module1
+const { pulseNetwork, pulseStep, pulseSteps, pulseLoad, strategies, pulseLimit }=module4
+
+// Scaling and squaring for the small augmented system. Use dimensionless
+// local time in [0,1], constant input slope, and a matrix infinity norm
+// no greater than 1/2 for the Taylor polynomial.
+function product(a,b,n) {
+  const y=new Float64Array(n*n)
+  for(let i=0;i<n;i++) for(let k=0;k<n;k++) {
+    const x=a[i*n+k]
+    if(!x) continue
+    for(let j=0;j<n;j++) y[i*n+j]+=x*b[k*n+j]
+  }
+  return y
+}
+function exponential(matrix,n) {
+  check(matrix.length===n*n && n>0,'Matrix dimensions')
+  let norm=0
+  for(let i=0;i<n;i++) {
+    let sum=0
+    for(let j=0;j<n;j++) sum+=Math.abs(matrix[i*n+j])
+    norm=Math.max(norm,sum)
+  }
+  const count=Math.max(0,Math.ceil(Math.log2(2*norm)))
+  check(Number.isFinite(count) && count<=35,'Extreme matrix norm')
+  const scaled=Float64Array.from(matrix,x=>x*2**(-count))
+  let E=new Float64Array(n*n)
+  for(let k=0;k<n;k++) E[k*n+k]=1
+  let term=E.slice()
+  for(let j=1;j<=16;j++) {
+    term=product(term,scaled,n)
+    for(let k=0;k<n*n;k++) E[k]+=term[k]/=j
+  }
+  for(let j=0;j<count;j++) E=product(E,E,n)
+  return E
+}
+
+// The first four nodes carry all external loads. Appended states are
+// current at the left endpoint, then current change across the interval.
+function exactStep(net,h) {
+  const {n,m,a,b,r,c,l}=net,size=n+m,q=size+8
+  check(n>=4 && l.every(v=>v>0),'Step response requires four ports and positive L')
+  limit(h,.0001,100000,'Step ps')
+  const A=new Float64Array(q*q)
+  for(let j=0;j<4;j++) {
+    A[j*q+size+j]=h/c[j]
+    A[(size+j)*q+size+4+j]=1
+  }
+  for(let k=0;k<m;k++) {
+    const j=n+k
+    A[b[k]*q+j]=-h/c[b[k]]
+    A[j*q+b[k]]=h/(1000*l[k])
+    A[j*q+j]=-r[k]*A[j*q+b[k]]
+    if(a[k]>=0) {
+      A[a[k]*q+j]=h/c[a[k]]
+      A[j*q+a[k]]=-A[j*q+b[k]]
+    }
+  }
+  const E=exponential(A,q)
+  const tmp=new Float64Array(size)
+  return (x,u,v)=>{
+    for(let i=0;i<size;i++) {
+      const row=i*q
+      let t=0
+      for(let j=0;j<size;j++) t+=E[row+j]*x[j]
+      for(let j=0;j<4;j++) t+=E[row+size+j]*u[j]+E[row+size+4+j]*(v[j]-u[j])
+      tmp[i]=t
+    }
+    x.set(tmp)
+    return x
+  }
+}
+
+// For affine loading x'' evolves as an unforced network. The weighted
+// norm of x'' cannot increase, since the only power term is -Σ R i''².
+function slope(net,x,u,y) {
+  const {n,m,a,b,c,r,l}=net
+  for(let j=0;j<n;j++) y[j]=j<4?u[j]:0
+  for(let k=0;k<m;k++) {
+    const i=x[n+k]
+    y[b[k]]-=i
+    if(a[k]>=0) y[a[k]]+=i
+    y[n+k]=(x[b[k]]-(a[k]<0?0:x[a[k]])-r[k]*i)/(1000*l[k])
+  }
+  for(let j=0;j<n;j++) y[j]/=c[j]
+}
+function curvature(net,x,load,next,h,first,second,du) {
+  for(let j=0;j<4;j++) du[j]=(next[j]-load[j])/h
+  slope(net,x,load,first)
+  slope(net,first,du,second)
+  let weight=0
+  for(let j=0;j<net.n;j++) weight+=net.c[j]*second[j]**2
+  for(let k=0;k<net.m;k++) weight+=1000*net.l[k]*second[net.n+k]**2
+  return Math.sqrt(weight)
+}
+
+// Maximum of the line interpolating y0,y1 plus M t(h-t)/2.
+function arcBound(y0,y1,mhh) {
+  const d=y1-y0
+  if(2*Math.abs(d)>=mhh) return Math.max(y0,y1)
+  return y0+(d+mhh/2)**2/(2*mhh)
+}
+
+function peakBounds(draw,strategy,{split=1,record=false}={}) {
+  check(strategies.includes(strategy),'Unknown strategy')
+  limit(split,1,128,'Step divisor',true)
+  check([draw.period,draw.gap,draw.hold,draw.rise].every(x=>Number.isInteger(x/pulseStep)),
+    'All pulse knots must align to the base grid')
+  const h=pulseStep/split,steps=pulseSteps*split
+  const net=pulseNetwork(draw,strategy==='bank'||strategy==='both')
+  const spread=strategy==='spread'||strategy==='both'
+  const step=exactStep(net,h)
+  let u=new Float64Array(net.n),v=u.slice()
+  pulseLoad(draw,spread,0,u)
+  const start=dcSolver(net)(u),x=new Float64Array([...start.d,...start.i])
+  const first=x.slice(),second=x.slice(),du=new Float64Array(4)
+  const scale=vector(4,j=>h*h/Math.sqrt(net.c[j]))
+  const traces=record?vector(4,()=>new Float64Array(steps+1)):null
+  const arcs=record?vector(4,()=>new Float64Array(steps)):null
+  let upper=-Infinity,lower=-Infinity,when=0,site=0,arcSite=0,arcStart=0
+  const prior=new Float64Array(4)
+  for(let j=0;j<4;j++) {
+    if(record) traces[j][0]=x[j]
+    if(x[j]>lower) {lower=x[j];site=j}
+  }
+  for(let s=1;s<=steps;s++) {
+    pulseLoad(draw,spread,s*h,v)
+    for(let j=0;j<4;j++) prior[j]=x[j]
+    const norm=curvature(net,x,u,v,h,first,second,du)
+    step(x,u,v)
+    for(let j=0;j<4;j++) {
+      const hi=arcBound(prior[j],x[j],scale[j]*norm)
+      if(hi>upper) {upper=hi;arcSite=j;arcStart=(s-1)*h}
+      if(x[j]>lower) {lower=x[j];site=j;when=s*h}
+      if(record) {traces[j][s]=x[j];arcs[j][s-1]=hi}
+    }
+    const temp=u;u=v;v=temp
+  }
+  check(Number.isFinite(upper) && upper>=lower,'Nonfinite enclosure')
+  return {strategy,h,steps,lower,upper,gap:upper-lower,site,when,arcSite,arcStart,traces,arcs}
+}
+function decide(bounds,mv=pulseLimit) {
+  limit(mv,0,5000,'Limit mV')
+  return bounds.lower>mv?'fail':bounds.upper<=mv?'pass':'open'
+}
+function refinePeak(draw,strategy,mv=pulseLimit,maxSplit=32) {
+  check([1,2,4,8,16,32,64,128].includes(maxSplit),'Expected a power-of-two divisor')
+  const history=[]
+  let decision='open'
+  for(let split=1;split<=maxSplit && decision==='open';split*=2) {
+    const q=peakBounds(draw,strategy,{split})
+    history.push(q)
+    decision=decide(q,mv)
+  }
+  return {decision,history,last:history.at(-1)}
+}
+
+return {exponential,exactStep,arcBound,peakBounds,decide,refinePeak}
+})()
+
+const module13=(()=>{
+const { limit, check, vector }=module1
+
+// General complex LU with partial pivoting. The matrix and RHS are
+// interleaved real / imaginary, in row-major order.
+function complexSolve(A,n,B,columns) {
+  check(A.length===2*n*n && B.length===2*n*columns,'Complex dimensions')
+  const a=A.slice(),b=B.slice()
+  function swap(v,i,j,m) {
+    for(let k=0;k<2*m;k++) {
+      const x=v[2*i*m+k]
+      v[2*i*m+k]=v[2*j*m+k]
+      v[2*j*m+k]=x
+    }
+  }
+  for(let j=0;j<n;j++) {
+    let best=-1,row=-1
+    for(let i=j;i<n;i++) {
+      const p=2*(i*n+j),v=a[p]**2+a[p+1]**2
+      if(v>best) {best=v;row=i}
+    }
+    check(best>0 && Number.isFinite(best),'Singular complex system')
+    if(row!==j) {swap(a,j,row,n);swap(b,j,row,columns)}
+    const p=2*(j*n+j),u=a[p]/best,v=-a[p+1]/best
+    for(let k=p;k<2*n*(j+1);k+=2) {
+      const x=a[k],y=a[k+1]
+      a[k]=x*u-y*v;a[k+1]=x*v+y*u
+    }
+    for(let k=j*columns*2;k<(j+1)*columns*2;k+=2) {
+      const x=b[k],y=b[k+1]
+      b[k]=x*u-y*v;b[k+1]=x*v+y*u
+    }
+    for(let i=0;i<n;i++) if(i!==j) {
+      const t=2*(i*n+j),x=a[t],y=a[t+1]
+      if(x===0 && y===0) continue
+      for(let k=0;k<2*(n-j);k+=2) {
+        a[t+k]-=x*a[p+k]-y*a[p+k+1]
+        a[t+k+1]-=x*a[p+k+1]+y*a[p+k]
+      }
+      for(let k=0;k<columns*2;k+=2) {
+        const l=2*i*columns+k,h=2*j*columns+k
+        b[l]-=x*b[h]-y*b[h+1]
+        b[l+1]-=x*b[h+1]+y*b[h]
+      }
+    }
+  }
+  return b
+}
+
+function impedance(net,mhz,ports=4) {
+  const {n,m,c,r,l,a,b}=net
+  limit(ports,1,n,'Ports',true)
+  const w=2*Math.PI*limit(mhz,0,1e6,'MHz')*1e-6
+  const A=new Float64Array(2*n*n),B=new Float64Array(2*n*ports)
+  for(let j=0;j<n;j++) {
+    A[2*(j*n+j)+1]=w*c[j]
+    if(j<ports) B[2*(j*ports+j)]=1
+  }
+  for(let k=0;k<m;k++) {
+    const i=a[k],j=b[k],xl=w*1000*l[k]
+    const scale=1/(r[k]**2+xl**2)
+    const g=r[k]*scale,h=-xl*scale,p=2*(j*n+j)
+    A[p]+=g;A[p+1]+=h
+    if(i>=0) {
+      const u=2*(i*n+i),v=2*(j*n+i),z=2*(i*n+j)
+      A[u]+=g;A[u+1]+=h
+      A[v]-=g;A[v+1]-=h
+      A[z]-=g;A[z+1]-=h
+    }
+  }
+  const result=complexSolve(A,n,B,ports)
+  return vector(ports,i=>vector(ports,j=>{
+    const q=2*(i*ports+j),re=result[q],im=result[q+1]
+    return {re,im,mag:Math.hypot(re,im),deg:Math.atan2(im,re)*180/Math.PI}
+  }))
+}
+
+function phasors(Z,amplitudes,angles) {
+  const n=Z.length
+  check(amplitudes.length===n && angles.length===n,'One phasor per port')
+  const rad=angles.map(v=>limit(v,-360,360,'Phase')*Math.PI/180)
+  const x=amplitudes.map((v,j)=>limit(v,0,1000,'Amplitude')*Math.cos(rad[j]))
+  const y=amplitudes.map((v,j)=>v*Math.sin(rad[j]))
+  const outputs=Z.map(row=>{
+    let re=0,im=0,worst=0
+    for(let j=0;j<n;j++) {
+      re+=row[j].re*x[j]-row[j].im*y[j]
+      im+=row[j].im*x[j]+row[j].re*y[j]
+      worst+=row[j].mag*amplitudes[j]
+    }
+    return {re,im,mag:Math.hypot(re,im),worst,align:row.map(z=>-z.deg)}
+  })
+  const lossMw=outputs.reduce((s,v,i)=>s+(x[i]*v.re+y[i]*v.im)/2,0)
+  return {outputs,lossMw}
+}
+
+function spectrum(net,port,aggressor,count=241,start=1,end=5000) {
+  limit(port,0,3,'Sense',true);limit(aggressor,0,3,'Drive',true)
+  limit(count,5,4097,'Frequency count',true)
+  limit(start,1e-5,1e6,'Min MHz')
+  limit(end,start,1e6,'Max MHz')
+  check(end>start,'Empty span')
+  const at=f=>{
+    const z=impedance(net,f)[port]
+    const total=z.reduce((s,v)=>s+v.mag,0)
+    return {mhz:f,self:z[port].mag,transfer:z[aggressor].mag,angle:z[aggressor].deg,total}
+  }
+  const points=vector(count,i=>at(i===count-1?end:start*(end/start)**(i/(count-1))))
+  const peaks=[]
+  for(let i=1;i<count-1;i++) {
+    if(points[i].self<=points[i-1].self || points[i].self<points[i+1].self) continue
+    let left=points[i-1].mhz,right=points[i+1].mhz
+    for(let j=0;j<28;j++) {
+      const a=(left*2+right)/3,b=(left+right*2)/3
+      if(at(a).self>at(b).self) right=b
+      else left=a
+    }
+    peaks.push(at((left+right)*.5))
+  }
+  const peak=points.concat(peaks).reduce((a,b)=>a.self>=b.self?a:b)
+  return {points,peaks,peak}
+}
+
+return {complexSolve,impedance,phasors,spectrum}
+})()
+
+const module14=(()=>{
+const { limit, vector, check, dcSolver }=module1
+const { pulseNetwork, pulseLoad, pulseSteps, pulseStep }=module4
+const { exactStep }=module12
+
+function orders(list=[0,1,2,3]) {
+  if(!list.length) return [[]]
+  return list.flatMap((v,i)=>orders(list.filter((_,k)=>i!==k)).map(rest=>[v,...rest]))
+}
+function maxGap(draw) {
+  const room=pulseSteps*pulseStep-400-2*draw.period-2*draw.rise-draw.hold
+  return Math.floor(room/(3*pulseStep))*pulseStep
+}
+function offsets(draw,order,gap) {
+  check(order.length===4 && [0,1,2,3].every(x=>order.includes(x)),'Port order')
+  limit(gap,0,maxGap(draw),'Gap ps',true)
+  check(gap%pulseStep===0,'Misaligned gap')
+  return vector(4,i=>order.indexOf(i)*gap/pulseStep)
+}
+function initial(draw,bank) {
+  const net=pulseNetwork(draw,bank)
+  const dc=dcSolver(net)(pulseLoad(draw,false,0,new Float64Array(net.n)))
+  return {net,dc,step:exactStep(net,pulseStep)}
+}
+function replaySchedule(draw,bank,order,gap) {
+  const delay=offsets(draw,order,gap)
+  const {dc,step}=initial(draw,bank)
+  const x=new Float64Array([...dc.d,...dc.i])
+  const inputs=vector(pulseSteps+1,s=>pulseLoad(draw,false,s*pulseStep,Array(4)))
+  let charge=0,prev=inputs[0]
+  const samples=vector(pulseSteps+1,s=>{
+    const load=delay.map((d,k)=>inputs[Math.max(0,s-d)][k])
+    if(s) {
+      step(x,prev,load)
+      for(let k=0;k<4;k++) charge+=.5*pulseStep*(prev[k]+load[k])
+    }
+    prev=load
+    return {ps:s*pulseStep,load,drop:Array.from(x.slice(0,4))}
+  })
+  const peak=samples.reduce((a,b)=>Math.max(a,...b.drop),-Infinity)
+  return {peak,charge,samples}
+}
+
+// For a fixed network precompute each port's zero-state response. A legal
+// shift is an integer translation, leaving both DC and total charge fixed.
+function responseBasis(draw,bank) {
+  const {net,dc,step}=initial(draw,bank)
+  const normal=vector(pulseSteps+1,i=>pulseLoad(draw,false,i*pulseStep,Array(4)))
+  const response=vector(4,j=>{
+    const traces=vector(4,()=>new Float64Array(pulseSteps+1))
+    const x=new Float64Array(net.n+net.m)
+    const u=new Float64Array(4),v=u.slice()
+    for(let s=1;s<=pulseSteps;s++) {
+      v[j]=normal[s][j]-draw.base[j]
+      step(x,u,v)
+      for(let k=0;k<4;k++) traces[k][s]=x[k]
+      u[j]=v[j]
+    }
+    return traces
+  })
+  return {draw,bank,dc:dc.d,response}
+}
+function scoreOrder(basis,order,gap) {
+  const {draw,dc,response}=basis
+  const [i,j,k,l]=offsets(draw,order,gap)
+  let peak=-Infinity,site=0,when=0
+  for(let q=0;q<4;q++) {
+    const a=response[0][q],b=response[1][q],c=response[2][q],d=response[3][q]
+    for(let s=0;s<=pulseSteps;s++) {
+      const v=dc[q]+a[Math.max(0,s-i)]+b[Math.max(0,s-j)]+c[Math.max(0,s-k)]+d[Math.max(0,s-l)]
+      if(v>peak) {peak=v;site=q;when=s*pulseStep}
+    }
+  }
+  return {order,gap,peak,site,when}
+}
+function searchSchedule(draw,bank=false,cap=480) {
+  limit(cap,0,maxGap(draw),'Search range',true)
+  const basis=responseBasis(draw,bank)
+  const sorted=orders(),normal=scoreOrder(basis,sorted[0],0),all=[normal]
+  for(let gap=pulseStep;gap<=cap;gap+=pulseStep) {
+    for(const order of sorted) all.push(scoreOrder(basis,order,gap))
+  }
+  all.sort((a,b)=>a.peak-b.peak || a.gap-b.gap)
+  const best=all[0],worst=all.at(-1)
+  return {best,worst,normal,all,delta:normal.peak-best.peak}
+}
+
+return {orders,maxGap,replaySchedule,responseBasis,scoreOrder,searchSchedule}
+})()
+
+const module15=(()=>{
+const { pulseRun, pulseNetwork, strategies }=module4
+const { refinePeak }=module12
+const { spectrum, impedance, phasors }=module13
+const { searchSchedule, maxGap }=module14
+const { plate, solveMesh, sheetBasis, analyzePads }=module5
+const { feedback, equilibrium }=module9
+const { switches, validateProject }=module11
+
+function meshFor(p) {
+  const {pads,currents,sheet,contact,hotspots,alpha,ambient,scale}=p
+  return plate({pads,currents:currents.map(i=>i*scale),sheet,contact,hotspots,alpha,temperature:Array(4).fill(ambient)})
+}
+function railSummary(draw) {
+  return strategies.map(strategy=>{
+    const run=pulseRun(draw,strategy)
+    const q=refinePeak(draw,strategy)
+    const {lower,upper,h,site,when}=q.last
+    return {strategy,dc:run.dc,midpoint:run.peak,abovePs:run.above,chargePc:run.charge,
+      lower,upper,h,site,when,decision:q.decision,kcl:run.kcl,kvl:run.kvl,energy:run.energy}
+  })
+}
+function summary(project) {
+  const {draw,plant,focus}=validateProject(project)
+  const {bank}=switches(project),net=pulseNetwork(draw,bank)
+  const s=spectrum(net,focus.port,focus.drive),z=impedance(net,focus.mhz)
+  const ac=phasors(z,draw.swing,focus.angles)
+  const response=searchSchedule(draw,bank,Math.min(maxGap(draw),480))
+  const mesh=meshFor(plant)
+  const m=solveMesh(mesh),o=analyzePads(sheetBasis(mesh),mesh.pads)
+  const fixed=equilibrium(plant),loop=feedback(plant)
+  return {
+    schema:'diegrid-report/1',source:project,rails:railSummary(draw),
+    frequency:{selfPeak:s.peak,phasor:ac.outputs[focus.port],lossMw:ac.lossMw},
+    timing:{total:response.all.length,baseline:response.normal,best:response.best,worst:response.worst},
+    mesh:{peakMv:m.peak,site:m.site,lossMw:m.loss,contactA:Array.from(m.viaA),worstMv:o.worst,pad:o.missing,kcl:m.kcl},
+    fixed:{status:fixed.status,residualK:fixed.residualK,peakC:fixed.thermal.peakC,peakMv:fixed.result.peak,
+      iterations:fixed.history.length},
+    loop:{status:loop.status,frames:loop.history.length,peakMv:loop.peakMv,peakC:loop.peakC,service:loop.served,
+      inputJ:loop.inputJ,boundaryJ:loop.boundaryJ,storedJ:loop.storedJ,lossJ:loop.lossJ,residualJ:loop.balance}
+  }
+}
+
+return {meshFor,railSummary,summary}
+})()
+
+const module16=(()=>{
+const { check, vector, limit, dcSolver }=module1
+const { pulseStep, pulseSteps, pulseNetwork, pulseLoad, strategies }=module4
+const { impedance }=module13
+const { exactStep }=module12
+
+const T=pulseStep*pulseSteps
+const tau=2*Math.PI
+function sinc(x) {return x===0?1:Math.sin(x)/x}
+const pair=(re,im)=>({re,im,mag:Math.hypot(re,im),deg:Math.atan2(im,re)*180/Math.PI})
+function multiply(z,re,im) {return pair(z.re*re-z.im*im,z.im*re+z.re*im)}
+
+// Fourier coefficient on the entire observed window. A trapezoid is a
+// convolution of two rectangles with widths rise and rise+hold.
+function pulseCoefficient(draw,spread,k,port) {
+  limit(port,0,3,'Drive',true)
+  limit(k,0,8192,'Harmonic',true)
+  const width=draw.hold+draw.rise
+  const center=400+(spread?port*draw.gap:0)+.5*(width+draw.rise)
+  const w=tau*k/T
+  const a=draw.swing[port]*width/T*sinc(w*draw.rise/2)*sinc(w*width/2)
+  let x=k===0?draw.base[port]:0,y=0
+  for(let j=0;j<3;j++) {
+    const phase=w*(center+j*draw.period)
+    x+=a*Math.cos(phase)
+    y-=a*Math.sin(phase)
+  }
+  return pair(x,y)
+}
+function terminalChange(draw,net,spread) {
+  const x0=dcSolver(net)(pulseLoad(draw,spread,0,new Float64Array(net.n)))
+  const start=new Float64Array([...x0.d,...x0.i])
+  const x=start.slice(),step=exactStep(net,pulseStep)
+  let u=new Float64Array(net.n),v=u.slice()
+  pulseLoad(draw,spread,0,u)
+  for(let s=1;s<=pulseSteps;s++) {
+    step(x,u,pulseLoad(draw,spread,s*pulseStep,v))
+    const tmp=u;u=v;v=tmp
+  }
+  return x.map((value,j)=>value-start[j])
+}
+
+// Integration by parts leaves a nonzero endpoint term whenever the plate
+// is still ringing at the end of the window. Include both d and i jumps.
+function correction(net,row,w,jump) {
+  const {n,m,c,a,b,r,l}=net
+  const x=c.map((v,j)=>-v*jump[j]/T),y=new Float64Array(n)
+  for(let k=0;k<m;k++) {
+    const L=1000*l[k],xl=w*L
+    const t=L*jump[n+k]/T/(r[k]**2+xl**2),u=t*r[k],v=-t*xl
+    x[b[k]]+=u;y[b[k]]+=v
+    if(a[k]>=0) {x[a[k]]-=u;y[a[k]]-=v}
+  }
+  let re=0,im=0
+  for(let i=0;i<n;i++) {
+    const term=multiply(row[i],x[i],y[i])
+    re+=term.re;im+=term.im
+  }
+  return pair(re,im)
+}
+function harmonics(draw,strategy,port,count=128) {
+  check(strategies.includes(strategy),'Unknown spectrum strategy')
+  limit(port,0,3,'Receiver',true)
+  limit(count,1,4096,'Harmonics',true)
+  const spread=strategy==='both'||strategy==='spread'
+  const net=pulseNetwork(draw,strategy==='bank'||strategy==='both')
+  check([draw.period,draw.gap,draw.hold,draw.rise].every(x=>Number.isInteger(x/pulseStep)),'Misaligned load')
+  check(400+3*draw.gap+2*draw.period+draw.hold+2*draw.rise<=T,'Pulse outside window')
+  const jump=terminalChange(draw,net,spread)
+  const terms=vector(count+1,k=>{
+    const mhz=k*1e6/T
+    const row=impedance(net,mhz,net.n)[port]
+    const inputs=vector(4,j=>pulseCoefficient(draw,spread,k,j))
+    const paths=inputs.map((u,j)=>multiply(row[j],u.re,u.im))
+    const periodic=pair(paths.reduce((s,v)=>s+v.re,0),paths.reduce((s,v)=>s+v.im,0))
+    const edge=correction(net,row,tau*k/T,jump)
+    const full=pair(periodic.re+edge.re,periodic.im+edge.im)
+    return {k,mhz,inputs,paths,periodic,edge,full}
+  })
+  const strongest=terms.slice(1).reduce((a,b)=>a.full.mag>=b.full.mag?a:b)
+  // At both endpoints the load equals the same base current.
+  let slopeJump=0
+  for(let i=0;i<net.m;i++) {
+    if(net.a[i]===port) slopeJump+=jump[net.n+i]/net.c[port]
+    if(net.b[i]===port) slopeJump-=jump[net.n+i]/net.c[port]
+  }
+  return {terms,port,stepMHz:1e6/T,change:jump[port],slopeJump,strongest}
+}
+
+// Remove both endpoint jumps with zero-mean Bernoulli polynomials before
+// truncation. Restore the linear and quadratic terms in the time domain.
+function synthesize(data,ps,count=data.terms.length-1,correct=true) {
+  limit(ps,0,T,'Time')
+  limit(count,0,data.terms.length-1,'Harmonic cut',true)
+  const key=correct?'full':'periodic',u=ps/T
+  let v=data.terms[0][key].re+(correct?data.change*(u-.5):0)
+  if(correct) v+=.5*T*data.slopeJump*(u*u-u+1/6)
+  for(let k=1;k<=count;k++) {
+    const z=data.terms[k][key],p=tau*k*u
+    const im=z.im-(correct?data.change/(tau*k):0)
+    const re=z.re-(correct?T*data.slopeJump/(tau*k)**2:0)
+    v+=2*(re*Math.cos(p)-im*Math.sin(p))
+  }
+  return v
+}
+
+return {pulseCoefficient,harmonics,synthesize}
+})()
+
+const module17=(()=>{
+const { check, limit, factor, random, vector }=module1
+const { pulseNetwork }=module4
+const { impedance }=module13
+
+const parameters=['Cdie','Rfeed','Lfeed','Cbank','ESR','ESL']
+const demoTarget=[1.12,1.18,.91,.86,1.31,1.18]
+const count=parameters.length
+function scaledDesign(draw,scale) {
+  check(scale.length===count,'Parameter count')
+  for(const v of scale) limit(v,.25,4,'Scale')
+  const [die,r,l,bank,esr,esl]=scale
+  const d=structuredClone(draw)
+  for(let i=0;i<4;i++) d.caps[i]*=die
+  d.links[0].r*=r
+  d.links[0].l*=l
+  for(let j=0;j<2;j++) {
+    d.caps[5+j]*=bank
+    d.links[9+j].r*=esr
+    d.links[9+j].l*=esl
+  }
+  return d
+}
+function measurementDemo(draw,{seed=117,noise=.008,scale=demoTarget,points=36}={}) {
+  const n=pulseNetwork(scaledDesign(draw,scale),true)
+  const rng=random(seed),rows=[]
+  const gaussian=()=>Math.sqrt(-2*Math.log(rng()))*Math.cos(2*Math.PI*rng())
+  limit(noise,0,2,'Noise mΩ')
+  limit(points,10,256,'Sweep steps',true)
+  for(let i=0;i<points;i++) {
+    const mhz=Number((5*320**(i/(points-1))).toFixed(6))
+    const Z=impedance(n,mhz)
+    for(const [sense,drive] of [[0,0],[1,1],[2,3],[3,0]]) {
+      const z=Z[sense][drive]
+      rows.push({sense,drive,mhz,re:z.re+noise*gaussian(),im:z.im+noise*gaussian()})
+    }
+  }
+  return rows
+}
+
+// dZ = -Z (dY) Z. A branch stamp is rank one. No conjugation is
+// applied to the reciprocal complex-symmetric network in this derivative.
+function sensitivity(net,Z,mhz,sense,drive) {
+  const re=new Float64Array(count),im=re.slice()
+  const w=2*Math.PI*mhz*1e-6
+  function add(k,x,y,u,v,g,h) {
+    const a=x*u-y*v,b=x*v+y*u
+    re[k]+=a*g-b*h
+    im[k]+=a*h+b*g
+  }
+  for(const i of [0,1,2,3,5,6]) {
+    const a=Z[sense][i],b=Z[i][drive]
+    add(i<4?0:3,a.re,a.im,b.re,b.im,0,-w*net.c[i])
+  }
+  for(const i of [0,9,10]) {
+    const a=net.a[i],b=net.b[i],r=net.r[i],l=1000*w*net.l[i]
+    const x=Z[sense][b].re-(a<0?0:Z[sense][a].re),y=Z[sense][b].im-(a<0?0:Z[sense][a].im)
+    const u=Z[b][drive].re-(a<0?0:Z[a][drive].re),v=Z[b][drive].im-(a<0?0:Z[a][drive].im)
+    const d=(r*r+l*l)**2,g=(r*r-l*l)/d,h=-2*r*l/d
+    add(i?4:1,x,y,u,v,g*r,h*r)
+    add(i?5:2,x,y,u,v,-h*l,g*l)
+  }
+  return {re,im}
+}
+function assess(draw,rows,hold,scales) {
+  const net=pulseNetwork(scaledDesign(draw,scales),true)
+  let sse=0,other=0,n=0,m=0
+  const h=new Float64Array(count*count),g=new Float64Array(count),cache=new Map()
+  const predicted=[]
+  for(const {mhz,sense,drive,re,im} of rows) {
+    if(!cache.has(mhz)) cache.set(mhz,impedance(net,mhz,net.n))
+    const Z=cache.get(mhz),q=Z[sense][drive],x=q.re-re,y=q.im-im
+    const error=x*x+y*y
+    const test=hold.has(mhz)
+    predicted.push({mhz,sense,drive,measured:Math.hypot(re,im),expected:q.mag,error:Math.sqrt(error),test})
+    if(test) {other+=error;m++;continue}
+    sse+=error;n++
+    const j=sensitivity(net,Z,mhz,sense,drive)
+    for(let a=0;a<count;a++) {
+      g[a]+=j.re[a]*x+j.im[a]*y
+      for(let b=0;b<count;b++) h[a*count+b]+=j.re[a]*j.re[b]+j.im[a]*j.im[b]
+    }
+  }
+  return {sse,n,m,h,g,rmse:Math.sqrt(sse/n),testRmse:Math.sqrt(other/m),predicted}
+}
+
+// Jacobi rotations for eigenvalues of the small real Gram matrix.
+function singularValues(gram) {
+  const a=gram.slice()
+  for(let iter=0;iter<256;iter++) {
+    let p=0,q=0,largest=0
+    for(let i=0;i<count;i++) for(let j=i+1;j<count;j++) {
+      const v=Math.abs(a[count*i+j])
+      if(v>largest) {p=i;q=j;largest=v}
+    }
+    if(largest<1e-20) break
+    const pp=p*(count+1),qq=q*(count+1),pq=p*count+q
+    const angle=Math.atan2(2*a[pq],a[qq]-a[pp])/2,s=Math.sin(angle),c=Math.cos(angle)
+    const left=c*c*a[pp]-2*s*c*a[pq]+s*s*a[qq]
+    const right=s*s*a[pp]+2*s*c*a[pq]+c*c*a[qq]
+    for(let j=0;j<count;j++) if(j!==p && j!==q) {
+      const u=a[p*count+j],v=a[q*count+j]
+      a[p*count+j]=a[j*count+p]=c*u-s*v
+      a[q*count+j]=a[j*count+q]=s*u+c*v
+    }
+    a[pp]=left;a[qq]=right
+    a[pq]=a[q*count+p]=0
+  }
+  return vector(count,i=>Math.sqrt(Math.max(0,a[i*(count+1)]))).sort((x,y)=>y-x)
+}
+function identify(draw,rows,{iterations=36}={}) {
+  limit(iterations,1,120,'LM iterations',true)
+  check(Array.isArray(rows) && rows.length>=10 && rows.length<=2048,'Expected 10 to 2048 impedance rows')
+  const frequencies=Array.from(new Set(rows.map(r=>r.mhz))).sort((a,b)=>a-b)
+  check(frequencies.length>=5,'Need five or more different frequencies')
+  const hold=new Set(frequencies.filter((_,i)=>i%5===4))
+  let lambda=.001,scales=Array(count).fill(1),v=assess(draw,rows,hold,scales)
+  const initial=v.rmse,initialTest=v.testRmse,history=[v.rmse]
+  let converged=false,rejected=0
+  for(let iter=0;iter<iterations;iter++) {
+    const a=v.h.slice()
+    for(let j=0;j<count;j++) a[j*(count+1)]+=lambda*Math.max(a[j*(count+1)],1e-8)
+    const step=factor(a,count)(v.g.map(x=>-x))
+    const next=scales.map((x,i)=>Math.min(4,Math.max(.25,x*Math.exp(step[i]))))
+    if(Math.max(...step.map(Math.abs))<1e-9) {converged=true;break}
+    const proposal=assess(draw,rows,hold,next)
+    if(proposal.sse<v.sse) {
+      const diff=v.sse-proposal.sse
+      scales=next
+      v=proposal
+      history.push(v.rmse)
+      lambda=Math.max(1e-12,lambda*.25)
+      if(diff<1e-13*Math.max(1,v.sse)) {converged=true;break}
+    } else {
+      lambda*=8;rejected++
+      if(lambda>1e12) break
+    }
+  }
+  const singular=singularValues(v.h),rank=singular.filter(s=>s>1e-7*singular[0]).length
+  const bounded=scales.some(x=>x===.25||x===4)
+  check([...singular,v.rmse,v.testRmse].every(Number.isFinite),'Nonfinite fit')
+  return {scales,initial,initialTest,history,rank,bounded,singular,converged,rejected,training:v.n,testing:v.m,
+    rmse:v.rmse,testRmse:v.testRmse,predicted:v.predicted,design:scaledDesign(draw,scales)}
+}
+
+return {parameters,demoTarget,scaledDesign,measurementDemo,sensitivity,identify}
+})()
+
+const module18=(()=>{
+const { check, limit, vector, dcSolver }=module1
+const { pulseNetwork }=module4
+const { exactStep }=module12
+
+const currentHeader='ps,A0,A1,A2,A3'
+const impedanceHeader='MHz,sense,drive,re_mOhm,im_mOhm'
+
+function csvNumbers(text,header,min,max) {
+  check(typeof text==='string' && text.length<=2000000,'Expected numeric CSV up to 2 MB')
+  const lines=text.replace(/^\uFEFF/,'').replaceAll('\r\n','\n').replace(/\n$/,'').split('\n')
+  check(lines.shift()===header,'Expected exact header '+header)
+  limit(lines.length,min,max,'Rows',true)
+  const width=header.split(',').length
+  return lines.map((line,i)=>{
+    const values=line.split(',')
+    check(values.length===width,'Column count on line '+(i+2))
+    return values.map(x=>{
+      check(x.length<=32 && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(x) && Number.isFinite(+x),
+        'Expected decimal on line '+(i+2))
+      return Number(x)
+    })
+  })
+}
+function encodeRows(header,rows) {
+  const width=header.split(',').length
+  return header+'\n'+rows.map(row=>{
+    check(row.length===width && row.every(Number.isFinite),'CSV requires finite numeric rows')
+    return row.join(',')
+  }).join('\n')+'\n'
+}
+function parseCurrents(text) {
+  const rows=csvNumbers(text,currentHeader,2,16385)
+  const dt=limit(rows[1][0],1,200,'Step in ps',true)
+  rows.forEach(([time,...loads],i)=>{
+    check(time===dt*i,'Uniform time grid from 0 ps required')
+    for(const v of loads) limit(v,0,25,'Load A')
+  })
+  return {dt,rows}
+}
+function replayCurrents(draw,bank,text) {
+  const {dt,rows}=parseCurrents(text)
+  const net=pulseNetwork(draw,bank),step=exactStep(net,dt)
+  const u=new Float64Array(net.n)
+  u.set(rows[0].slice(1))
+  const start=dcSolver(net)(u)
+  const x=new Float64Array([...start.d,...start.i])
+  let peak=-Infinity,when=0,site=0,charge=0,prev
+  const samples=rows.map(([ps,...load],i)=>{
+    if(i) {
+      step(x,prev,load)
+      for(let j=0;j<4;j++) charge+=dt*(prev[j]+load[j])*.5
+    }
+    for(let j=0;j<4;j++) if(x[j]>peak) {peak=x[j];site=j;when=ps}
+    prev=load
+    return {ps,load,drop:Array.from(x.slice(0,4)),branch:Array.from(x.slice(net.n))}
+  })
+  return {dt,peak,site,when,charge,samples}
+}
+function currentCsv(samples) {
+  return encodeRows(currentHeader,samples.map(q=>[q.ps,...q.load.slice(0,4)]))
+}
+function waveformCsv(samples) {
+  return encodeRows(currentHeader+',drop0_mV,drop1_mV,drop2_mV,drop3_mV',
+    samples.map(q=>[q.ps,...q.load.slice(0,4),...q.drop.slice(0,4)]))
+}
+function parseMeasurements(text) {
+  const rows=csvNumbers(text,impedanceHeader,10,2048)
+  const seen=new Set()
+  const data=rows.map(([mhz,sense,drive,re,im])=>{
+    limit(mhz,0,5000,'MHz')
+    limit(sense,0,3,'Sense',true);limit(drive,0,3,'Drive',true)
+    limit(re,-1e5,1e5,'Real mΩ');limit(im,-1e5,1e5,'Imaginary mΩ')
+    const id=[mhz,sense,drive].join(',')
+    check(!seen.has(id),'Duplicate impedance entry')
+    seen.add(id)
+    return {mhz,sense,drive,re,im}
+  })
+  return data
+}
+function measurementCsv(entries) {
+  return encodeRows(impedanceHeader,entries.map(q=>[q.mhz,q.sense,q.drive,q.re,q.im]))
+}
+function pulseColumns(samples) {
+  return vector(4,j=>samples.map(q=>q.drop[j]))
+}
+
+return {currentHeader,impedanceHeader,csvNumbers,encodeRows,parseCurrents,replayCurrents,currentCsv,waveformCsv,parseMeasurements,measurementCsv,pulseColumns}
+})()
+
+const module19=(()=>{
+const { L, F, N, E, palette, rail, port, button, go, note, badge, decision, card, grid, metrics, table, select, number, slider, controls, radio, portControl, driveControl, caption, dot }=module0
+const { line, heat, bars }=module2
+const { stack }=module3
+const { vector }=module1
+const { pulseNetwork, pulseRun, strategies }=module4
+const { switches }=module11
+const { railSummary }=module15
+const { decide, peakBounds }=module12
+const { impedance, phasors, spectrum }=module13
+const { harmonics, synthesize }=module16
+const { install, rankParts, evaluateParts }=module10
+const { searchSchedule, maxGap, replaySchedule }=module14
+const { identify, parameters, measurementDemo }=module17
+const { currentCsv, replayCurrents, parseMeasurements }=module18
+
+const sites=[0,1,2,3],time=vector(1025,i=>i*.02)
+const method=s=>rail(strategies.indexOf(s))
+const orderLabel=o=>o.map(i=>port(i)).join(' → ')
+const powers=[1,2,4,8,16,32]
+function comparison(rows) {
+  return table([L('激励方式','Strategy'),L('采样峰值','Sample max')+' / mV',L('连续峰上界','Upper bound')+' / mV',L('观测端','Port'),L('判定','Verdict')],
+    rows.map((r,i)=>[dot(i)+rail(i),F(r.midpoint,4),F(r.upper,4),port(r.site),decision(r.decision)]))
+}
+function railView(c) {
+  const {p,memo,ui,page}=c,{draw,focus}=p,{strategy,port:j,drive,mhz}=focus
+  const {bank,spread}=switches(p)
+  const net=pulseNetwork(draw,bank)
+  const sim=()=>memo('wave',()=>pulseRun(draw,strategy,{record:true}))
+  const exact=()=>memo('exact',()=>peakBounds(draw,strategy,{record:true}))
+  const zControls=()=>controls(portControl(focus),driveControl(focus),number('mhz',L('频率','Frequency')+' · MHz',mhz,1,5000))
+  if(page==='overview'||page==='scope') {
+    const rows=memo('rails',()=>railSummary(draw)),v=rows[strategies.indexOf(strategy)]
+    const q=exact(),peaks=q.traces.map(a=>Math.max(...a))
+    const curves=sites.map((k)=>[port(k),q.traces[k]])
+    const worst=v.decision==='fail'
+    const margin=80-v.upper
+    const summary=metrics([
+      [L('峰值压降上界','Peak droop bound'),F(v.upper,3),'mV',port(v.site)+' · '+F(v.when/1000,3)+' ns',v.decision],
+      [L('保守裕量','Conservative margin'),(margin>0?'+':'')+F(margin,3),'mV',L('预算 80 mV','80 mV budget'),v.decision],
+      [L('初始直流压降','Initial DC drop'),F(v.dc,2),'mV',L('标称供电 800 mV','800 mV nominal')],
+      [L('总负载电荷','Total load charge'),F(v.chargePc/1000,2),'nC',L('三组脉冲 · 20.48 ns','3 pulses · 20.48 ns')]])
+    const scope=line(time,curves,{axis:'ns',unit:'mV',threshold:80,focus:j,width:page==='overview'?540:920,height:page==='overview'?280:320})
+    if(page==='overview') {
+      const d=rows[2].lower-rows[0].lower
+      return summary+grid(
+        card(L('多芯粒封装','Chiplet package'),stack(j,peaks,bank)+
+          '<div class="row"><div class="buttons">'+sites.map(k=>button('set-port-'+k,port(k),'mini '+(k===j?'active':''))).join('')+'</div>'+
+          badge(bank?'2 × DECAP':'BASE')+'</div>',6,badge(L('结构示意 · 各端采样峰值','Schematic · port maxima')),'dark'),
+        card(L('电源轨瞬态','Rail transient'),scope+
+          note(L('同步激励下，接入两组去耦后采样峰值','With synchronous loads, the banks change sampled peak droop by ')+
+            L(d>0?'增加 ':'减少 ',d>0?'+':'−')+'<b>'+F(Math.abs(d))+' mV</b>'+L('。 ','. ')+go('parts',L('比较去耦方案','Compare parts')),worst?'warn':''),6,go('scope',L('展开波形','Inspect'))),
+        card(L('等电荷对照','Equal-charge comparison'),comparison(rows),8,go('bounds',L('核查峰值','Check bounds'))),
+        card(L('实验路径','Experiments'),[
+          ['schedule',L('调整四个芯粒的启动顺序','Optimize launch order')],
+          ['placement',L('枚举焊点布局及单点开路','Place contacts for open faults')],
+          ['loop',L('对比开启和关闭限流保护','Compare guard on and off')],
+          ['evidence',L('检查长测与复核记录','Review validation records')]
+        ].map(([key,label])=>'<div class="row">'+go(key,label)+'</div>').join(''),4,badge('017 · 01')))
+    }
+    const wave=sim().samples
+    const branch=ui.branch
+    const segment=ui.zoom
+    const lo=segment?Math.max(0,Math.min(824,Math.round(v.when/20)-100)):0
+    const cut=t=>segment?t.slice(lo,lo+201):t
+    const active=segment?line(cut(time),curves.map(([name,a])=>[name,cut(a)]),{axis:'ns',unit:'mV',threshold:80,focus:j,width:920}):scope
+    return summary+grid(card(L('四端压降 · 矩阵指数采样','Four-port drop · matrix exponential'),active,12,
+      radio('zoom',segment,[[0,L('全窗口','Full')],[1,L('峰值附近','Peak zoom')]])),
+      card(L('负载电流','Load current'),line(cut(time),sites.map(k=>[port(k),cut(wave).map(s=>s.load[k])]),{axis:'ns',unit:'A',focus:j,width:530}),6,portControl(focus)),
+      card(L('支路电流 · 隐式中点','Branch current · midpoint'),line(cut(time),[['L'+branch,cut(wave).map(s=>s.branch[branch])]],{axis:'ns',unit:'A',area:true,width:530}),6,
+        select('branch',L('支路','Branch'),branch,draw.links.slice(0,net.m).map((r,i)=>[i,'L'+i+' · '+(r.a<0?'VDD':r.a)+' → '+r.b]))),
+      card(L('守恒检查','Conservation checks'),table(['KCL / A','KVL / mV',L('相对能量残差','Relative energy error'),L('欧姆损耗','Ohmic loss')+' / pJ',L('采样越限时长','Sampled violation')+' / ps'],
+        [[...['kcl','kvl','energy'].map(k=>sim()[k].toExponential(3)),F(sim().loss/1000,4),N(v.abovePs)]]),12,button('save-trace',L('导出中点波形','Midpoint CSV'),'mini')))
+  }
+  if(page==='bounds') {
+    const list=memo('bound',()=>powers.map(split=>peakBounds(draw,strategy,{split})))
+    const r=list.at(-1),m=sim().peak
+    const q=exact(),k=q.arcSite,start=Math.max(0,Math.min(1012,Math.round(q.arcStart/20)-6))
+    const t=time.slice(start,start+13)
+    const x=vector(12*32+1,i=>t[0]+i*.02/32)
+    const tight=memo('boundDetail',()=>peakBounds(draw,strategy,{split:32,record:true}))
+    const upper=x.map((_,i)=>q.arcs[k][start+Math.min(11,i>>5)])
+    const tightDrop=tight.traces[k].slice(start*32,start*32+x.length)
+    return metrics([[L('中点法 · 20 ps','Midpoint · 20 ps'),F(m,5),'mV','',m>80?'fail':'pass'],
+      [L('下界','Lower'),F(r.lower,6),'mV'],[L('上界','Upper'),F(r.upper,6),'mV'],
+      [L('区间宽度','Width'),F(r.gap*1000,4),'µV',port(r.site),decide(r)]])+
+      grid(card(L('采样点之间','Between samples'),line(x,[[port(k),tightDrop],[L('20 ps 弧上界','20 ps arc bound'),upper,palette[2]]],{axis:'ns',unit:'mV',width:630,precision:6})+
+        caption(L('显示粗网格上界最高的区间及相邻区间。','Window around the largest coarse arc bound.')),6,decision(decide(r))),
+      card(L('逐层细分','Grid refinement'),table(['ps',L('下界','Low'),L('上界','High'),'Δ µV',L('判定','Verdict')],list.map(v=>[v.h,F(v.lower,6),F(v.upper,6),F(v.gap*1000,3),decision(decide(v))])),6),
+      card(L('判定依据','Decision rule'),note(L('波形在分段线性激励下用矩阵指数推进。利用无源网络二阶导数能量不增加的性质，求每两点之间的压降上界。上界不超过 80 mV 才通过，下界超过 80 mV 即越限。其余情况继续细分。区间没有包含浮点舍入和器件误差。',
+        'Matrix-exponential propagation plus an energy bound on curvature encloses each interval. Pass if the upper bound is at most 80 mV. Fail if the lower bound exceeds 80 mV. Refine overlaps. The enclosure excludes floating-point and component errors.'))+
+        '<div class="buttons">'+go('evidence',L('核对误判统计','Audit decisions'))+'</div>'))
+  }
+  if(page==='schedule') {
+    const s=memo('orders',()=>searchSchedule(draw,bank,Math.min(480,maxGap(draw))))
+    const r=s.all[Math.min(ui.rank,s.all.length-1)]
+    const trace=replaySchedule(draw,bank,r.order,r.gap)
+    const list=Array.from(new Set([0,1,2,3,4,5,s.all.length-1].filter(i=>i<s.all.length)))
+    return metrics([[L('可行时序','Schedules'),N(s.all.length)],[L('同步峰值','Synchronous'),F(s.normal.peak),'mV'],
+      [L('最优采样峰值','Best sampled peak'),F(s.best.peak),'mV',F(s.delta)+' mV '+L('改善','saved'),'pass'],
+      [L('最差采样峰值','Worst sampled peak'),F(s.worst.peak),'mV']])+
+      grid(card(L('启动顺序与间隔','Order and spacing'),table(['#',L('端口','Ports'),'ps','mV'],list.map(i=>[button('set-rank-'+i,N(i+1),'mini '+(r===s.all[i]?'active':'')),s.all[i].order.join(' → '),s.all[i].gap,F(s.all[i].peak,3)]))+
+        caption(L('按芯粒编号显示，0 至 3 分别为计算 A、计算 B、存储、I/O。','Port order uses 0–3 for A, B, memory, I/O.')),5),
+        card(orderLabel(r.order),line(time,sites.map(k=>[port(k),trace.samples.map(q=>q.drop[k])]),{axis:'ns',unit:'mV',threshold:80,width:590})+
+          (s.all.length>1?slider('rank',L('排序索引（从零起）','Rank index (zero-based)'),s.all.indexOf(r),0,s.all.length-1):''),7,button('save-order',L('导出波形','Wave CSV'),'mini')),
+        card(L('可复查的时序搜索','Replaying the search'),note(L('每次搜索保持原始电路和总电荷。先平移叠加四个端口的零状态响应，再直接推进选中的时序。表中只比较 20 ps 采样网格上的峰值。','Fixed network and charge. Shift and superpose four zero-state responses, then directly integrate the selected schedule. Rankings use the 20 ps sample grid.'))+
+          table([L('平移叠加','Superposition'),L('直接推进','Direct replay'),L('相差','Mismatch'),'nC'],[[F(r.peak,8),F(trace.peak,8),Math.abs(r.peak-trace.peak).toExponential(2),F(trace.charge/1000,6)]])))
+  }
+  if(['sweep','phase','matrix'].includes(page)) {
+    const Z=impedance(net,mhz),z=Z[j][drive],osc=phasors(Z,draw.swing,focus.angles)
+    const controlsCard=card(L('网络端口','Port setup'),zControls(),12,badge(method(strategy)))
+    if(page==='sweep') {
+      const a=memo('sweep',()=>spectrum(net,j,drive,401)),b=memo('other',()=>spectrum(pulseNetwork(draw,!bank),j,drive,401))
+      const freq=a.points.map(v=>v.mhz)
+      return metrics([[L('自阻抗峰值','Max self |Z|'),F(a.peak.self,3),'mΩ'],[L('峰值频率','Peak frequency'),F(a.peak.mhz,2),'MHz'],
+        [L('当前传输阻抗','Selected |Z|'),F(z.mag,3),'mΩ'],[L('相位','Phase'),F(z.deg,2),'°']])+grid(controlsCard,
+        card(L('对数扫频','Logarithmic sweep'),line(freq,[[port(j)+' · '+L('自阻抗','Self'),a.points.map(q=>q.self)],
+          [port(drive)+' → '+port(j),a.points.map(q=>q.transfer)], [bank?L('移除去耦后','Banks off'):L('接入去耦后','Banks on'),b.points.map(q=>q.self)]],
+          {unit:'mΩ',axis:'MHz',log:true,min:0,marker:mhz,width:860}),12,button('save-sweep','CSV','mini')),
+        card(L('局部极大值','Local maxima'),table(['MHz','|Zjj| / mΩ','|Zji| / mΩ','°'],a.peaks.map(q=>[button('set-mhz-'+q.mhz,F(q.mhz,2),'mini'),F(q.self,3),F(q.transfer,3),F(q.angle)]))+
+          caption(L('在扫频网格发现局部峰后细分。窄峰仍会受频率分辨率影响。','Local grid maxima are refined. Narrow peaks can be missed.')),6),
+        card(L('传输相位','Transfer phase'),line(freq,[[port(drive)+' → '+port(j),a.points.map(q=>q.angle)]],{unit:'°',axis:'MHz',log:true,width:515,marker:mhz}),6,go('matrix',L('查看矩阵','Matrix'))))
+    }
+    if(page==='matrix') {
+      const highest=Math.max(...Z.flat().map(t=>t.mag))
+      const matrix='<div class="axes"><span>mΩ</span>'+sites.map(k=>'<b>'+port(k)+'</b>').join('')+
+        Z.map((row,a)=>'<b>'+port(a)+'</b>'+row.map((v,b)=>{
+          const f=v.mag/highest
+          return button('z-'+a+'-'+b,F(v.mag,3),j===a&&drive===b?'active':'',`style="background:${heat(f)};color:${f<.28||f>.76?'white':'#162e3c'}" aria-label="${port(b)} → ${port(a)} ${F(v.mag)} mΩ"`)
+        }).join('')).join('')+'</div>'
+      return grid(controlsCard,card(L('四端口阻抗矩阵','Four-port |Z|'),matrix+caption(L('行对应观测端，列对应激励端。选择单元查看复数值。','Rows sense, columns drive. Select a coefficient for details.')),6),
+        card(port(drive)+' → '+port(j),table([L('分量','Component'),L('数值','Value')],[['Re Z',F(z.re,6)+' mΩ'],['Im Z',F(z.im,6)+' mΩ'],['|Z|',F(z.mag,6)+' mΩ'],['∠Z',F(z.deg,4)+'°'],['|Zij − Zji|',Math.hypot(z.re-Z[drive][j].re,z.im-Z[drive][j].im).toExponential(2)]])+
+          note(L('每次向一端口注入 1 A 小信号，其他端口交流负载为零。支路是互易无源元件。','Unit AC current at one drive, zero elsewhere. All branches are reciprocal and passive.')),6,go('phase',L('叠加激励','Combine drives'))))
+    }
+    const r=osc.outputs[j],t=vector(257,i=>i*360/256)
+    return metrics([[L('输出幅值','Response'),F(r.mag),'mV'],[L('同向叠加上限','Aligned bound'),F(r.worst),'mV'],
+      [L('总有功损耗','Real power'),F(osc.lossMw),'mW'],[L('激励频率','Excitation'),F(mhz),'MHz']])+grid(controlsCard,
+      card(L('四路相位','Drive phase'),controls(...sites.map(i=>slider('angle'+i,port(i),F(focus.angles[i],1).replaceAll(',',''),-180,180,.1,'°')))+
+        caption(L('各路峰值电流采用当前工程的脉冲增量。','Amplitudes use the project current swings.'))+
+        '<div class="buttons">'+button('align',L('对齐观测端相位','Align at sense'),'primary')+button('zero',L('同相','In phase'))+'</div>',5),
+      card(L('单频响应','Single-frequency drop'),line(t,osc.outputs.map((v,i)=>[port(i),t.map(x=>v.re*Math.cos(x*Math.PI/180)-v.im*Math.sin(x*Math.PI/180))]),{axis:'°',unit:'mV',focus:j,width:590}),7))
+  }
+  if(page==='fourier') {
+    const h=memo('harmonics',()=>harmonics(draw,strategy,j,ui.terms)),v=exact().traces[j]
+    const corrected=time.map(t=>synthesize(h,Math.min(20480,t*1000)))
+    const periodic=time.map(t=>synthesize(h,Math.min(20480,t*1000),ui.terms,false))
+    const err=a=>Math.max(...a.map((x,i)=>Math.abs(x-v[i])))
+    const order=h.terms.slice(1).sort((a,b)=>b.full.mag-a.full.mag).slice(0,8)
+    return metrics([[L('最强非直流频率','Dominant AC bin'),F(h.strongest.mhz,2),'MHz'],[L('首尾压降差','Endpoint change'),F(h.change,3),'mV'],
+      [L('周期假设最大误差','Periodic error'),F(err(periodic),3),'mV'],[L('修正后最大误差','Corrected error'),F(err(corrected),6),'mV']])+
+      grid(card(L('瞬态与频域重建','Finite-window reconstruction'),line(time,[[L('直接解','Direct'),v],[L('周期假设','Periodic'),periodic],[L('首尾修正','Corrected'),corrected]],{axis:'ns',unit:'mV',width:925,height:305}),
+        12,controls(portControl(focus),select('terms',L('谐波数','Harmonics'),ui.terms,[16,32,64,128,256,512].map(v=>[v,v])))),
+        card(L('主要谐波','Largest harmonics'),table(['k','MHz','2|Dk| / mV','2|edge| / mV'],order.map(z=>[z.k,F(z.mhz,3),F(2*z.full.mag,4),F(2*z.edge.mag,4)])),6),
+        card(L('为什么首尾不同','Why the ends differ'),note(L('三组脉冲结束后，电容和电感仍然储能。对整个观察窗做分部积分时，端点状态变化也要作为激励。重建前再消除压降值和斜率的跳变，减小截断误差。','Residual capacitor and inductor energy adds a boundary term to the frequency-domain equations. Subtracting value and slope jumps before truncation improves convergence.'))+caption(L('表中幅度按实信号的正频率分量乘二。','Positive-frequency amplitudes are doubled for real signals.'))+go('sweep',L('对照阻抗曲线','Compare impedance')),6))
+  }
+  if(page==='parts') {
+    const r=memo('parts',()=>rankParts(draw,{budget:focus.budget,spread}))
+    const q=memo('samples',()=>evaluateParts(draw,[r.baseline,r.nominal,r.robust],64,39000001))
+    return metrics([[L('配置总数','Configurations'),N(r.rows.length)],[L('工艺角','Corners'),9],[L('标称最优','Best nominal'),F(r.nominal.nominal),'mV'],[L('九角最优最坏值','Minimax peak'),F(r.robust.worst),'mV']])+
+      grid(card(L('面积与最坏压降的取舍','Area versus worst peak'),table([L('布置','Layout'),L('面积','Area'),'nF',L('标称','Nominal'),L('最坏','Worst'),''],r.frontier.map(row=>[row.id,row.area,row.nf,F(row.nominal),F(row.worst),button('install-'+row.id,L('应用','Apply'),'mini')]))+
+        caption(L('编号是端口号，C 和 D 是理想化元件族，面积为相对单位。优化比较 20 ps 采样峰值。','Leading digits identify ports. C and D denote illustrative parts with normalized area. Ranking uses 20 ps sampled peaks.')),7,select('budget',L('面积预算','Budget'),focus.budget,vector(13,i=>[i,i]))),
+        card(L('角点分布','Corner peaks'),bars(r.robust.values.map((x,i)=>['P'+i,x,x>80?palette[2]:palette[0]]),'mV'),5,badge(r.robust.id)),
+        card(L('固定布置后的独立偏差回放','Independent tolerances after selection'),
+          table([L('选择','Choice'),'ID',L('均值','Mean')+' / mV','P95 / mV',L('最大','Max')+' / mV',L('越限','Over')],q.map((v,i)=>[[L('无去耦','Bare'),L('标称最优','Nominal'),L('九角最优','Minimax')][i],v.id,F(v.mean),F(v.p95),F(v.max),v.fail+' / 64']))+
+          note(L('九角搜索使所有元件同向变化。此处对每个元件单独抽样，九角最优不保证越限率最低。','Corner sweeps move components together. Independent draws can reverse the ranking.')),12,go('evidence',L('批量验证','Batch evidence'))))
+  }
+  if(page==='fit') {
+    const rows=c.impedanceCsv?parseMeasurements(c.impedanceCsv):measurementDemo(draw,{noise:ui.noise})
+    const q=memo('fit',()=>identify(draw,rows))
+    const valid=q.rank===6 && q.converged && !q.bounded
+    const path=q.predicted.filter(v=>v.sense===q.predicted[0].sense&&v.drive===q.predicted[0].drive).sort((a,b)=>a.mhz-b.mhz)
+    const curve=path.length>1?line(path.map(t=>t.mhz),[[L('输入','Input'),path.map(t=>t.measured)],[L('拟合','Fit'),path.map(t=>t.expected)]],{axis:'MHz',unit:'mΩ',width:540,log:path[0].mhz>0}):''
+    return metrics([[L('训练 / 留出','Train / held out'),q.training+' / '+q.testing],[L('原始留出误差','Initial test RMS'),F(q.initialTest,4),'mΩ'],
+      [L('拟合留出误差','Fitted test RMS'),F(q.testRmse,5),'mΩ'],[L('灵敏度秩','Sensitivity rank'),q.rank+' / 6','',valid?L('迭代收敛','Converged'):L('检查可辨性及边界','Check fit and bounds'),valid?'pass':'fail']])+
+      grid(card(L('六参数反演','Six-parameter fit'),table([L('参数','Term'),L('比例','Scale'),L('变化','Change')],parameters.map((name,i)=>[name,F(q.scales[i],6),F(100*(q.scales[i]-1),3)+'%']))+
+        caption(L('每五个频点留出一个，所有端口使用相同分组。拟合始终使用带两组去耦的网络。','Every fifth frequency is held out across all ports. The model always includes both banks.'))+
+        button('apply-fit',L('应用拟合值','Apply fitted values'),'primary',valid?'':'disabled'),5,badge(c.impedanceCsv?L('本地数据','Local CSV'):L('合成示例','Synthetic'))),
+        card(port(path[0].drive)+' → '+port(path[0].sense),curve+controls(button('open-fit',L('导入阻抗 CSV','Load impedance CSV')),button('save-fit',L('导出输入','Save inputs')),
+          c.impedanceCsv?button('reset-fit',L('恢复示例','Reset')):number('noise',L('噪声 σ','Noise σ')+' · mΩ',ui.noise,0,2))+
+          note('<code>MHz,sense,drive,re_mOhm,im_mOhm</code><br>'+L('检查留出误差后再应用。达到收敛条件并不能排除局部极小值或拓扑错误。','Check held-out error before applying. Convergence does not exclude local minima or topology mismatch.')),7))
+  }
+  if(page==='capture') {
+    const csv=c.currentText||currentCsv(sim().samples)
+    const r=memo('replay',()=>replayCurrents(draw,bank,csv))
+    const t=r.samples.map(s=>s.ps/1000)
+    return metrics([[L('采样点','Samples'),N(t.length)],[L('步长','Step'),r.dt,'ps'],[L('采样最大值','Sample max'),F(r.peak,4),'mV',port(r.site)],[L('输入电荷','Input charge'),F(r.charge/1000),'nC']])+
+      grid(card(L('电流轨迹回放','Current replay'),controls(button('open-current',L('导入 CSV','Import CSV'),'primary'),button('save-input',L('导出输入','Input CSV')),button('save-replay',L('导出回放','Replay CSV')),button('reset-current',L('恢复内置','Use generated')))+
+        note('<code>ps,A0,A1,A2,A3</code> · '+L('第一行从 0 ps 开始，等间隔 1 至 200 ps，各端 0 至 25 A，至多 16,385 行。按相邻两点线性插值，用首帧直流状态启动。','From zero, 1–200 ps uniform steps, 0–25 A per port, up to 16,385 rows. Linear interpolation and first-frame DC initialization.')),12,badge(c.currentText?L('本地数据','Local CSV'):L('合成示例','Synthetic'))),
+      card(L('输入负载','Input currents'),line(t,sites.map(i=>[port(i),r.samples.map(q=>q.load[i])]),{axis:'ns',unit:'A',width:540}),6),
+      card(L('输出压降','Output drop'),line(t,sites.map(i=>[port(i),r.samples.map(q=>q.drop[i])]),{axis:'ns',unit:'mV',threshold:80,width:540}),6))
+  }
+  throw Error('Unknown electrical view')
+}
+
+return {railView}
+})()
+
+const module20=(()=>{
+const { L, F, N, percent, palette, port, button, go, note, badge, card, grid, metrics, table, select, number, slider, controls, radio, portControl, portOptions, caption }=module0
+const { line, field, bars, scatter }=module2
+const { vector }=module1
+const { solveMesh, sheetBasis, analyzePads, enumeratePads }=module5
+const { thermalModel, solveSteady, simulateTransient }=module6
+const { equilibrium, feedback }=module9
+const { ev6 }=module8
+const { meshFor }=module15
+
+const lanes=[0,1,2,3]
+const modes=()=>L(['正常','限流','恢复','锁存'],['Normal','Limited','Recover','Latched'])
+const off=()=>L('关闭','Off')
+const on=()=>L('开启','On')
+function plantInputs(p) {
+  return controls(number('ambient',L('环境','Ambient')+' °C',p.ambient,0,80),
+    number('cooling',L('冷却倍数','Cooling ×'),p.cooling,.05,5),
+    number('scale',L('负载倍数','Activity ×'),p.scale,.1,2.5),
+    number('leakage',L('漏电占比','Leakage fraction'),p.leakage,0,.3),
+    number('slope',L('漏电温度系数','Leakage slope')+' K⁻¹',p.slope,0,.03))
+}
+function railInputs(p) {
+  return controls(...p.currents.map((x,i)=>number('amps'+i,port(i)+' · A',x,0,80)),
+    number('sheet',L('方阻','Sheet')+' · mΩ/□',p.sheet,.01,50),
+    number('contact',L('接触','Contact')+' · mΩ',p.contact,.01,100))
+}
+function hotInputs(p) {
+  const h=p.hotspots[0]||{chiplet:0,x:.5,y:.5,fraction:0}
+  return controls(select('hchip',L('热源区域','Heat source'),h.chiplet,portOptions()),
+    number('hx','X / W',h.x,0,1),number('hy','Y / H',h.y,0,1),
+    number('fraction',L('热点占比','Hotspot fraction'),h.fraction,0,1))
+}
+function controlInputs(p) {
+  return controls(select('workload',L('负载','Workload'),p.workload,[['burst',L('阶跃','Burst')],['constant',L('恒定','Flat')],['ev6','EV6']]),
+    select('opened',L('开路焊点','Open contact'),p.opened,[[-1,L('无','None')],...p.pads.map(k=>[k,'P'+k])]),
+    select('inject',L('注入故障','Inject fault'),p.inject,[[-1,L('无','None')],...portOptions()]),
+    select('guard',L('应用保护','Guard applied'),Number(p.guard),[[1,on()],[0,off()]]))
+}
+function combo(p) {
+  return card(L('封装工况','Package settings'),plantInputs(p)+controlInputs(p)+caption(L('故障注入在全程 28% 处。焊点开路覆盖 30% 到 70% 的区间。进入最后 30% 后请求清除故障，仍需满足释放门限。','Fault injection at 28%. Contact opens from 30% to 70%. Clear requests begin at 70% and require safe release conditions.')))
+}
+function padsTable(rows) {
+  return table([L('焊点编号','Contacts'),L('正常','Intact')+' mV',L('最坏','Worst')+' mV',L('断开','Open'),''],rows.map(v=>[
+    v.pads.join(' · '),F(v.peak,3),F(v.worst,3),v.missing==null?'—':'P'+v.missing,button('pads-'+v.pads.join('_'),L('应用','Apply'),'mini')]))
+}
+function hotName(layer) {
+  return L(['硅层','热界面层','均热层','冷却层'],['Silicon','TIM','Spreader','Cooling'])[layer]
+}
+function thermalSlice(model,values,layer,extent) {
+  const n=model.nx*model.ny
+  return field(values.slice(layer*n,(layer+1)*n),model.nx,'°C',{label:hotName(layer),extent})
+}
+function assemblyView(c) {
+  const {p,ui,page,memo}=c,{plant,focus}=p
+  const q=focus.port
+  const model=()=>memo('model',()=>thermalModel())
+  const layerPicker=()=>select('layer',L('层','Layer'),ui.layer,lanes.map(i=>[i,hotName(i)]))
+  const loop=()=>memo('feedback',()=>feedback(plant))
+  if(['mesh','outage','placement'].includes(page)) {
+    const sheet=memo('plate',()=>meshFor(plant)),pads=sheet.pads
+    const base=memo('mesh',()=>solveMesh(sheet))
+    const faults=memo('faults',()=>analyzePads(sheetBasis(sheet),pads,{fields:true}))
+    const stats=metrics([[L('最大直流压降','Peak DC drop'),F(base.peak,3),'mV',L('环境温度下','At ambient')],
+      [L('铜层损耗','Sheet loss'),F(base.sheetLoss*.001,3),'W'],
+      [L('焊点损耗','Contact loss'),F(base.contactLoss*.001,3),'W'],
+      [L('最坏开路压降','Worst open'),F(faults.worst,3),'mV',faults.missing==null?'—':'P'+faults.missing,faults.worst>80?'fail':'pass']])
+    if(page==='mesh') {
+      const amp=Math.max(...base.current.map(Math.abs))||1
+      const arrows=sheet.edges.flatMap(([a,b],i)=>{
+        const t=base.current[i],r=Math.abs(t)/amp
+        return r>.29?[t>=0?[a,b,r]:[b,a,r]]:[]
+      })
+      const pins='<div class="tilemap">'+sheet.at.map((_,j)=>button('toggle-'+j,'P'+j+'<small>'+F(base.viaA[j],2)+' A</small>',pads.includes(j)?'active':'',`aria-pressed="${pads.includes(j)}"`)).join('')+'</div>'
+      return stats+grid(card(L('供电平面 · 16 × 16','Power plate · 16 × 16'),field(base.drop,16,'mV',{pins:sheet.at,active:pads,arrows})+
+        caption(L('箭头显示超过最大支路电流 29% 的电流方向。温度取设定的环境值。','Arrows show branches above 29% of maximum current. Sheet temperature equals ambient.')),6,button('save-mesh','CSV','mini')),
+        card(L('切换供电焊点','Toggle supply contacts'),pins+
+          caption(L('保留至少两个触点。每次操作都会重新求解整张铜层。','Keep at least two contacts. The sheet is solved after each edit.'))+
+          '<div class="row">'+go('placement',L('搜索布局','Search layouts'))+go('outage',L('断点分析','Outage analysis'))+'</div>',6,badge(pads.length+' / 16')),
+        card(L('恒流负载与铜层','Current demand and plate'),railInputs(plant)+hotInputs(plant)+caption(L('这里的安培值表示整区负载，乘以负载倍数。该平面与纳秒级脉冲网络采用不同的空间和时间尺度。','Region currents are multiplied by activity. This DC plate is distinct from the nanosecond pulse model.')),12,number('scale',L('负载倍数','Activity ×'),plant.scale,.1,2.5)))
+    }
+    if(page==='placement') {
+      const r=memo('placement',()=>enumeratePads(sheet,pads.length))
+      return stats+grid(card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
+        caption(L('每种布局均复算完整供电和每一个单点开路。相近点合并显示。','Every layout is evaluated intact and with every individual contact open. Nearby plot points are merged.')),7,badge(N(r.count)+' × '+(pads.length+1))),
+        card(L('最优方案对照','Best layouts'),bars([[L('正常最优','Intact optimum'),r.nominal.peak],[L('其最坏开路','Its worst open'),r.nominal.worst,palette[2]],[L('容错最优','Fault optimum'),r.robust.peak],[L('其最坏开路','Its worst open'),r.robust.worst,palette[2]]],'mV')+
+          note(L('采用容错最优方案，最坏压降降低 ','Minimax placement reduces worst drop by ')+F(r.nominal.worst-r.robust.worst,3)+' mV'+L('，完整供电压降增加 ',' and increases intact drop by ')+F(r.robust.peak-r.nominal.peak,3)+' mV.')+go('mesh',L('调整焊点数量','Change pad count')),5),
+        card(L('帕累托前沿','Pareto frontier'),padsTable(r.frontier),12,badge(N(r.frontier.length))))
+    }
+    const missing=plant.opened>=0?plant.opened:faults.missing??pads[0]
+    const target=faults.faults.find(x=>x.pad===missing)
+    const direct=solveMesh(sheet,pads.filter(k=>k!==missing))
+    const residual=Math.max(...direct.drop.map((v,j)=>Math.abs(v-target.drop[j])))
+    return stats+grid(card(L('开路后的电压分布','Drop after opening'),field(target.drop,16,'mV',{pins:sheet.at,active:pads,missing})+
+      caption(L('红叉为断开位置。与直接重算的最大差异为 ','Red cross marks the open. Maximum difference from direct refactorization is ')+residual.toExponential(2)+' mV.'),6,badge('P'+missing)),
+      card(L('单点失效扫描','Single-contact failures'),table([L('断开','Opened'),'mV','Δ mV',L('最差节点','Peak cell')],faults.faults.map(v=>[button('set-opened-'+v.pad,'P'+v.pad,'mini '+(missing===v.pad?'active':'')),F(v.peak,3),F(v.peak-base.peak,3),'('+(v.site%16)+', '+Math.floor(v.site/16)+')']))+
+        caption(L('选择断点也会更新闭环实验中的临时开路设置。','Selecting a contact also sets the temporary outage for feedback.'))+go('loop',L('观察限流','Inspect controller')),6))
+  }
+  if(['thermal','transient'].includes(page)) {
+    const m=model(),watts=plant.currents.map(i=>i*plant.scale*.8)
+    const options={hotspots:plant.hotspots,coolingScale:plant.cooling}
+    const steady=memo('steady',()=>solveSteady(m,watts,plant.ambient,options))
+    const transient=page==='transient'
+    const result=transient?memo('transient',()=>simulateTransient(m,watts,plant.ambient,{...options,durationS:ui.duration,steps:160,recordEvery:1})):steady
+    const range=[Math.min(...result.fieldC),Math.max(...result.fieldC)]
+    const header=metrics([[L('峰值温度','Peak temperature'),F(result.peakC),'°C',hotName(0),result.peakC>=95?'fail':'pass'],
+      [L('输入功率','Input'),F(watts.reduce((s,v)=>s+v,0)),'W'],[L('边界散热','Boundary'),F(result.boundaryW),'W'],
+      [L('储热速率','Storage rate'),F(result.accumulationW),'W',L('平衡残差 ','Residual ')+result.energyResidualW.toExponential(1)+' W']])
+    const curve=transient?line(result.history.map(h=>h.timeS),lanes.map(i=>[port(i),result.history.map(h=>h.chipletC[i])]),{unit:'°C',axis:'s',width:566}):''
+    return header+grid(card(hotName(ui.layer)+' · 8 × 8',thermalSlice(m,result.fieldC,ui.layer,range),6,layerPicker()),
+      card(transient?L('各区平均温度','Region averages'):L('热源与峰值','Source and peak'),curve+
+        table([L('区域','Region'),'W',L('平均','Mean')+' °C',L('峰值','Peak')+' °C'],lanes.map(i=>[port(i),F(watts[i]),F(result.chipletC[i]),F(result.chipletPeakC[i])]))+
+        (transient?slider('duration',L('加热时长','Duration'),ui.duration,.1,12,.1,'s'):bars(lanes.map(k=>[hotName(k),Math.max(...result.fieldC.slice(k*64,k*64+64)),palette[k]]),'°C')),
+        6,go(transient?'thermal':'transient',transient?L('稳态','Steady'):L('瞬态','Transient'))),
+      card(L('热源设置','Heat source settings'),hotInputs(plant)+plantInputs(plant)+caption(L('四区恒定热源取请求电流 × 0.8 V × 负载倍数，单独考察导热。完整的电阻温漂和漏电反馈见耦合求解。','This isolated heat study uses constant current requests × 0.8 V × activity. The coupled solver also models resistance drift and leakage.')),12,go('fixed',L('电热耦合','Coupling'))))
+  }
+  if(page==='fixed') {
+    const v=memo('equilibrium',()=>equilibrium(plant))
+    const ok=v.status==='converged'
+    return metrics([[L('最终迭代峰温','Last peak'),F(v.thermal.peakC),'°C','',ok?'pass':'fail'],[L('电源输入','Input'),F(v.input),'W'],
+      [L('最大压降','Peak drop'),F(v.result.peak),'mV'],[L('迭代残差','Fixed-point residual'),v.residualK.toExponential(2),'K']])+
+      grid(card(L('迭代过程','Iteration history'),line(v.history.map(r=>r.iteration),[[L('峰温','Peak temperature'),v.history.map(r=>r.peak)]],{axis:L('迭代','Iteration'),unit:'°C',width:540})+
+        note(ok?L('芯粒均温最大残差已小于 10⁻⁶ K。','Largest temperature update below 10⁻⁶ K.'):
+          v.status==='range'?L('峰温超过 150 °C 模型边界，已停止迭代，末步不可用作稳态。','Peak over 150 °C. The final iterate is outside the model range, not a steady state.'):
+          L('已到迭代上限。','Iteration limit reached.'),ok?'':'warn'),6,badge(v.status,ok?'pass':'fail')),
+        card(L('耦合硅层温度','Coupled silicon temperature'),thermalSlice(model(),v.thermal.fieldC,0),6),
+        card(L('分区功率收支','Region power balance'),table([L('区域','Region'),'A',L('芯粒功率','Die W')+' / W',L('互连损耗','Loss')+' / W',L('总热源','Heat')+' / W','°C'],lanes.map(i=>[port(i),F(v.currents[i]),F(v.result.delivered[i],4),F(v.result.chipLoss[i]/1000,4),F(v.watts[i],4),F(v.thermal.chipletC[i])]))+
+          caption(L('固定负载，不启用保护。选择了开路焊点时，整个稳态求解都将其移除。','Constant load with no active limiting. The selected open contact is absent for the entire steady solve.'))+plantInputs(plant),12,go('loop',L('瞬态闭环','Dynamic loop'))))
+  }
+  if(page==='workload') {
+    const t=ev6.powersW.map((_,i)=>(i+1)*ev6.dtS)
+    const aligned=ev6.powersW.map(x=>x.reduce((a,b)=>a+b,0))
+    const replay=memo('ev6',()=>feedback({...plant,workload:'ev6',scale:1,guard:false,leakage:0,inject:-1,opened:-1}))
+    return metrics([[L('采样间隔','Sample interval'),10,'ms'],[L('总时长','Window'),1,'s'],[L('峰值功率','Peak load'),F(Math.max(...aligned),4),'W'],
+      [L('总能量','Energy'),F(replay.inputJ,6),'J']])+grid(card(L('原始功耗按几何区域聚合','Power grouped by quadrant'),
+      line(t,lanes.map(i=>['Q'+i,ev6.powersW.map(q=>q[i])]),{unit:'W',axis:'s',steps:true,width:580}),6,button('save-workload','CSV','mini')),
+      card(L('映射后的结温','Mapped temperatures'),
+      line(t,lanes.map(i=>['Q'+i,replay.history.map(q=>q.temps[i])]),{unit:'°C',axis:'s',width:580}),6,badge('EV6 · gcc')),
+      card(L('数据来源与假设','Provenance and assumptions'),note(L('UVA HotSpot 的 EV6 示例提供 30 个功能块的模拟功耗。每块按与四个等面积区域的重叠比例分配，逐帧保持总功率。四区标签只表示位置。图中重放关闭保护和漏电，不使用额外活动缩放。','The UVA HotSpot EV6 example supplies 30 simulated block powers. Area overlap maps each block to four geometric quadrants with total power conserved per frame. This replay uses unit activity, no leakage and no limiting.'))+
+        caption(L('该示例没有实测芯粒和纳秒开关的信息。','This trace provides no physical chiplet measurements or nanosecond switching activity.'))+
+        '<div class="buttons">'+button('use-ev6',L('送入闭环','Apply to feedback'),'primary')+button('notice',L('来源和许可','Source and terms'))+'</div>'))
+  }
+  const r=loop(),x=r.history.map(s=>s.time)
+  const status=metrics([[L('最高温度','Peak temperature'),F(r.peakC),'°C',r.status,r.peakC>=95?'fail':'pass'],
+    [L('最大压降','Maximum drop'),F(r.peakMv),'mV','',r.peakMv>80?'fail':'pass'],[L('动态电流满足率','Dynamic service'),percent(r.served,2)],
+    [L('限流通道帧数','Limited lane frames'),N(r.limited),' / '+N(4*x.length)]])
+  const warning=r.status==='range'?note(L('峰温超过 150 °C，显示截至模型边界的记录。','Peak temperature exceeded 150 °C. Records end at cutoff.'),'warn'):''
+  if(page==='loop') {
+    const other=memo('opposite',()=>feedback({...plant,guard:!plant.guard}))
+    const pair=plant.guard?[r,other]:[other,r]
+    const length=Math.min(...pair.map(f=>f.history.length))
+    const chart=(key,unit,threshold)=>line(x.slice(0,length),pair.map((f,i)=>[i?off():on(),f.history.slice(0,length).map(v=>v[key]),palette[i?2:0]]),{unit,axis:'s',threshold,width:555})
+    return status+warning+grid(card(L('热点温度','Hottest cell'),chart('peak','°C',95),6,badge(L('保护对照','Guard comparison'))),
+      card(L('供电压降','Rail drop'),chart('drop','mV',80),6,go('guard',L('检查时钟周期','Inspect cycles'))),
+      card(L('电热能量账本','Energy balance'),table([L('保护','Guard'),L('输入','Input')+' J',L('互连损耗','Loss')+' J',L('边界','Boundary')+' J',L('储热','Stored')+' J',L('残差','Residual')+' J',L('满足率','Service'),L('帧数','Frames')],
+        pair.map((f,i)=>[i?off():on(),F(f.inputJ,4),F(f.lossJ,4),F(f.boundaryJ,4),F(f.storedJ,4),f.balance.toExponential(2),percent(f.served,2),N(f.history.length)]))+
+        caption(L('互连损耗已计入热源。两条曲线显示相同长度的区间，表格保留每次运行的全部帧。','Interconnect loss is included in heat sources. Curves share a common time span. Totals use all frames in each run.')),12,button('save-loop','CSV','mini')),
+      combo(plant))
+  }
+  const index=Math.min(ui.frame,x.length-1),h=r.history[index]
+  return status+warning+grid(card(L('保护器寄存器轨迹','Registered controller trace'),
+    line(x,[[L('本拍应用','Applied now'),r.history.map(t=>t.applied[q])],[L('下拍命令','Next command'),r.history.map(t=>t.control.limitQ8[q])]],{unit:'0–255',axis:'s',width:870,steps:true,min:0,max:255,marker:x[index]})+
+      slider('frame',L('帧序号','Frame index'),index,0,x.length-1),12,portControl(focus)),
+    card(L('四通道传感器与状态','Sensors and state'),table([L('端口','Port'),'mV','°C',L('状态','State'),L('危险计数','Trips'),L('释放计数','Clear'),L('本拍','Now'),L('下拍','Next')],lanes.map(i=>[port(i),h.frame.supplyMv[i],h.frame.temperatureC[i],modes()[h.control.mode[i]],h.control.badCycles[i],h.control.goodCycles[i],h.applied[i],h.control.limitQ8[i]]))+
+      note(L('最低电压和最高温度先四舍五入为整数。≤720 mV 或 ≥95 °C 触发，迟滞带保持计数，≥760 mV 且 ≤85 °C 才满足释放条件。保护关闭时仍记录旁路监视器的输出。','Round minimum voltage and maximum temperature to integers. Trip at ≤720 mV or ≥95 °C. The hysteresis band holds counters. Release needs ≥760 mV and ≤85 °C. With limiting off, the guard runs as an observer.'))+
+      '<div class="buttons">'+button('save-vectors',L('导出 RTL 输入','RTL input'))+button('save-expected',L('导出预期输出','RTL output'))+'</div>',12,badge(F(h.time,3)+' s')),combo(plant))
+}
+
+return {assemblyView}
+})()
+
+const module21=(()=>{
+// Generated from validation records by tools/evidence.mjs
+const evidence={
+ "notice": "LICENSE\n-------\n\nLICENSE TERMS\n\nCopyright (c)2003-2015. All rights reserved.\n\nPermission is hereby granted, without written agreement and without license or\nroyalty fees, to use, copy, modify, and distribute this software and its\ndocumentation for any purpose, provided that the above copyright notice and the\nfollowing four paragraphs appear in all copies of this software, whether in\nbinary form or not.\n\nIN NO EVENT SHALL THE AUTHORS, THE UNIVERSITY OF VIRGINIA, OR THE STATE OF\nVIRGINIA BE LIABLE TO ANY PARTY FOR DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR\nCONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS\nDOCUMENTATION, EVEN IF THEY HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH\nDAMAGE.\n\nTHE AUTHORS, THE UNIVERSITY OF VIRGINIA, AND THE STATE OF VIRGINIA SPECIFICALLY\nDISCLAIM ANY WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES\nOF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. THE SOFTWARE PROVIDED\nHEREUNDER IS ON AN \"AS IS\" BASIS, AND THE AUTHORS HAVE NO OBLIGATION TO PROVIDE\nMAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.\n\nNEITHER THE NAME OF ANY VIRGINIA ENTITY NOR THE NAMES OF THE CONTRIBUTORS MAY\nBE USED TO ENDORSE OR PROMOTE PRODUCTS DERIVED FROM THIS SOFTWARE WITHOUT\nSPECIFIC PRIOR WRITTEN PERMISSION.\n\nIf you use this software or a modified version of it, we would appreciate it if\nyou would cite one of the following papers:\n\n1) K. Skadron, M. R. Stan, W. Huang, S. Velusamy, D.  Tarjan, and K.\n   Sankaranarayanan, \"Temperature-Aware Microarchitecture.\" In Proceedings of\n   the 30th International Symposium on Computer Architecture, June 2003\n\n2) W. Huang, M. R. Stan, K. Skadron, K. Sankaranarayanan, S. Ghosh, and\n   S. Velusamy, \"Compact Thermal Modeling for Temperature-Aware Design.\"\n   In Proceedings of the 41st Design Automation Conference, June 2004.\n\n3) K. Sankaranarayanan, S. Velusamy, M. R. Stan, and K. Skadron, \"A Case\n   for Thermal-Aware Floorplanning at the Microarchitectural Level.\",\n   Journal of Instruction-Level Parallelism, June 2005.\n\n4) W. Huang, K. Sankaranarayanan, R. J. Ribando, M. R. Stan, and K. Skadron,\n   \"Accurate, Pre-RTL Temperature-Aware Processor Design Using a Parameterized,\n   Geometric Thermal Model Considerations.\" IEEE Transactions on Computers,\n   57(9):1277-88, September 2008.\n\n5) W. Huang, K. Skadron, S. Gurumurthi, R. J. Ribando, and M. R. Stan,\n   \"Differentiating the Roles of IR Measurement and Simulation of Power and\n   Temperature-Aware Design\" In Proceedings of the 2009 IEEE International\n   Symposium on Performance Analysis of Systems and Software (ISPASS).\n   April. 2009\n\n6) R. Zhang, M. R. Stan, and K. Skadron, \"HotSpot 6.0: Validation,\n   Acceleration and Extension.\" University of Virginia, Tech. Report\n   CS-2015-04\n",
+ "reference": {
+  "startUtc": "2026-12-22T06:11:11.339+00:00",
+  "inputs": {
+   "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+   "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+   "src/enclosure.mjs": "336018ea05c4177e6e9d3994e2fa3433037fb576ec67c6e56483eb909c823505",
+   "src/impedance.mjs": "ab221e4ae5c64cb1a35e789ec7529ded9d8843b300992668c402b571a6952b49",
+   "src/mesh.mjs": "4f70dc7313814e737ca3cbf91d702e41e0fcd2a1b08773a5c2bab2f3bd0a569b",
+   "validation/fixture.mjs": "2e94c8e89062c01cce6648b6d2a65b40b196b611d98564f46257ee31f6ccfc58",
+   "validation/reference.py": "92c8d04fdab5f1d0da1bc5bfa24bd996efcced9b574422ebcfc105d767faa574"
+  },
+  "scipy": "1.18.1",
+  "numpy": "2.5.3",
+  "python": "3.12.12",
+  "node": "v24.22.0",
+  "utc": "2026-12-22T06:11:14.874+00:00",
+  "seconds": 3.530801799999608,
+  "rows": [
+   {
+    "seed": 17000001,
+    "exactMv": 1.2799983295508355e-11,
+    "boundExcessMv": 1.2799983295508355e-11,
+    "midpointMvOrA": 3.623767952376511e-12,
+    "acMohm": 5.899704678254165e-14,
+    "plateMv": 9.521272659185342e-13
+   },
+   {
+    "seed": 17000018,
+    "exactMv": 1.3272938303998671e-11,
+    "boundExcessMv": 7.695177828281885e-12,
+    "midpointMvOrA": 1.8189894035458565e-12,
+    "acMohm": 2.3832327871173822e-14,
+    "plateMv": 1.4424017535930034e-12
+   },
+   {
+    "seed": 17000022,
+    "exactMv": 3.495870259939693e-11,
+    "boundExcessMv": 3.495870259939693e-11,
+    "midpointMvOrA": 1.5774048733874224e-12,
+    "acMohm": 2.7553722503388797e-13,
+    "plateMv": 1.0444978215673473e-12
+   },
+   {
+    "seed": 17000527,
+    "exactMv": 1.8109069799265853e-11,
+    "boundExcessMv": 1.8109069799265853e-11,
+    "midpointMvOrA": 2.9345414986892138e-12,
+    "acMohm": 1.726290775522309e-13,
+    "plateMv": 3.197442310920451e-13
+   },
+   {
+    "seed": 17001382,
+    "exactMv": 1.1674217148538446e-11,
+    "boundExcessMv": 6.4499516838623094e-12,
+    "midpointMvOrA": 2.6503244043851737e-12,
+    "acMohm": 4.524412602953126e-13,
+    "plateMv": 1.0231815394945443e-12
+   },
+   {
+    "seed": 17654321,
+    "exactMv": 2.962963208119618e-11,
+    "boundExcessMv": 2.962963208119618e-11,
+    "midpointMvOrA": 2.62545540863357e-12,
+    "acMohm": 5.329544192306678e-13,
+    "plateMv": 8.810729923425242e-13
+   }
+  ],
+  "subdivisions": 8,
+  "transients": 24,
+  "matrices": 132,
+  "meshes": 60
+ },
+ "thermal": {
+  "schema": 1,
+  "startUtc": "2026-12-22T06:06:26.621573+00:00",
+  "utc": "2026-12-22T06:06:26.824858+00:00",
+  "seconds": 0.2033690000025672,
+  "inputs": {
+   "src/thermal.mjs": "290da0a7e38916c51ab94e787b78b279466a521bad27d7d1427a142e8af61a02",
+   "tools/thermal.mjs": "f7aacac102881e3dcac1daeef13cb633f46839a917c5bdef741b85a8719fd824",
+   "validation/thermal.py": "e95558ded6d636f823e35cf63584d557e052cb4212a38c3a9de8728cab26f284"
+  },
+  "node": "v24.22.0",
+  "python": "3.12.12",
+  "implementation": "Python standard library dense Cholesky",
+  "cases": [
+   {
+    "name": "uniform",
+    "maxFieldErrorC": 2.4868995751603507e-14,
+    "maxChipletErrorC": 1.7763568394002505e-14,
+    "peakErrorC": 7.105427357601002e-15
+   },
+   {
+    "name": "asymmetric",
+    "maxFieldErrorC": 2.1316282072803006e-14,
+    "maxChipletErrorC": 1.4210854715202004e-14,
+    "peakErrorC": 0
+   },
+   {
+    "name": "hotspot",
+    "maxFieldErrorC": 1.4210854715202004e-14,
+    "maxChipletErrorC": 7.105427357601002e-15,
+    "peakErrorC": 1.4210854715202004e-14
+   },
+   {
+    "name": "cooled",
+    "maxFieldErrorC": 1.4210854715202004e-14,
+    "maxChipletErrorC": 7.105427357601002e-15,
+    "peakErrorC": 1.4210854715202004e-14
+   }
+  ],
+  "transient": {
+   "steps": 40,
+   "durationS": 0.2,
+   "maxFieldErrorC": 4.973799150320701e-14
+  },
+  "maximumSteadyFieldErrorC": 2.4868995751603507e-14,
+  "maximumChipletErrorC": 1.7763568394002505e-14,
+  "maximumEnergyResidualW": 1.9468870959826745e-12
+ },
+ "guard": {
+  "startUtc": "2026-12-22T06:23:20.147369+00:00",
+  "utc": "2026-12-22T06:23:23.083535+00:00",
+  "seconds": 2.9333043000006,
+  "node": "v24.22.0",
+  "python": "3.12.12",
+  "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "yosys": "Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)",
+  "tools": {
+   "iverilog": "iverilog.exe",
+   "vvp": "vvp.exe",
+   "yosys": "yowasp-yosys.exe"
+  },
+  "sources": {
+   "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
+   "tools/guard.mjs": "b7ff0decd9a29b48d9baf4bf23edea7d408f501321afbd31a9bb709dcef5f85c",
+   "rtl/diegrid_guard.v": "4fd4bf2fd5729698db4f1c7aeaf5fd81802ed9b1805369b18c5163576e966dbe",
+   "rtl/guard_tb.sv": "adb348b7c5855829d173797ae120e3525de1a4e382494b348b2d0a7bb4ba295c",
+   "rtl/guard_formal.sv": "43ab4ad122dcca1f7072554d230e43ba2f11f01a83b21947133905cace1a9939",
+   "tests/guard.test.mjs": "5eb9fc92ca22c140f4a2c044c00fa8623623112bb2fd6a9f379b5d0e3123ff86",
+   "validation/guard.py": "2a2ca00d62039ba8c500fceb24f6a028335a71671d3bb9a37987df0ac27cf8ca",
+   "docs/guard.md": "594384306244a5a5c8a0c56412403ea539bc88f7f3c52dc7c621146990ff52ad"
+  },
+  "seed": 17017,
+  "vectors": 4096,
+  "cyclesCompared": 4096,
+  "pythonMismatch": 0,
+  "rtlMismatch": 0,
+  "proof": {
+   "engine": "yowasp-yosys sat",
+   "bound": 12,
+   "passed": true
+  },
+  "synthesis": {
+   "engine": "yowasp-yosys synth",
+   "top": "diegrid_guard",
+   "passed": true
+  },
+  "thresholds": {
+   "nominalMv": 800,
+   "droopLimitMv": 80,
+   "tripMv": 720,
+   "releaseMv": 760,
+   "tripC": 95,
+   "releaseC": 85
+  }
+ },
+ "device": {
+  "inputs": {
+   "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+   "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+   "src/project.mjs": "1304c26eeca843f44bb9da5b09d1b059ba798251dbc919f01f9891e102e24407",
+   "src/thermal.mjs": "290da0a7e38916c51ab94e787b78b279466a521bad27d7d1427a142e8af61a02",
+   "src/coupling.mjs": "3d3d864f3fd421ff7ed15a43806ee2c53cb1ccc62b4c7344d5c95f6238d6b569",
+   "src/hardware.mjs": "a1a0ee8473d0947b7ed2a06dcee524f076898e785f7ace40bcc8232c467148c7",
+   "src/data.mjs": "2f0868c8e9fe90ed60a14d9fb752dbffd0e8b25d7e93888796d2063d0d781620",
+   "src/enclosure.mjs": "336018ea05c4177e6e9d3994e2fa3433037fb576ec67c6e56483eb909c823505",
+   "src/mesh.mjs": "4f70dc7313814e737ca3cbf91d702e41e0fcd2a1b08773a5c2bab2f3bd0a569b",
+   "src/ev6.mjs": "935bf4d8760120951cf84be79f3d7e49c6e88b97dd36deaa1256d8ab014b6dec",
+   "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
+   "src/parts.mjs": "7d32fabf8b7d880b2e6b366669048779bbb08e68df791c4cd574dda5c103c2d9",
+   "validation/device.mjs": "85350d267ca1f009ed8e7488a7835b8876360d21a6887f01d755252301f8e177",
+   "rtl/diegrid_guard.v": "4fd4bf2fd5729698db4f1c7aeaf5fd81802ed9b1805369b18c5163576e966dbe",
+   "rtl/guard_tb.sv": "adb348b7c5855829d173797ae120e3525de1a4e382494b348b2d0a7bb4ba295c"
+  },
+  "startUtc": "2026-12-22T07:05:58.014Z",
+  "utc": "2026-12-22T07:05:59.226Z",
+  "seconds": 1.2126141,
+  "node": "v24.22.0",
+  "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "rows": [
+   {
+    "examples": [
+     "reversal",
+     "rescue",
+     "miss",
+     "reject",
+     "skew",
+     "recover",
+     "transfer",
+     "matrix",
+     "align",
+     "ring",
+     "extract",
+     "budget",
+     "redesign",
+     "pads",
+     "capture"
+    ],
+    "cycles": 160,
+    "limitedLaneFrames": 0,
+    "latchedLaneFrames": 0,
+    "peakC": 56.803009111586356,
+    "peakMv": 55.89713385329622
+   },
+   {
+    "examples": [
+     "crowding"
+    ],
+    "cycles": 160,
+    "limitedLaneFrames": 0,
+    "latchedLaneFrames": 0,
+    "peakC": 82.19138658262584,
+    "peakMv": 69.25398249303049
+   },
+   {
+    "examples": [
+     "open"
+    ],
+    "cycles": 160,
+    "limitedLaneFrames": 0,
+    "latchedLaneFrames": 0,
+    "peakC": 56.45576196454973,
+    "peakMv": 67.6867543064669
+   },
+   {
+    "examples": [
+     "hot"
+    ],
+    "cycles": 160,
+    "limitedLaneFrames": 0,
+    "latchedLaneFrames": 0,
+    "peakC": 73.79889293175476,
+    "peakMv": 62.81433228863864
+   },
+   {
+    "examples": [
+     "cool"
+    ],
+    "cycles": 160,
+    "limitedLaneFrames": 0,
+    "latchedLaneFrames": 0,
+    "peakC": 83.8426524650782,
+    "peakMv": 68.95069060991364
+   },
+   {
+    "examples": [
+     "leak"
+    ],
+    "cycles": 160,
+    "limitedLaneFrames": 0,
+    "latchedLaneFrames": 0,
+    "peakC": 75.07260429430634,
+    "peakMv": 75.65769650532064
+   },
+   {
+    "examples": [
+     "protect"
+    ],
+    "cycles": 160,
+    "limitedLaneFrames": 121,
+    "latchedLaneFrames": 0,
+    "peakC": 92.337043207691,
+    "peakMv": 81.28888255263733
+   },
+   {
+    "examples": [
+     "fault"
+    ],
+    "cycles": 160,
+    "limitedLaneFrames": 71,
+    "latchedLaneFrames": 68,
+    "peakC": 54.711253068745066,
+    "peakMv": 53.53422297274675
+   },
+   {
+    "examples": [
+     "ev6"
+    ],
+    "cycles": 100,
+    "limitedLaneFrames": 0,
+    "latchedLaneFrames": 0,
+    "peakC": 48.258149390986276,
+    "peakMv": 53.270860655504514
+   }
+  ],
+  "cycles": 1380,
+  "mismatches": 0
+ },
+ "metrology": {
+  "config": {
+   "first": 51000001,
+   "draws": 65536,
+   "noise": 0.025,
+   "points": 36,
+   "threshold": 80,
+   "node": "v24.22.0",
+   "startUtc": "2026-12-22T06:43:03.171Z",
+   "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/impedance.mjs": "ab221e4ae5c64cb1a35e789ec7529ded9d8843b300992668c402b571a6952b49",
+    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+    "src/identify.mjs": "d4da672819f6a26a361e4119ff240d9d80ca6f6595314361154da5201efe8adc",
+    "validation/metrology.mjs": "695dce861430d226d51d4d3efa7900f177489cef03532ea2b994cbeca7471aa1"
+   }
+  },
+  "seconds": 1229.1357526,
+  "utc": "2026-12-22T07:03:32.311Z",
+  "cpuSeconds": 1271.359,
+  "draws": 65536,
+  "results": [
+   {
+    "name": "matched",
+    "variation": 0,
+    "fullRank": 65536,
+    "converged": 65532,
+    "bounded": 3,
+    "beforeFail": 6168,
+    "afterFail": 34,
+    "beforeMiss": 3421,
+    "afterMiss": 21,
+    "initial": {
+     "mean": 3.716783122887389,
+     "median": 2.751921864063789,
+     "p95": 9.924789519895919,
+     "p99": 15.38123939177889,
+     "max": 32.75228068668342
+    },
+    "test": {
+     "mean": 0.03683684394912325,
+     "median": 0.035882092497743205,
+     "p95": 0.04206812161418044,
+     "p99": 0.04554488584666947,
+     "max": 20.465613753813432
+    },
+    "before": {
+     "mean": 3.3791093424004,
+     "median": 2.498892105351871,
+     "p95": 9.51478107353293,
+     "p99": 17.310426178750035,
+     "max": 51.487932882941465
+    },
+    "after": {
+     "mean": 0.021575071108471722,
+     "median": 0.01602395884391683,
+     "p95": 0.05303928569843208,
+     "p99": 0.07592005902561993,
+     "max": 27.66960227591224
+    },
+    "better": 65249,
+    "worstIncrease": {
+     "seed": 51006030,
+     "scale": [
+      0.8402285057585687,
+      1.0085973067674787,
+      0.9609902307856828,
+      0.9103237363044173,
+      0.8160683328751475,
+      0.8778742488939315
+     ],
+     "estimated": [
+      0.8281713005136817,
+      0.8046133599281203,
+      2.06059033571791,
+      4,
+      2.132160650716167,
+      0.849534049345111
+     ],
+     "expected": 99.23698432048982,
+     "before": 88.06401396739832,
+     "after": 71.56738204457758,
+     "delta": 16.49663192282074,
+     "rmse": 2.5338730977014428
+    },
+    "largestGain": {
+     "seed": 51009034,
+     "scale": [
+      0.8136463014874608,
+      0.8308099161367863,
+      0.8011151240672917,
+      1.000279392907396,
+      1.1917486622463913,
+      0.8331371068488806
+     ],
+     "estimated": [
+      0.8136650736260121,
+      0.830391836737585,
+      0.8012571803593342,
+      1.0006150883919334,
+      1.1903884995287817,
+      0.8329034700403416
+     ],
+     "expected": 136.11799374023335,
+     "before": 187.6059266231748,
+     "after": 136.11640048925946,
+     "delta": -51.48633963196758,
+     "rmse": 0.03221099800959279
+    }
+   },
+   {
+    "name": "mismatched",
+    "variation": 0.04,
+    "fullRank": 65536,
+    "converged": 65525,
+    "bounded": 3,
+    "beforeFail": 6277,
+    "afterFail": 1690,
+    "beforeMiss": 3499,
+    "afterMiss": 873,
+    "initial": {
+     "mean": 3.7780678413531303,
+     "median": 2.8043135907127374,
+     "p95": 10.02435929121038,
+     "p99": 15.528691639524398,
+     "max": 37.60831174343625
+    },
+    "test": {
+     "mean": 0.6703664408714637,
+     "median": 0.48796809401807595,
+     "p95": 1.760038781293092,
+     "p99": 3.1065891622749593,
+     "max": 18.28929245477457
+    },
+    "before": {
+     "mean": 3.4310077465128948,
+     "median": 2.536637473832954,
+     "p95": 9.594789618181167,
+     "p99": 17.419161809803512,
+     "max": 49.34263983103074
+    },
+    "after": {
+     "mean": 0.9192656407690901,
+     "median": 0.6653365514062557,
+     "p95": 2.624779422487677,
+     "p99": 4.194681819353619,
+     "max": 25.741149589051503
+    },
+    "better": 53940,
+    "worstIncrease": {
+     "seed": 51006030,
+     "scale": [
+      0.8402285057585687,
+      1.0085973067674787,
+      0.9609902307856828,
+      0.9103237363044173,
+      0.8160683328751475,
+      0.8778742488939315
+     ],
+     "estimated": [
+      0.8056713071798021,
+      0.8133630425021178,
+      1.9891889917398924,
+      4,
+      2.3121281969342378,
+      0.8686023264664624
+     ],
+     "expected": 98.71378885292532,
+     "before": 88.06401396739832,
+     "after": 72.97263926387382,
+     "delta": 15.091374703524508,
+     "rmse": 2.562637568032403
+    },
+    "largestGain": {
+     "seed": 51049492,
+     "scale": [
+      0.8002094583120197,
+      0.872616444947198,
+      1.0241643780376763,
+      1.1793119341600686,
+      0.8112204260658473,
+      1.175752003537491
+     ],
+     "estimated": [
+      0.793110940805568,
+      0.8897626529477075,
+      0.9918365173943056,
+      1.1818305846869104,
+      0.8647162260919492,
+      1.1702721806030103
+     ],
+     "expected": 132.4271260907123,
+     "before": 83.51860132962419,
+     "after": 133.40478648062208,
+     "delta": -47.930864371178345,
+     "rmse": 0.6637995117284909
+    }
+   }
+  ]
+ }
+}
+
+return {evidence}
+})()
+
+const module22=(()=>{
+const { L, F, N, E, percent, rail, port, button, go, note, badge, decision, card, grid, metrics, table, number, controls, caption, select, portOptions }=module0
+const { line }=module2
+const { evidence }=module21
+const { writeProject }=module11
+const { summary }=module15
+
+function study() {
+  const d=evidence['seven-hours']
+  if(!d) return note(L('主长测正在运行。只有校验通过的完整记录才在此显示。','Endurance test in progress. This page only includes completed, verified records.'))
+  const minutes=evidence.minutes
+  const elapsed=minutes.map(r=>r[1]/3600)
+  const curves=d.rows.map((row,j)=>[rail(j),minutes.map(r=>100*r[j+4]/r[0])])
+  const cards=[card(L('等电荷配对实验','Matched load experiment'),
+    table([L('方案','Strategy'),L('通过数','Pass'),L('通过率','Pass rate'),L('均值','Mean mV'),L('最大值','Max mV'),L('最坏种子','Worst seed'),L('细分翻转','Refine flips')],
+      d.rows.map((v,i)=>[rail(i),N(v.pass),percent(v.pass/d.draws,3),F(v.peakSum/d.draws),F(v.worst),button('seed-'+v.worstSeed+'-'+i,v.worstSeed,'mini'),N(v.changed)]))+
+      caption(L('以上为 20 ps 隐式中点采样结果。每 16 组复算一次 10 ps。选择种子可重放最坏样本。','20 ps implicit midpoint. Every 16th seed is repeated at 10 ps. Select a seed to replay the worst case.'))),
+    card(L('累计通过率','Cumulative passes'),line(elapsed,curves,{axis:'h',unit:'%',min:0,width:620}),7),
+    card(L('证据链','Traceability'),table([L('项目','Item'),L('记录','Value')],[
+      ['UTC',d.config.startUtc.slice(0,19)],['UTC',d.utc.slice(0,19)],['CPU / s',F(d.cpuSeconds)],['KCL / A',d.peaks.kcl.toExponential(3)],['KVL / mV',d.peaks.kvl.toExponential(3)],
+      [L('相对能量误差','Energy error'),d.peaks.energy.toExponential(3)],['Node.js',d.config.node]]),5),
+    card(L('相同输入下的反转','Paired outcomes'),table([L('变化','Change'),L('两者通过','Both pass'),L('改善至通过','Rescued'),L('恶化至越限','Regressed'),L('两者越限','Both over'),L('最大增幅','Max increase')+' mV'],
+      d.pairs.map(v=>[rail(v.x)+' → '+rail(v.y),N(v.both),N(v.onlyY),N(v.onlyX),N(v.neither),F(v.maxIncrease)])))]
+  return metrics([[L('运行时长','Duration'),F(d.seconds/3600,3),'h',N(minutes.length)+L(' 份分钟记录',' minute logs'),'pass'],[L('配对输入','Designs'),N(d.draws)],[L('求解次数','Runs'),N(d.runs)],[L('时间步','Steps'),F(d.steps/1e9,3),'× 10⁹']])+grid(...cards)
+}
+function evidencePage() {
+  const {metrology:r,reference,guard,thermal,device}=evidence
+  return study()+grid(card(L('盲测 · 阻抗反演到瞬态预测','Blind AC fit to transient prediction'),
+    table([L('模型','Model'),L('样本','Cases'),L('误判前','Wrong before'),L('误判后','Wrong after'),L('剩余漏判','Missed'),L('峰值误差 P95','Peak error P95')+' mV'],
+      r.results.map((v,i)=>[i?L('独立偏差 ±4%','Independent ±4%'):L('模型匹配','Matched'),N(r.draws),N(v.beforeFail),N(v.afterFail),N(v.afterMiss),F(v.after.p95,4)]))+
+    caption(L('各行使用相同 65,536 个种子，另加复阻抗噪声。时域预测的参照值来自隐藏电路 10 ps 仿真。','Both panels use the same 65,536 seeds and additive impedance noise. The target is the hidden circuit at 10 ps.')),12,go('fit',L('复现反演','Open fit'))),
+    card(L('独立数值复核','Independent checks'),table([L('项目','Check'),L('结果','Result')],[
+      ['SciPy · '+reference.transients+L(' 条轨迹',' waveforms'),Math.max(...reference.rows.map(q=>q.exactMv)).toExponential(3)+' mV'],
+      ['SciPy · '+reference.matrices+L(' 个矩阵',' matrices'),Math.max(...reference.rows.map(q=>q.acMohm)).toExponential(3)+' mΩ'],
+      ['Python · '+L('热瞬态','Thermal'),thermal.transient.maxFieldErrorC.toExponential(3)+' °C'],
+      ['Icarus · '+N(guard.cyclesCompared),guard.rtlMismatch+L(' 处差异',' mismatches')],
+      [L('电热回放','Plant replay')+' · '+N(device.cycles),device.mismatches+L(' 处差异',' mismatches')],
+      ['Yosys SAT',guard.proof.bound+L(' 步有界证明',' bounded steps')]]),6),
+    card(L('适用范围','Scope'),note(L('结果来自受控模拟、独立算法和数字电路仿真。没有对实物封装测量、流片签核或实际可靠性作保证。热模型按常物性计算。电源轨和二维平面分属不同空间尺度。','Controlled numerical experiments, independent solvers and RTL simulations. No measured package, fabrication sign-off or lifetime claims. The thermal model uses fixed properties. Rail and plane describe different spatial scales.'))+
+      caption(L('可导出完整汇总核对源文件摘要。原始逐分钟记录和复现命令随离线包提供。','Export summaries and source digests here. Full minute logs and replay commands are in the offline bundle.'))+
+      button('save-evidence',L('导出验证汇总','Export evidence')),6))
+}
+function projectEditor(c) {
+  const {draw,plant}=c.p
+  return grid(card(L('脉冲输入','Pulse inputs'),controls(...['rise','hold','period','gap'].map((k,i)=>number('draw-'+k,L(['上升','保持','周期','相邻偏移'],['Rise','Hold','Period','Spacing'])[i]+' ps',draw[k],k==='gap'?0:20,10000,20)))+
+    table([L('芯粒','Chiplet'),L('基线','Base')+' A',L('增量','Swing')+' A','nF'],draw.base.map((v,i)=>[port(i),number('base'+i,'I'+i,v,0,10),number('swing'+i,'ΔI'+i,draw.swing[i],0,12),number('caps'+i,'C'+i,draw.caps[i],2,500)]))+
+    controls(...[4,5,6].map(i=>number('caps'+i,'C'+i+' nF',draw.caps[i],2,500)))+
+    caption(L('所有时间需对齐 20 ps。最后一次下降沿必须位于 20.48 ns 以内。','Align all edges to 20 ps. Final falling edge must fit within 20.48 ns.')),6),
+    card(L('网络支路','Circuit branches'),table(['ID',L('连接','From → to'),'mΩ','pH'],draw.links.map((e,i)=>['L'+i,i<9?(e.a<0?'VDD':e.a)+' → '+e.b:
+      select('site'+i,'→ '+e.b,e.a,portOptions()),number('r'+i,'R'+i,e.r,.05,80),number('l'+i,'L'+i,e.l,.5,150)])),6),
+    card(L('完整工程','Project JSON'),controls(number('seed',L('新种子','New seed'),draw.seed,0,4294967295,1),button('new-seed',L('重建脉冲','Regenerate rail')),button('open-project',L('导入工程','Load JSON')),button('save-project',L('保存工程','Save JSON')))+
+      caption(L('种子重建会替换整个脉冲电路，保留封装工况。粘贴 JSON 后选择应用。无效输入不会覆盖当前工程。','Regenerating replaces the pulse circuit and preserves the plant. Apply pasted JSON explicitly. Invalid inputs leave the active project unchanged.'))+
+      '<textarea spellcheck="false" id="json" aria-label="DieGrid JSON">'+E(writeProject(c.p))+'</textarea>'+button('apply-json',L('应用 JSON','Apply JSON'),'primary')))
+}
+function reportPage(c) {
+  const r=c.memo('report',()=>summary(c.p))
+  return grid(card(L('电源完整性结论','Power integrity summary'),
+    table([L('方式','Strategy'),'DC / mV',L('下界','Low')+' mV',L('上界','High')+' mV','ps',L('通道','Lane'),L('判定','Decision')],
+      r.rails.map((q,i)=>[rail(i),F(q.dc,3),F(q.lower,5),F(q.upper,5),F(q.h,3),port(q.site),decision(q.decision)]))+
+    caption(L('三组等电荷脉冲，80 mV 预算。上下界只约束连续时间插值误差。','Three equal-charge pulse groups, 80 mV budget. Bounds address continuous-time interpolation only.')),12,badge('SEED '+c.p.draw.seed)),
+    card(L('频域与时序','Frequency and timing'),table([L('指标','Metric'),L('结果','Result')],[
+      [L('自阻抗峰值','Peak |Z|'),F(r.frequency.selfPeak.self,4)+' mΩ'],
+      [L('峰值频率','Frequency'),F(r.frequency.selfPeak.mhz,3)+' MHz'],
+      [L('最佳顺序','Best order'),r.timing.best.order.join(' → ')],
+      [L('启动间隔','Spacing'),r.timing.best.gap+' ps'],
+      [L('采样峰值','Sample max'),F(r.timing.best.peak,4)+' mV']] ),6),
+    card(L('封装与热','Package and thermal'),table([L('指标','Metric'),L('结果','Result')],[
+      [L('焊点','Contacts'),c.p.plant.pads.join(' · ')],[L('最坏断点','Worst open'),F(r.mesh.worstMv)+' mV'],
+      [L('稳态求解','Steady solve'),r.fixed.status],[L('闭环峰值','Loop peak'),F(r.loop.peakC)+' °C · '+r.loop.status],
+      [L('动态电流满足率','Dynamic service'),percent(r.loop.service,2)]]),6),
+    card(L('复现与导出','Reproduction'),note(L('工程报告按当前 JSON 重新计算。外部 CSV 需单独保存。生成的工程为研究与教学用的降阶模型，结果不能替代硬件测量。','Recomputed from the current JSON. Save external traces separately. This reduced-order research and teaching model does not replace hardware measurement.'))+
+      '<div class="buttons">'+button('save-report',L('导出报告与参数','Report + inputs'),'primary')+button('print',L('打印报告','Print report'))+'</div>'))
+}
+
+return {evidencePage,projectEditor,reportPage}
+})()
+
+const module23=(()=>{
+const { packGuardVector, packGuardOutput }=module7
+const { encodeRows }=module18
+
+function memoryWords(history) {
+  return history.map(t=>{
+    const v=packGuardVector(t.frame)
+    const bits=(v.clear<<92n)|(v.inject<<88n)|(v.temperature<<48n)|v.supply
+    return bits.toString(16).padStart(24,'0')
+  }).join('\n')+'\n'
+}
+function outputWords(history) {
+  return history.map(t=>packGuardOutput(t.control).toString(16).padStart(13,'0')).join('\n')+'\n'
+}
+function frameCsv(history) {
+  return encodeRows('s,input_W,loss_W,peak_C,peak_mV,applied0,applied1,applied2,applied3',
+    history.map(t=>[t.time,t.input,t.loss,t.peak,t.drop,...t.applied]))
+}
+
+return {memoryWords,outputWords,frameCsv}
+})()
+
+const module24=(()=>{
+const { L, language, F, E, icon, rail, button, controls, select, radio, caption, badge }=module0
+const { clearPlots, bindPlots }=module2
+const { railView }=module19
+const { assemblyView }=module20
+const { projectEditor, reportPage, evidencePage }=module22
+const { cases, preset, switches, readProject, writeProject, validateProject }=module11
+const { pulseDesign, pulseNetwork, pulseRun, strategies }=module4
+const { impedance, spectrum }=module13
+const { summary, meshFor }=module15
+const { catalog, install, variant }=module10
+const { solveMesh }=module5
+const { feedback }=module9
+const { ev6 }=module8
+const { parseMeasurements, parseCurrents, replayCurrents, waveformCsv, currentCsv, measurementCsv, encodeRows }=module18
+const { identify, measurementDemo }=module17
+const { searchSchedule, maxGap, replaySchedule }=module14
+const { memoryWords, outputWords, frameCsv }=module23
+const { evidence }=module21
+
+const groups=[
+  ['stack','工程','Project',[
+    ['overview','封装总览','Package overview'],['project','参数编辑','Edit design'],['report','工程报告','Design report']]],
+  ['scope','电源完整性','Power integrity',[
+    ['scope','瞬态波形','Transient scope'],['bounds','峰值判定','Peak bounds'],['schedule','时序搜索','Timing search'],
+    ['sweep','阻抗扫频','Impedance'],['matrix','耦合矩阵','Port matrix'],['phase','相位合成','Phasor sum'],
+    ['fourier','谐波重建','Fourier analysis'],['parts','去耦选型','Decoupling']]],
+  ['chip','封装互连','Interconnect',[
+    ['mesh','供电平面','Power plate'],['placement','焊点布局','Pad placement'],['outage','单点开路','Open contact']]],
+  ['flame','电热协同','Electrothermal',[
+    ['thermal','分层热图','Thermal layers'],['transient','温升过程','Warm-up'],['fixed','电热平衡','Equilibrium'],
+    ['loop','闭环保护','Feedback'],['guard','数字保护器','RTL guard']]],
+  ['data','数据与验证','Data & validation',[
+    ['workload','EV6 功耗','EV6 workload'],['capture','电流回放','CSV replay'],['fit','阻抗反演','Model fitting'],
+    ['evidence','验证记录','Validation']]]
+]
+const pages=groups.flatMap((g,j)=>g[3].map(([id,zh,en])=>({id,zh,en,group:j})))
+const seeds=cases.map(q=>q.id)
+const $=q=>document.querySelector(q)
+const side=$('#side'),view=$('#view'),modal=$('#modal'),file=$('#file')
+const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4})
+let en=false,id='reversal',page='overview',p=preset(),ui=initial(),dirty=false
+let currentText='',impedanceCsv='',fileMode='',toastId,epoch=0
+const cache=new Map()
+function memo(key,fn) {
+  if(!cache.has(key)) cache.set(key,fn())
+  return cache.get(key)
+}
+function notify(s) {
+  clearTimeout(toastId)
+  $('#status').textContent=s
+  toastId=setTimeout(()=>$('#status').textContent='',3200)
+}
+function error(e) {
+  const box=$('#alert')
+  box.textContent=L('输入或求解错误 · ','Input or solver error · ')+e.message
+  box.hidden=false
+  box.scrollIntoView({block:'nearest'})
+}
+function context() {return {page,p,ui,currentText,impedanceCsv,memo}}
+function go(next) {
+  if(!pages.some(q=>q.id===next)) throw Error('Unknown view')
+  page=next
+  side.classList.remove('open')
+  if(modal.open) modal.close()
+  render()
+  window.scrollTo(0,0)
+  $('#workspace').focus({preventScroll:true})
+}
+function loadExample(key,next) {
+  const item=cases.find(q=>q.id===key)
+  if(!item) throw Error('Unknown example')
+  epoch++
+  p=preset(key);id=key;ui=initial()
+  dirty=false;currentText='';impedanceCsv=''
+  cache.clear()
+  go(next||item.page)
+}
+function parseHash() {
+  if(location.hash==='#workspace') return $('#workspace').focus()
+  const parts=location.hash.slice(1).split('/')
+  const key=parts[0]||'reversal'
+  if(parts.length>2 || !seeds.includes(key) || (parts[1]&&!pages.some(q=>q.id===parts[1]))) {
+    loadExample('reversal')
+    return error(Error(L('无效的示例链接','Unknown example link')))
+  }
+  loadExample(key,parts[1])
+}
+function showNav() {
+  const scroll=side.querySelector('nav')?.scrollTop??0
+  let n=0
+  side.innerHTML=`<div class="identity"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#69d8be" d="M2 2h12v12H2zM18 2h12v12H18zM2 18h12v12H2z"/><path fill="#f3b36d" d="M18 18h12v12H18z"/></svg>DieGrid<small>017</small></div>`+
+    '<nav aria-label="'+L('实验目录','Experiments')+'">'+groups.map(([symbol,zh,eng,links])=>
+      '<div class="group">'+icon(symbol)+L(zh,eng)+'</div>'+links.map(([key,a,b])=>
+        button('page-'+key,'<small>'+String(++n).padStart(2,'0')+'</small>'+L(a,b),key===page?'active':'',key===page?'aria-current="page"':'')).join('')).join('')+
+    '</nav><div class="bottom"><i class="dot" style="background:#75d7bd"></i>LOCAL <b>v1.0.0</b></div>'
+  const nav=side.querySelector('nav')
+  nav.scrollTop=scroll
+  const active=nav.querySelector('[aria-current]')
+  if(active && nav.clientHeight) {
+    const a=active.getBoundingClientRect(),b=nav.getBoundingClientRect()
+    if(a.bottom>b.bottom||a.top<b.top) nav.scrollTop+=(a.top+a.bottom-b.top-b.bottom)*.5
+  }
+}
+function render() {
+  const item=pages.find(q=>q.id===page)
+  document.documentElement.lang=en?'en':'zh-CN'
+  language(en)
+  $('#alert').hidden=true
+  showNav()
+  const label=L('菜单','Menu')
+  $('header').innerHTML=button('menu',icon('menu'),'mobile','aria-label="'+label+'"')+
+    select('case',L('实验工程','Experiment'),id,cases.map((v,j)=>[v.id,String(j+1).padStart(2,'0')+' · '+L(v.zh,v.en)+(dirty&&id===v.id?' *':'')]))+
+    '<div class="grow"></div>'+
+    button('reset',icon('reset'),'iconbtn','aria-label="'+L('恢复内置示例','Reset example')+'" title="'+L('重置','Reset')+'"')+
+    button('language',icon('globe')+L('EN','中文'),'')+
+    button('page-project',icon('edit')+'<span class="label">'+L('参数','Edit')+'</span>','narrow','aria-label="'+L('编辑工程','Edit project')+'"')+
+    button('exports',icon('down')+'<span class="label">'+L('导出','Export')+'</span>','primary','aria-label="'+L('导出','Export')+'"')
+  const showStrategy=item.group===1||['overview','capture','report'].includes(page)
+  const title=L(item.zh,item.en)
+  document.title='DieGrid · '+title+' / 017'
+  $('#heading').innerHTML='<div><div class="kicker">DIEGRID &nbsp; / &nbsp; '+groups[item.group][2]+' &nbsp; / &nbsp; '+String(pages.indexOf(item)+1).padStart(2,'0')+'</div><h1>'+title+'</h1>'+
+    (page==='overview'?caption(L('四芯粒供电与电热实验台 · 800 mV 电源轨','Four-chiplet power and thermal lab · 800 mV rail')):'')+'</div>'+
+    (showStrategy?radio('strategy',p.focus.strategy,strategies.map((key,k)=>[key,rail(k)])):badge('SEED '+p.draw.seed))
+  clearPlots()
+  try {
+    const c=context()
+    if(page==='project') view.innerHTML=projectEditor(c)
+    else if(page==='report') view.innerHTML=reportPage(c)
+    else if(page==='evidence') view.innerHTML=evidencePage()
+    else if(item.group===1||['overview','capture','fit'].includes(page)) view.innerHTML=railView(c)
+    else view.innerHTML=assemblyView(c)
+    bindPlots(view)
+  } catch(e) {
+    view.innerHTML=controls(button('page-project',L('检查参数','Review project')),button('reset',L('重置','Reset')))
+    error(e)
+  }
+  $('footer').innerHTML='<span>DieGrid 017 &nbsp; / &nbsp; '+L('降阶仿真 · 不作为硬件签核依据','Reduced-order simulation · no hardware sign-off')+'</span>'+
+    button('notice',L('数据来源与许可','Data and terms'),'textlink')
+}
+function update(fn,next) {
+  const data=structuredClone(p)
+  fn(data)
+  validateProject(data)
+  p=data;dirty=true
+  if(!switches(p).bank && ui.branch>=9) ui.branch=0
+  ui.rank=0
+  cache.clear()
+  if(next) go(next)
+  else render()
+}
+function fieldChange(name,value) {
+  if(name==='case') {
+    loadExample(value)
+    if(location.hash!=='#'+value) history.replaceState(null,'','#'+value)
+    return
+  }
+  if(name==='seed') return
+  if(Object.hasOwn(ui,name)) {
+    ui[name]=Number(value)
+    if(['noise','terms','duration'].includes(name)) cache.clear()
+    render()
+    return
+  }
+  const v=Number(value)
+  update(({draw,plant,focus})=>{
+    if(name==='strategy') focus.strategy=value
+    else if(['port','drive','mhz','budget'].includes(name)) focus[name]=v
+    else if(['scale','ambient','leakage','slope','cooling','opened','inject','contact','sheet'].includes(name)) plant[name]=v
+    else if(name==='workload') {
+      plant.workload=value
+      plant.dt=value==='ev6' ? .01 : .025
+      plant.frames=value==='ev6'?100:160
+    } else if(name==='guard') plant.guard=Boolean(v)
+    else if(['fraction','hx','hy','hchip'].includes(name)) {
+      const h=plant.hotspots[0]??{chiplet:0,x:.5,y:.5,fraction:0}
+      h[{fraction:'fraction',hx:'x',hy:'y',hchip:'chiplet'}[name]]=v
+      plant.hotspots[0]=h
+    } else if(['draw-rise','draw-hold','draw-period','draw-gap'].includes(name)) draw[name.slice(5)]=v
+    else {
+      const match=/^(base|swing|caps|r|l|site|angle|amps)(\d+)$/.exec(name)
+      if(!match) throw Error('Unknown control')
+      const key=match[1],j=+match[2]
+      if(key==='amps') plant.currents[j]=v
+      else if(key==='angle') focus.angles[j]=v
+      else if(['base','swing','caps'].includes(key)) draw[key][j]=v
+      else draw.links[j][key==='site'?'a':key]=v
+    }
+  })
+}
+function dialog(title,body) {
+  modal.innerHTML='<div class="cardhead"><h2>'+title+'</h2>'+button('close',icon('close'),'iconbtn','aria-label="'+L('关闭','Close')+'"')+'</div>'+body
+  modal.showModal()
+}
+function download(name,text) {
+  const blob=new Blob([text],{type:name.endsWith('.json')?'application/json':name.endsWith('.csv')?'text/csv;charset=utf-8':'text/plain'})
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(blob)
+  link.download='DieGrid-'+p.draw.seed+'-'+name
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000)
+  if(modal.open) modal.close()
+}
+function save(key) {
+  const {draw,focus,plant}=p,{bank}=switches(p)
+  const samples=()=>pulseRun(draw,focus.strategy,{record:true}).samples
+  const live=()=>feedback(plant).history
+  switch(key) {
+    case 'project':return download('project.json',writeProject(p))
+    case 'report':return download('report.json',JSON.stringify(summary(p),null,2)+'\n')
+    case 'evidence':return download('evidence.json',JSON.stringify(evidence,null,2)+'\n')
+    case 'trace':return download('midpoint.csv',waveformCsv(samples()))
+    case 'input':return download('current.csv',currentText||currentCsv(samples()))
+    case 'replay':return download('replay.csv',waveformCsv(replayCurrents(draw,bank,currentText||currentCsv(samples())).samples))
+    case 'fit':return download('impedance.csv',impedanceCsv||measurementCsv(measurementDemo(draw,{noise:ui.noise})))
+    case 'order': {
+      const s=searchSchedule(draw,bank,Math.min(480,maxGap(draw))).all[ui.rank]
+      return download('timing.csv',waveformCsv(replaySchedule(draw,bank,s.order,s.gap).samples))
+    }
+    case 'sweep': {
+      const r=spectrum(pulseNetwork(draw,bank),focus.port,focus.drive,401)
+      return download('sweep.csv',encodeRows('MHz,self_mOhm,transfer_mOhm,transfer_deg,row_sum_mOhm',r.points.map(s=>[s.mhz,s.self,s.transfer,s.angle,s.total])))
+    }
+    case 'mesh': {
+      const m=meshFor(plant),r=solveMesh(m)
+      return download('plate.csv',encodeRows('x,y,region,load_A,drop_mV',Array.from(r.drop,(d,i)=>[i%m.size,Math.floor(i/m.size),m.region[i],m.load[i],d])))
+    }
+    case 'loop':return download('loop.csv',frameCsv(live()))
+    case 'vectors':return download('vectors.mem',memoryWords(live()))
+    case 'expected':return download('expected.mem',outputWords(live()))
+    case 'workload':return download('workload.csv',encodeRows('s,Q0_W,Q1_W,Q2_W,Q3_W',ev6.powersW.map((x,i)=>[(i+1)*ev6.dtS,...x])))
+    default:throw Error('Unknown export')
+  }
+}
+function action(key) {
+  if(key.startsWith('page-')) return go(key.slice(5))
+  if(key.startsWith('save-')) return save(key.slice(5))
+  if(key.startsWith('set-')) {
+    const [,name,...value]=key.split('-')
+    return fieldChange(name,value.join('-'))
+  }
+  if(key.startsWith('open-')) {
+    fileMode=key.slice(5)
+    file.value=''
+    file.accept=fileMode==='project'?'.json':'.csv'
+    file.click()
+    return
+  }
+  if(key.startsWith('z-')) {
+    const [,a,b]=key.split('-')
+    return update(x=>{x.focus.port=+a;x.focus.drive=+b})
+  }
+  if(key.startsWith('seed-')) {
+    const [,a,b]=key.split('-')
+    return update(x=>{x.draw=pulseDesign(+a);x.focus.strategy=strategies[+b]},'bounds')
+  }
+  if(key.startsWith('install-')) {
+    const row=catalog().find(q=>q.id===key.slice(8))
+    return update(x=>{x.draw=install(x.draw,row);x.focus.strategy=variant(row,switches(x).spread)},'scope')
+  }
+  if(key.startsWith('toggle-')||key.startsWith('pads-')) return update(({plant:v})=>{
+    if(key.startsWith('pads-')) v.pads=key.slice(5).split('_').map(Number)
+    else {
+      const k=Number(key.slice(7))
+      v.pads=v.pads.includes(k)?v.pads.filter(x=>x!==k):[...v.pads,k].sort((a,b)=>a-b)
+    }
+    if(!v.pads.includes(v.opened)) v.opened=-1
+  },key.startsWith('pads-')?'mesh':null)
+  switch(key) {
+    case 'language':en=!en;return render()
+    case 'reset':return loadExample(id)
+    case 'menu':side.classList.toggle('open');if(side.classList.contains('open')) showNav();return
+    case 'close':return modal.close()
+    case 'notice':return dialog(L('数据来源和许可','Sources and terms'),caption('UVA HotSpot · example1 / ev6.flp + gcc.ptrace · f18831e48cef5d62580585cca0d7fab6c71bc3cc')+
+      '<div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px">'+E(evidence.notice)+'</div>')
+    case 'exports':return dialog(L('保存到本机','Save locally'),'<div class="buttons">'+[
+      ['project',L('工程参数','Project')+' JSON'],['report',L('工程报告','Report')+' JSON'],['trace',L('脉冲波形','Rail trace')+' CSV'],
+      ['sweep',L('扫频数据','Sweep')+' CSV'],['mesh',L('供电网格','Sheet')+' CSV'],['loop',L('闭环记录','Feedback')+' CSV'],
+      ['vectors','RTL · .mem'],['evidence',L('验证记录','Evidence')+' JSON']
+    ].map(([k,v])=>button('save-'+k,icon('down')+v)).join('')+'</div>'+caption(L('工程 JSON 包含电路、封装和观测参数。导入的原始 CSV 在对应页面另存。','Project JSON contains circuit, plant and probe settings. Save imported CSV separately on its page.')))
+    case 'print':return window.print()
+    case 'apply-json':return importProject($('#json').value)
+    case 'new-seed': {
+      const seed=$('[data-field="seed"]').valueAsNumber
+      return update(x=>x.draw=pulseDesign(seed),'overview')
+    }
+    case 'align':case 'zero':return update(({focus})=>{
+      const z=impedance(pulseNetwork(p.draw,switches(p).bank),focus.mhz)
+      focus.angles=z[focus.port].map(v=>key==='align'?-v.deg:0)
+    })
+    case 'reset-fit':impedanceCsv='';cache.clear();return render()
+    case 'reset-current':currentText='';cache.clear();return render()
+    case 'apply-fit': {
+      const fit=memo('fit',()=>identify(p.draw,impedanceCsv?parseMeasurements(impedanceCsv):measurementDemo(p.draw,{noise:ui.noise})))
+      const original=impedanceCsv||measurementCsv(measurementDemo(p.draw,{noise:ui.noise}))
+      update(x=>{x.draw=fit.design;x.focus.strategy='bank'},'scope')
+      impedanceCsv=original
+      return
+    }
+    case 'use-ev6':return update(x=>Object.assign(x.plant,{workload:'ev6',frames:100,dt:.01,scale:1,leakage:0,opened:-1,inject:-1}),'loop')
+    default:throw Error('Unknown action')
+  }
+}
+function importProject(text) {
+  const next=readProject(text)
+  epoch++;p=next;ui=initial();dirty=true
+  currentText='';impedanceCsv='';cache.clear()
+  go('overview')
+  notify(L('已载入工程','Project loaded'))
+}
+document.addEventListener('click',e=>{
+  const item=e.target.closest('button[data-action]')
+  if(side.classList.contains('open') && !side.contains(e.target) && item?.dataset.action!=='menu') {
+    side.classList.remove('open')
+    return
+  }
+  if(!item || item.disabled) return
+  try {action(item.dataset.action)} catch(e) {error(e)}
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape') side.classList.remove('open')})
+document.addEventListener('change',e=>{
+  const el=e.target,name=el.dataset.field
+  if(!name) return
+  try {
+    if(el.type==='number' && (el.value===''||!el.validity.valid)) throw Error(L('输入超出范围或不符合步长。','Check numeric range and step.'))
+    fieldChange(name,el.value)
+    if(name!=='case' && name!=='seed') document.querySelector('[data-field="'+name+'"]')?.focus({preventScroll:true})
+  } catch(err) {render();error(err)}
+})
+file.addEventListener('change',async()=>{
+  const f=file.files[0],rev=epoch,mode=fileMode
+  if(!f) return
+  try {
+    if(f.size>(mode==='project'?65536:2000000)) throw Error(L('文件太大','File too large'))
+    const text=await f.text()
+    if(epoch!==rev) return
+    if(mode==='project') return importProject(text)
+    if(mode==='fit') {identify(p.draw,parseMeasurements(text));impedanceCsv=text}
+    else {parseCurrents(text);currentText=text}
+    cache.clear()
+    go(mode==='fit'?'fit':'capture')
+    notify(L('已载入本地数据','Local data loaded'))
+  } catch(e) {error(e)}
+})
+window.addEventListener('hashchange',parseHash)
+parseHash()
+
+return {}
+})()
+</script>
+</body>
+</html>
