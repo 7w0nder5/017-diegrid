@@ -78,7 +78,7 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
         pg.wait_for_timeout(150)
     ids=field('case').locator('option').evaluate_all('a=>a.map(x=>x.value)')
     pages=pg.locator('nav button').evaluate_all("a=>a.map(el=>el.dataset.action)")
-    assert len(ids)>=23 and len(pages)>=23
+    assert len(ids)==23 and len(pages)==25
     report.update(cases=ids,pages=pages)
     for width,lang in [(1440,'zh-CN'),(1280,'en'),(390,'en'),(360,'zh-CN')]:
         pg.set_viewport_size({'width':width,'height':980})
@@ -188,6 +188,13 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     assert len(save('workload').splitlines())==101
     click('use-ev6')
     assert name()=='page-loop' and field('workload').input_value()=='ev6'
+    click('page-sensors')
+    choose('layer',3)
+    choose('failed',1)
+    choose('lambda',.005)
+    assert len(save('sensors').splitlines())==101
+    good('sensors')
+    shot('sensing')
     goto('extract')
     upload('fit',root/'examples/impedance.csv')
     good('fit')

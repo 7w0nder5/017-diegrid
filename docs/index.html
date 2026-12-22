@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-cndmQ3b74dmCZ/fhm5V9kBcKii9RiRGiO0lG/2pjfqY='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-X3h94/OEg2cXH5NagbHllC/64SdWS9iNyndeTpSXkao='; base-uri 'none'; form-action 'none'">
 <meta name="description" content="DieGrid · 多芯粒封装供电完整性、热扩散与闭环保护实验台。Offline power integrity and electrothermal design lab for chiplet packages.">
 <title>DieGrid 017 · Chiplet Lab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310303e'/%3E%3Cpath fill='%237be4c1' d='M5 5h10v10H5zM17 5h10v10H17zM5 17h10v10H5z'/%3E%3Cpath fill='%23efad5b' d='M17 17h10v10H17z'/%3E%3C/svg%3E">
@@ -139,6 +139,9 @@ td button{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif}
 .tilemap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tilemap button{aspect-ratio:1.3;padding:2px;min-height:44px;flex-direction:column;font-size:17px;font-family:Consolas,monospace;gap:0}
 .tilemap small{font-size:11px}
+.sensor{display:grid;place-content:center;text-align:center;background:#f2f6f7;color:#61727d;border:1px solid var(--edge);border-radius:7px;min-height:56px;font-family:Consolas,monospace}
+.sensor.on{background:#d9f3ee;color:#075f57;border-color:#68c1b0;font-weight:600}
+.sensor.lost{background:#ffe6db;color:#92270b;border-color:#e59470}
 .tilemap button:hover,.tilemap button:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
 .axes{display:grid;grid-template-columns:70px repeat(4,minmax(0,1fr));gap:5px;align-items:center;text-align:center;font-size:12px}
 .axes button{font:15px Consolas,monospace;border:none;min-height:52px}
@@ -4140,6 +4143,264 @@ return {spiceView}
 })()
 
 const module26=(()=>{
+// Four-region thermal observability from six sensors in one package layer.
+// A sensor reports the mean of a 2x2 cell block. Sensor IDs are row-major.
+const { check, limit, vector, factor, random }=module1
+const { thermalModel, solveSteady, thermalState, thermalStep }=module6
+const { ev6 }=module8
+
+const fixedProbes=Object.freeze([0,3,5,10,12,15])
+const indices=[0,1,2,3]
+const unit=k=>indices.map(i=>Number(i===k))
+function probeTemperatures(field,layer) {
+  limit(layer,0,3,'Layer',true)
+  check(field.length===256,'Expected the standard thermal model')
+  return vector(16,j=>{
+    const i=64*layer+16*(j>>2)+2*(j%4)
+    return (field[i]+field[i+1]+field[i+8]+field[i+9])*.25
+  })
+}
+function thermalGain(layer=0,coolingScale=1) {
+  const model=thermalModel()
+  const columns=indices.map(k=>probeTemperatures(solveSteady(model,unit(k),0,{coolingScale}).fieldC,layer))
+  return vector(16,q=>indices.map(i=>columns[i][q]))
+}
+function inner(x,y) {
+  let s=0
+  for(let i=0;i<x.length;i++) s+=x[i]*y[i]
+  return s
+}
+function gram(rows) {
+  const A=new Float64Array(16)
+  for(const v of rows) for(let i=0;i<4;i++) for(let j=0;j<4;j++) A[4*i+j]+=v[i]*v[j]
+  return A
+}
+function inverse(rows) {
+  const A=gram(rows)
+  const solve=factor(A,4)
+  const columns=indices.map(i=>solve(unit(i)))
+  check(columns.every((col,i)=>col[i]>0 && col[i]<1e12),'Low-rank thermal sensors')
+  return columns
+}
+function trace(m) {return m[0][0]+m[1][1]+m[2][2]+m[3][3]}
+function sample(gain,ids) {
+  check(Array.isArray(ids) && ids.length>=4 && ids.length<=16 && new Set(ids).size===ids.length,'Sensor selection')
+  return ids.map(id=>gain[limit(id,0,15,'Thermometer',true)])
+}
+function noiseGain(gain,ids) {
+  const rows=sample(gain,ids)
+  const C=inverse(rows)
+  return Math.sqrt(trace(C)/4)
+}
+
+// For independent unit-variance noise, removing row u changes the trace
+// of (HᵀH)⁻¹ by ||Cu||²/(1-uᵀCu). A failed rank test is not a zero score.
+function scoreProbes(gain,ids) {
+  const rows=sample(gain,ids)
+  let C
+  try {C=inverse(rows)} catch {return null}
+  const original=trace(C),intact=Math.sqrt(original/4)
+  let worst=intact,missing=null
+  const losses=[]
+  for(let j=0;j<ids.length;j++) {
+    const v=rows[j],x=C.map(col=>inner(col,v))
+    const denominator=1-inner(x,v)
+    if(denominator<=1e-10) return null
+    const rms=Math.sqrt((original+inner(x,x)/denominator)/4)
+    if(rms>worst) {worst=rms;missing=ids[j]}
+    losses.push(rms)
+  }
+  return {ids:ids.slice(),intact,worst,missing,losses}
+}
+function probeLayouts(gain) {
+  const ids=[]
+  let evaluated=0,discarded=0,nominal,robust
+  function visit(min) {
+    if(ids.length<6) {
+      for(let i=min;i<=10+ids.length;i++) {
+        ids.push(i)
+        visit(i+1)
+        ids.pop()
+      }
+      return
+    }
+    evaluated++
+    const q=scoreProbes(gain,ids)
+    if(!q) {discarded++;return}
+    // Symmetric layouts can tie to round-off. Keep the first ID order.
+    if(!nominal || q.intact<nominal.intact-1e-8) nominal=q
+    if(!robust || q.worst<robust.worst-1e-8) robust=q
+  }
+  visit(0)
+  check(nominal && robust && evaluated===8008,'Probe search failed')
+  return {evaluated,discarded,nominal,robust,reference:scoreProbes(gain,fixedProbes)}
+}
+function estimateSteady(gain,ids,rise) {
+  const rows=sample(gain,ids)
+  check(rise.length===rows.length && rise.every(Number.isFinite),'One temperature rise per sensor')
+  const solve=factor(gram(rows),4)
+  const b=indices.map(j=>rows.reduce((s,v,i)=>s+v[j]*rise[i],0))
+  return solve(b)
+}
+
+function kernels(layer=0,coolingScale=1,frames=100,dt=.01) {
+  limit(frames,1,128,'Frames',true)
+  const model=thermalModel(),zero=[0,0,0,0]
+  // A one-frame, one-watt excitation followed by zero input for each port.
+  const response=indices.map(i=>{
+    let state=thermalState(model,0)
+    return vector(frames,t=>{
+      state=thermalStep(model,state,t?zero:unit(i),dt,0,{coolingScale})
+      return probeTemperatures(state.fieldC,layer)
+    })
+  })
+  return {layer,coolingScale,frames,dt,response}
+}
+function checkTrace(data,trace) {
+  check(Array.isArray(trace) && trace.length===data.frames && trace.every(row=>row.length===4 && row.every(Number.isFinite)),'Power history')
+}
+function forwardTrace(data,ids,trace) {
+  checkTrace(data,trace)
+  sample(data.response[0][0],ids)
+  return vector(data.frames,t=>ids.map(k=>{
+    let s=0
+    for(let j=0;j<=t;j++) for(let q=0;q<4;q++) s+=trace[j][q]*data.response[q][t-j][k]
+    return s
+  }))
+}
+function directTrace(data,ids,trace) {
+  checkTrace(data,trace)
+  const model=thermalModel()
+  let x=thermalState(model,0)
+  return trace.map(p=>{
+    x=thermalStep(model,x,p,data.dt,0,{coolingScale:data.coolingScale})
+    const obs=probeTemperatures(x.fieldC,data.layer)
+    return ids.map(k=>obs[k])
+  })
+}
+
+// Build the normal matrix of the causal convolution without materializing
+// the rectangular Toeplitz system. Walking backwards reuses the tail sum.
+function inverseTrace(data,ids,lambda) {
+  limit(lambda,0,10,'Difference penalty')
+  sample(data.response[0][0],ids)
+  const n=data.frames*4,A=new Float64Array(n*n),r=data.response
+  for(let a=n-1;a>=0;a--) for(let b=a;b>=0;b--) {
+    let s=a+4<n?A[(a+4)*n+b+4]:0
+    const left=r[a%4][data.frames-1-(a>>2)]
+    const right=r[b%4][data.frames-1-(b>>2)]
+    for(const k of ids) s+=left[k]*right[k]
+    A[a*n+b]=s
+    A[b*n+a]=s
+  }
+  for(let i=4;i<n;i++) {
+    const j=i-4
+    A[i*n+i]+=lambda
+    A[j*n+j]+=lambda
+    A[i*n+j]-=lambda
+    A[j*n+i]-=lambda
+  }
+  const solve=factor(A,n)
+  return readings=>{
+    check(readings.length===data.frames && readings.every(row=>row.length===ids.length && row.every(Number.isFinite)),'Temperature history')
+    const b=new Float64Array(n)
+    for(let i=0;i<n;i++) for(let t=i>>2;t<data.frames;t++) {
+      const v=r[i%4][t-(i>>2)]
+      for(let j=0;j<ids.length;j++) b[i]+=v[ids[j]]*readings[t][j]
+    }
+    const x=solve(b)
+    return vector(data.frames,t=>Array.from(x.slice(4*t,4*t+4)))
+  }
+}
+function noisyReadings(clean,sigma,seed) {
+  limit(sigma,0,10,'Sensor noise')
+  const u=random(seed)
+  const gaussian=()=>Math.cos(2*Math.PI*u())*Math.sqrt(-2*Math.log(u()))
+  return clean.map(row=>row.map(x=>x+sigma*gaussian()))
+}
+function reconstructionError(actual,estimated) {
+  let square=0,max=0,negative=0,energy=0
+  for(let i=0;i<actual.length;i++) for(let j=0;j<4;j++) {
+    const delta=estimated[i][j]-actual[i][j]
+    square+=delta*delta
+    max=Math.max(max,Math.abs(delta))
+    negative+=Number(estimated[i][j]<0)
+    energy+=delta
+  }
+  return {rms:Math.sqrt(square/(4*actual.length)),max,negative,totalBias:energy}
+}
+function thermalReplay({layer=0,coolingScale=1,layout='robust',failed=false,sigma=.04,lambda=.0005,seed=1701}={}) {
+  check(['nominal','robust','reference'].includes(layout),'Probe layout')
+  const gain=thermalGain(layer,coolingScale),plans=probeLayouts(gain)
+  const plan=plans[layout]
+  const ids=plan.ids.filter(k=>!failed||k!==plan.missing)
+  const data=kernels(layer,coolingScale,ev6.powersW.length,ev6.dtS)
+  const clean=directTrace(data,ids,ev6.powersW)
+  const observed=noisyReadings(clean,sigma,seed)
+  const estimates=inverseTrace(data,ids,lambda)(observed)
+  const score=reconstructionError(ev6.powersW,estimates)
+  return {plans,ids,observed,estimates,score,energyBiasJ:score.totalBias*ev6.dtS,
+    noiseGain:noiseGain(gain,ids),actual:ev6.powersW,dt:ev6.dtS}
+}
+
+return {fixedProbes,probeTemperatures,thermalGain,noiseGain,scoreProbes,probeLayouts,estimateSteady,kernels,forwardTrace,directTrace,inverseTrace,noisyReadings,reconstructionError,thermalReplay}
+})()
+
+const module27=(()=>{
+const { L, F, N, button, card, controls, table, badge, note, caption, grid, metrics, number, portControl, select }=module0
+const { line }=module2
+const { vector }=module1
+const { thermalReplay }=module26
+const { encodeRows }=module18
+
+function options(ctx) {
+  const {ui,p}=ctx
+  return {layer:ui.layer,coolingScale:p.plant.cooling,layout:['robust','nominal','reference'][ui.layout],
+    sigma:ui.sigma,lambda:ui.lambda,failed:!!ui.failed,seed:p.draw.seed}
+}
+function replay(ctx) {
+  return ctx.memo('sensors',()=>thermalReplay(options(ctx)))
+}
+function sensorCsv(ctx) {
+  const data=replay(ctx)
+  const header=['s','Q0_W','Q1_W','Q2_W','Q3_W','est0_W','est1_W','est2_W','est3_W',...data.ids.map(k=>'S'+k+'_K')]
+  return encodeRows(header.join(','),data.actual.map((q,i)=>[(i+1)*data.dt,...q,...data.estimates[i],...data.observed[i]]))
+}
+function sensorView(ctx) {
+  const r=replay(ctx),{p,ui}=ctx,k=p.focus.port,settings=options(ctx)
+  const plan=r.plans[settings.layout]
+  const layers=L(['硅层','热界面','均热层','冷却层'],['Silicon','TIM','Spreader','Cooling'])
+  const layouts=L(['单点容错','完整最优','参照布局'],['One-out minimax','Intact optimum','Reference'])
+  const items=labels=>labels.map((x,j)=>[j,x])
+  const t=r.actual.map((_,j)=>r.dt*(j+1))
+  const chart=line(t,[[L('EV6 输入','EV6 power'),r.actual.map(q=>q[k])],
+    [L('反演功耗','Estimate'),r.estimates.map(q=>q[k])]],{axis:'s',unit:'W',width:610,steps:true})
+  const map='<div class="tilemap">'+vector(16,i=>{
+    const live=r.ids.includes(i),missing=settings.failed && i===plan.missing
+    return `<div class="sensor ${live?'on':missing?'lost':''}">S${i}<small>${live?F(r.observed.at(-1)[r.ids.indexOf(i)])+' K':missing?L('失效','Lost'):'—'}</small></div>`
+  }).join('')+'</div>'
+  return metrics([[L('功耗均方根误差','Power RMSE'),F(r.score.rms,4),'W'],[L('最大绝对误差','Maximum error'),F(r.score.max,4),'W'],
+    [L('能量偏差','Energy bias'),F(r.energyBiasJ,4),'J'],[L('负功耗估计','Negative powers'),r.score.negative,'/ 400','',r.score.negative?'fail':'pass']])+
+    grid(card(L('温度反演设置','Inverse model'),controls(
+      select('layer',L('测温层','Layer'),ui.layer,items(layers)),select('layout',L('布置','Layout'),ui.layout,items(layouts)),
+      select('failed',L('测点失效','Sensor outage'),ui.failed,items([L('无','None'),'S'+plan.missing])),
+      number('sigma',L('读数噪声','Reading σ')+' · K',ui.sigma,0,1),
+      select('lambda',L('平滑权重','Smoothing λ'),ui.lambda,[0,.00005,.0005,.005,.05].map(x=>[x,x]))),
+      12,button('save-sensors','CSV','mini')),
+    card(layers[ui.layer]+' · '+L('末帧温升','Final rise'),map+caption(L('每个测点取 2 × 2 个有限体积单元的平均温度，相对环境温升以 K 表示。','Each sensor averages a 2 × 2 block of cells. Temperatures are relative to ambient.')),5,badge(r.ids.length+' / 16')),
+    card('Q'+k+' · '+L('功率时间序列','Power history'),chart+
+      caption(L('四区热输入取 EV6 几何聚合功耗。没有使用真实功耗作反演先验。','The forward model uses EV6 quadrant powers. The inverse has no access to true powers.')),7,portControl(p.focus)),
+    card(L('六点布置比较','Six-probe comparison'),table([L('目标','Objective'),L('位置','IDs'),L('完整','Intact')+' W/K',L('断一处','One lost')+' W/K',L('最弱点','Critical')],
+      ['robust','nominal','reference'].map((name,i)=>{
+        const v=r.plans[name]
+        return [layouts[i],v.ids.join(' · '),F(v.intact,3),F(v.worst,3),'S'+v.missing]
+      }))+note(L('布置按稳态噪声放大系数排序。瞬态反演使用 100 帧脉冲响应和一阶差分正则化。增大平滑权重能抑制噪声，也会抹平快速变化。负值保留用于诊断。','Placement uses steady noise amplification. Reconstruction uses 100 impulse-response taps and first-difference regularization. More smoothing trades temporal resolution for noise rejection. Negative estimates remain visible.')),12,badge(N(r.plans.evaluated)+L(' 种布局',' layouts'))))
+}
+
+return {sensorCsv,sensorView}
+})()
+
+const module28=(()=>{
 const { L, language, F, E, icon, rail, button, controls, select, radio, caption, badge }=module0
 const { clearPlots, bindPlots }=module2
 const { railView }=module19
@@ -4160,6 +4421,7 @@ const { memoryWords, outputWords, frameCsv }=module23
 const { evidence }=module21
 const { spiceDeck, loadSpice }=module24
 const { spiceView }=module25
+const { sensorView, sensorCsv }=module27
 
 const groups=[
   ['stack','工程','Project',[
@@ -4172,7 +4434,7 @@ const groups=[
     ['mesh','供电平面','Power plate'],['placement','焊点布局','Pad placement'],['outage','单点开路','Open contact']]],
   ['flame','电热协同','Electrothermal',[
     ['thermal','分层热图','Thermal layers'],['transient','温升过程','Warm-up'],['fixed','电热平衡','Equilibrium'],
-    ['loop','闭环保护','Feedback'],['guard','数字保护器','RTL guard']]],
+    ['loop','闭环保护','Feedback'],['guard','数字保护器','RTL guard'],['sensors','测温反演','Thermal sensing']]],
   ['data','数据与验证','Data & validation',[
     ['workload','EV6 功耗','EV6 workload'],['capture','电流回放','CSV replay'],['fit','阻抗反演','Model fitting'],
     ['spice','SPICE 复算','SPICE replay'],['evidence','验证记录','Validation']]]
@@ -4181,7 +4443,7 @@ const pages=groups.flatMap((g,j)=>g[3].map(([id,zh,en])=>({id,zh,en,group:j})))
 const seeds=cases.map(q=>q.id)
 const $=q=>document.querySelector(q)
 const side=$('#side'),view=$('#view'),modal=$('#modal'),file=$('#file')
-const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4})
+const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4,layout:0,sigma:.04,lambda:.0005,failed:0})
 let en=false,id='reversal',page='overview',p=preset(),ui=initial(),dirty=false
 let currentText='',impedanceCsv='',spiceRows=null,fileMode='',toastId,epoch=0
 const cache=new Map()
@@ -4278,6 +4540,7 @@ function render() {
     else if(page==='report') view.innerHTML=reportPage(c)
     else if(page==='evidence') view.innerHTML=evidencePage()
     else if(page==='spice') view.innerHTML=spiceView(c)
+    else if(page==='sensors') view.innerHTML=sensorView(c)
     else if(item.group===1||['overview','capture','fit'].includes(page)) view.innerHTML=railView(c)
     else view.innerHTML=assemblyView(c)
     bindPlots(view)
@@ -4307,7 +4570,7 @@ function fieldChange(name,value) {
   if(name==='seed') return
   if(Object.hasOwn(ui,name)) {
     ui[name]=Number(value)
-    if(['noise','terms','duration'].includes(name)) cache.clear()
+    if(['noise','terms','duration','layer','layout','sigma','lambda','failed'].includes(name)) cache.clear()
     render()
     return
   }
@@ -4357,6 +4620,7 @@ function save(key) {
   switch(key) {
     case 'project':return download('project.json',writeProject(p))
     case 'spice':return download('ngspice.cir',spiceDeck(p))
+    case 'sensors':return download('sensors.csv',sensorCsv(context()))
     case 'report':return download('report.json',JSON.stringify(summary(p),null,2)+'\n')
     case 'evidence':return download('evidence.json',JSON.stringify(evidence,null,2)+'\n')
     case 'trace':return download('midpoint.csv',waveformCsv(samples()))

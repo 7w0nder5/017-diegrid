@@ -18,6 +18,7 @@ import { memoryWords, outputWords, frameCsv } from '../src/hardware.mjs'
 import { evidence } from '../src/evidence.mjs'
 import { spiceDeck, loadSpice } from '../src/spice.mjs'
 import { spiceView } from './spice-view.mjs'
+import { sensorView, sensorCsv } from './sensors.mjs'
 
 const groups=[
   ['stack','工程','Project',[
@@ -30,7 +31,7 @@ const groups=[
     ['mesh','供电平面','Power plate'],['placement','焊点布局','Pad placement'],['outage','单点开路','Open contact']]],
   ['flame','电热协同','Electrothermal',[
     ['thermal','分层热图','Thermal layers'],['transient','温升过程','Warm-up'],['fixed','电热平衡','Equilibrium'],
-    ['loop','闭环保护','Feedback'],['guard','数字保护器','RTL guard']]],
+    ['loop','闭环保护','Feedback'],['guard','数字保护器','RTL guard'],['sensors','测温反演','Thermal sensing']]],
   ['data','数据与验证','Data & validation',[
     ['workload','EV6 功耗','EV6 workload'],['capture','电流回放','CSV replay'],['fit','阻抗反演','Model fitting'],
     ['spice','SPICE 复算','SPICE replay'],['evidence','验证记录','Validation']]]
@@ -39,7 +40,7 @@ const pages=groups.flatMap((g,j)=>g[3].map(([id,zh,en])=>({id,zh,en,group:j})))
 const seeds=cases.map(q=>q.id)
 const $=q=>document.querySelector(q)
 const side=$('#side'),view=$('#view'),modal=$('#modal'),file=$('#file')
-const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4})
+const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4,layout:0,sigma:.04,lambda:.0005,failed:0})
 let en=false,id='reversal',page='overview',p=preset(),ui=initial(),dirty=false
 let currentText='',impedanceCsv='',spiceRows=null,fileMode='',toastId,epoch=0
 const cache=new Map()
@@ -136,6 +137,7 @@ function render() {
     else if(page==='report') view.innerHTML=reportPage(c)
     else if(page==='evidence') view.innerHTML=evidencePage()
     else if(page==='spice') view.innerHTML=spiceView(c)
+    else if(page==='sensors') view.innerHTML=sensorView(c)
     else if(item.group===1||['overview','capture','fit'].includes(page)) view.innerHTML=railView(c)
     else view.innerHTML=assemblyView(c)
     bindPlots(view)
@@ -165,7 +167,7 @@ function fieldChange(name,value) {
   if(name==='seed') return
   if(Object.hasOwn(ui,name)) {
     ui[name]=Number(value)
-    if(['noise','terms','duration'].includes(name)) cache.clear()
+    if(['noise','terms','duration','layer','layout','sigma','lambda','failed'].includes(name)) cache.clear()
     render()
     return
   }
@@ -215,6 +217,7 @@ function save(key) {
   switch(key) {
     case 'project':return download('project.json',writeProject(p))
     case 'spice':return download('ngspice.cir',spiceDeck(p))
+    case 'sensors':return download('sensors.csv',sensorCsv(context()))
     case 'report':return download('report.json',JSON.stringify(summary(p),null,2)+'\n')
     case 'evidence':return download('evidence.json',JSON.stringify(evidence,null,2)+'\n')
     case 'trace':return download('midpoint.csv',waveformCsv(samples()))

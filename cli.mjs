@@ -15,6 +15,7 @@ import { enumeratePads, analyzePads, sheetBasis, solveMesh } from './src/mesh.mj
 import { equilibrium, feedback } from './src/coupling.mjs'
 import { memoryWords, outputWords, frameCsv } from './src/hardware.mjs'
 import { spiceDeck } from './src/spice.mjs'
+import { thermalReplay } from './src/probes.mjs'
 
 const usage=`DieGrid 1.0 | node cli.mjs ACTION [PROJECT] [INPUT]
 list                         built-in IDs
@@ -40,6 +41,7 @@ loop PROJECT                 electrothermal sequence CSV
 vectors PROJECT              96-bit guard RTL inputs, readmemh format
 expected PROJECT             52-bit RTL response for comparison
 spice PROJECT                ngspice batch deck, PWL transient and AC
+sensors PROJECT              six-sensor layout and dynamic power recovery
 PROJECT accepts a listed ID or a JSON path. Output is written to stdout.`
 
 function read(name,max) {
@@ -61,6 +63,7 @@ function run(args) {
   switch(action) {
     case 'project':return writeProject(p)
     case 'spice':return spiceDeck(p)
+    case 'sensors':return thermalReplay({coolingScale:p.plant.cooling,seed:draw.seed})
     case 'report':return summary(p)
     case 'rails':return railSummary(draw)
     case 'bound':return peakBounds(draw,focus.strategy,{split:32})
