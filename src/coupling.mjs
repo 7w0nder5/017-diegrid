@@ -110,7 +110,7 @@ export function feedback(options={}) {
     control=stepGuard(control,frame)
     for(let i=0;i<4;i++) {
       requested+=request[i]*p.dt
-      served+=request[i]*p.dt*applied[i]/255
+      served+=request[i]*p.dt*(applied[i]/255)
       limited+=Number(applied[i]!==255)
       faults+=Number(control.faultLatched[i])
     }

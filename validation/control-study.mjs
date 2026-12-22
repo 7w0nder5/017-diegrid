@@ -51,7 +51,7 @@ for(let j=0;j<draws;j++) {
   off.cutoff+=Number(a.status!=='complete')
   on.cutoff+=Number(b.status!=='complete')
   if(a.status==='complete' && b.status==='complete') {
-    check(a.served===1 && b.served<=1+1e-12,'Service')
+    check(a.served===1 && b.served<=1,'Service at '+seed+': '+a.served+', '+b.served)
     const x=state(a),y=state(b)
     accumulate(off,x,a);accumulate(on,y,b)
     paired++

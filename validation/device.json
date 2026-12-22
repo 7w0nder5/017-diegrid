@@ -4,7 +4,7 @@
     "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
     "src/project.mjs": "1304c26eeca843f44bb9da5b09d1b059ba798251dbc919f01f9891e102e24407",
     "src/thermal.mjs": "290da0a7e38916c51ab94e787b78b279466a521bad27d7d1427a142e8af61a02",
-    "src/coupling.mjs": "cb8628eef70b1924b575c5bdc60f8905d0fde2bfd7b31829c1e4de3ae66b3b83",
+    "src/coupling.mjs": "3d3d864f3fd421ff7ed15a43806ee2c53cb1ccc62b4c7344d5c95f6238d6b569",
     "src/hardware.mjs": "a1a0ee8473d0947b7ed2a06dcee524f076898e785f7ace40bcc8232c467148c7",
     "src/data.mjs": "2f0868c8e9fe90ed60a14d9fb752dbffd0e8b25d7e93888796d2063d0d781620",
     "src/enclosure.mjs": "336018ea05c4177e6e9d3994e2fa3433037fb576ec67c6e56483eb909c823505",
@@ -16,9 +16,9 @@
     "rtl/diegrid_guard.v": "4fd4bf2fd5729698db4f1c7aeaf5fd81802ed9b1805369b18c5163576e966dbe",
     "rtl/guard_tb.sv": "adb348b7c5855829d173797ae120e3525de1a4e382494b348b2d0a7bb4ba295c"
   },
-  "startUtc": "2026-12-22T06:46:06.708Z",
-  "utc": "2026-12-22T06:46:07.941Z",
-  "seconds": 1.2328857,
+  "startUtc": "2026-12-22T07:05:58.014Z",
+  "utc": "2026-12-22T07:05:59.226Z",
+  "seconds": 1.2126141,
   "node": "v24.22.0",
   "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
   "rows": [
