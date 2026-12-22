@@ -1,0 +1,72 @@
+{
+  "startUtc": "2026-12-22T06:11:11.339+00:00",
+  "inputs": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+    "src/enclosure.mjs": "336018ea05c4177e6e9d3994e2fa3433037fb576ec67c6e56483eb909c823505",
+    "src/impedance.mjs": "ab221e4ae5c64cb1a35e789ec7529ded9d8843b300992668c402b571a6952b49",
+    "src/mesh.mjs": "4f70dc7313814e737ca3cbf91d702e41e0fcd2a1b08773a5c2bab2f3bd0a569b",
+    "validation/fixture.mjs": "2e94c8e89062c01cce6648b6d2a65b40b196b611d98564f46257ee31f6ccfc58",
+    "validation/reference.py": "92c8d04fdab5f1d0da1bc5bfa24bd996efcced9b574422ebcfc105d767faa574"
+  },
+  "scipy": "1.18.1",
+  "numpy": "2.5.3",
+  "python": "3.12.12",
+  "node": "v24.22.0",
+  "utc": "2026-12-22T06:11:14.874+00:00",
+  "seconds": 3.530801799999608,
+  "rows": [
+    {
+      "seed": 17000001,
+      "exactMv": 1.2799983295508355e-11,
+      "boundExcessMv": 1.2799983295508355e-11,
+      "midpointMvOrA": 3.623767952376511e-12,
+      "acMohm": 5.899704678254165e-14,
+      "plateMv": 9.521272659185342e-13
+    },
+    {
+      "seed": 17000018,
+      "exactMv": 1.3272938303998671e-11,
+      "boundExcessMv": 7.695177828281885e-12,
+      "midpointMvOrA": 1.8189894035458565e-12,
+      "acMohm": 2.3832327871173822e-14,
+      "plateMv": 1.4424017535930034e-12
+    },
+    {
+      "seed": 17000022,
+      "exactMv": 3.495870259939693e-11,
+      "boundExcessMv": 3.495870259939693e-11,
+      "midpointMvOrA": 1.5774048733874224e-12,
+      "acMohm": 2.7553722503388797e-13,
+      "plateMv": 1.0444978215673473e-12
+    },
+    {
+      "seed": 17000527,
+      "exactMv": 1.8109069799265853e-11,
+      "boundExcessMv": 1.8109069799265853e-11,
+      "midpointMvOrA": 2.9345414986892138e-12,
+      "acMohm": 1.726290775522309e-13,
+      "plateMv": 3.197442310920451e-13
+    },
+    {
+      "seed": 17001382,
+      "exactMv": 1.1674217148538446e-11,
+      "boundExcessMv": 6.4499516838623094e-12,
+      "midpointMvOrA": 2.6503244043851737e-12,
+      "acMohm": 4.524412602953126e-13,
+      "plateMv": 1.0231815394945443e-12
+    },
+    {
+      "seed": 17654321,
+      "exactMv": 2.962963208119618e-11,
+      "boundExcessMv": 2.962963208119618e-11,
+      "midpointMvOrA": 2.62545540863357e-12,
+      "acMohm": 5.329544192306678e-13,
+      "plateMv": 8.810729923425242e-13
+    }
+  ],
+  "subdivisions": 8,
+  "transients": 24,
+  "matrices": 132,
+  "meshes": 60
+}
