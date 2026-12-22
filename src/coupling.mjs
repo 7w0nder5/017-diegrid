@@ -79,6 +79,11 @@ export function activity(p,k) {
   return p.currents.map(a=>a*level*p.scale)
 }
 
+export function sensorCodes(peakDrop,peakC) {
+  return {supplyMv:fourValues(peakDrop,0,800,'Voltage drop').map(x=>Math.round(800-x)),
+    temperatureC:fourValues(peakC,0,1023,'Peak °C').map(Math.round)}
+}
+
 // Sampled electrothermal controller. Each frame applies the prior guard
 // command, solves the mesh at prior die temperatures, then advances heat.
 export function feedback(options={}) {
@@ -98,8 +103,7 @@ export function feedback(options={}) {
     state=thermalStep(model,state,watts,p.dt,p.ambient,{hotspots:p.hotspots,coolingScale:p.cooling})
     temps=state.chipletC
     const frame={
-      supplyMv:result.maxDrop.map(x=>Math.round(800-x)),
-      temperatureC:state.chipletPeakC.map(Math.round),
+      ...sensorCodes(result.maxDrop,state.chipletPeakC),
       injectFault:vector(4,j=>p.inject===j && k===Math.floor(.28*p.frames)),
       clearFault:vector(4,()=>k>=Math.floor(.7*p.frames))
     }

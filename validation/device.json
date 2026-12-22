@@ -1,0 +1,132 @@
+{
+  "inputs": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+    "src/project.mjs": "1304c26eeca843f44bb9da5b09d1b059ba798251dbc919f01f9891e102e24407",
+    "src/thermal.mjs": "290da0a7e38916c51ab94e787b78b279466a521bad27d7d1427a142e8af61a02",
+    "src/coupling.mjs": "cb8628eef70b1924b575c5bdc60f8905d0fde2bfd7b31829c1e4de3ae66b3b83",
+    "src/hardware.mjs": "a1a0ee8473d0947b7ed2a06dcee524f076898e785f7ace40bcc8232c467148c7",
+    "src/data.mjs": "2f0868c8e9fe90ed60a14d9fb752dbffd0e8b25d7e93888796d2063d0d781620",
+    "src/enclosure.mjs": "336018ea05c4177e6e9d3994e2fa3433037fb576ec67c6e56483eb909c823505",
+    "src/mesh.mjs": "4f70dc7313814e737ca3cbf91d702e41e0fcd2a1b08773a5c2bab2f3bd0a569b",
+    "src/ev6.mjs": "935bf4d8760120951cf84be79f3d7e49c6e88b97dd36deaa1256d8ab014b6dec",
+    "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
+    "src/parts.mjs": "7d32fabf8b7d880b2e6b366669048779bbb08e68df791c4cd574dda5c103c2d9",
+    "validation/device.mjs": "85350d267ca1f009ed8e7488a7835b8876360d21a6887f01d755252301f8e177",
+    "rtl/diegrid_guard.v": "4fd4bf2fd5729698db4f1c7aeaf5fd81802ed9b1805369b18c5163576e966dbe",
+    "rtl/guard_tb.sv": "adb348b7c5855829d173797ae120e3525de1a4e382494b348b2d0a7bb4ba295c"
+  },
+  "startUtc": "2026-12-22T06:46:06.708Z",
+  "utc": "2026-12-22T06:46:07.941Z",
+  "seconds": 1.2328857,
+  "node": "v24.22.0",
+  "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "rows": [
+    {
+      "examples": [
+        "reversal",
+        "rescue",
+        "miss",
+        "reject",
+        "skew",
+        "recover",
+        "transfer",
+        "matrix",
+        "align",
+        "ring",
+        "extract",
+        "budget",
+        "redesign",
+        "pads",
+        "capture"
+      ],
+      "cycles": 160,
+      "limitedLaneFrames": 0,
+      "latchedLaneFrames": 0,
+      "peakC": 56.803009111586356,
+      "peakMv": 55.89713385329622
+    },
+    {
+      "examples": [
+        "crowding"
+      ],
+      "cycles": 160,
+      "limitedLaneFrames": 0,
+      "latchedLaneFrames": 0,
+      "peakC": 82.19138658262584,
+      "peakMv": 69.25398249303049
+    },
+    {
+      "examples": [
+        "open"
+      ],
+      "cycles": 160,
+      "limitedLaneFrames": 0,
+      "latchedLaneFrames": 0,
+      "peakC": 56.45576196454973,
+      "peakMv": 67.6867543064669
+    },
+    {
+      "examples": [
+        "hot"
+      ],
+      "cycles": 160,
+      "limitedLaneFrames": 0,
+      "latchedLaneFrames": 0,
+      "peakC": 73.79889293175476,
+      "peakMv": 62.81433228863864
+    },
+    {
+      "examples": [
+        "cool"
+      ],
+      "cycles": 160,
+      "limitedLaneFrames": 0,
+      "latchedLaneFrames": 0,
+      "peakC": 83.8426524650782,
+      "peakMv": 68.95069060991364
+    },
+    {
+      "examples": [
+        "leak"
+      ],
+      "cycles": 160,
+      "limitedLaneFrames": 0,
+      "latchedLaneFrames": 0,
+      "peakC": 75.07260429430634,
+      "peakMv": 75.65769650532064
+    },
+    {
+      "examples": [
+        "protect"
+      ],
+      "cycles": 160,
+      "limitedLaneFrames": 121,
+      "latchedLaneFrames": 0,
+      "peakC": 92.337043207691,
+      "peakMv": 81.28888255263733
+    },
+    {
+      "examples": [
+        "fault"
+      ],
+      "cycles": 160,
+      "limitedLaneFrames": 71,
+      "latchedLaneFrames": 68,
+      "peakC": 54.711253068745066,
+      "peakMv": 53.53422297274675
+    },
+    {
+      "examples": [
+        "ev6"
+      ],
+      "cycles": 100,
+      "limitedLaneFrames": 0,
+      "latchedLaneFrames": 0,
+      "peakC": 48.258149390986276,
+      "peakMv": 53.270860655504514
+    }
+  ],
+  "cycles": 1380,
+  "mismatches": 0
+}
