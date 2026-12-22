@@ -1,0 +1,58 @@
+# DieGrid · 多芯粒供电与热耦合实验台
+
+[打开在线工作台](https://7w0nder5.github.io/017-diegrid/) · [离线发行包](https://github.com/7w0nder5/017-diegrid/releases/latest) · [中文手册](docs/manual.md) · [English](README.en.md)
+
+**给封装多接两颗去耦电容，供电就会更稳吗？** 在默认实验里，四个端口的负载电荷完全相同，直流压降也几乎不变。接入电容后，瞬态压降却从约 77.91 mV 升至 85.80 mV，超过了 80 mV 预算。重新选型并改变接入位置后，峰值降到约 53.71 mV。
+
+DieGrid 让你从这条波形出发，追查端口耦合、比较时序与器件、断开供电焊点，再查看限流保护对温升和有效请求的影响。浏览器内提供 25 个中英文视图和 23 个可编辑工程。计算在本地完成。
+
+[![四芯粒供电与电源轨波形](docs/overview.png)](https://7w0nder5.github.io/017-diegrid/#reversal)
+
+## 三条实验路线
+
+| 问题 | 操作 | 观察量 |
+| --- | --- | --- |
+| 一条看似合格的波形会在采样点之间越限吗 | 从 [采样漏判](https://7w0nder5.github.io/017-diegrid/#miss) 切到 [采样误报](https://7w0nder5.github.io/017-diegrid/#reject)，再看 [窗口振荡](https://7w0nder5.github.io/017-diegrid/#ring) | 连续峰值上下界、时间步、端点修正 |
+| 有限面积应该放在哪里 | 比较 [去耦选型](https://7w0nder5.github.io/017-diegrid/#budget)、[八焊点布局](https://7w0nder5.github.io/017-diegrid/#pads) 和 [单点断开](https://7w0nder5.github.io/017-diegrid/#open) | 九角最坏值、独立偏差、故障压降 |
+| 控温和供电保护要付出什么代价 | 在 [闭环保护](https://7w0nder5.github.io/017-diegrid/#protect) 开关限流，查看 [数字保护器](https://7w0nder5.github.io/017-diegrid/#fault) 和 [测温反演](https://7w0nder5.github.io/017-diegrid/#ev6/sensors) | 越限帧数、动态请求满足率、温度与重建误差 |
+
+| 供电平面 | 电热反馈 |
+| --- | --- |
+| [![供电平面与局部负载](docs/plane.png)](https://7w0nder5.github.io/017-diegrid/#crowding) | [![限流保护与动态请求](docs/feedback.png)](https://7w0nder5.github.io/017-diegrid/#protect) |
+
+## 使用
+
+下载 [DieGrid 1.0.0 离线包](https://github.com/7w0nder5/017-diegrid/releases/download/v1.0.0/DieGrid-1.0.0-offline.zip)，解压后用 Microsoft Edge 打开 `DieGrid.html`。源码目录直接打开 [docs/index.html](docs/index.html)。无需服务器、账号或额外运行库。用右上角“导出”保存工程与报告。页面链接只保存内置示例和视图，外部 CSV 与临时显示选项请另存。
+
+命令行使用 Node.js 22 或更高版本，无需安装 npm 包。以下命令可在仓库或解压目录中执行。
+
+```sh
+node cli.mjs --help
+node cli.mjs rails reversal
+node cli.mjs schedule recover
+node cli.mjs fit extract examples/impedance.csv
+node cli.mjs replay capture examples/currents.csv
+node cli.mjs report examples/protect.json
+node --test
+node validation/audit.mjs
+```
+
+## 验证中发现了什么
+
+- **采样分辨率会改变判定。** 1,048,576 组电路各比较四种策略，20 ps 中点法共有 440 次漏判、464 次误报。两条特别接近门限的轨迹还用 [Decimal 独立复算](validation/decimal.json) 核对。
+- **工艺角最优并不保证独立偏差下越限最少。** 在每种方法 2,097,152 次配对复测中，标称选型越限 212,582 次，按九角最坏值选型越限 231,985 次。[元件记录](validation/parts/summary.json)
+- **单点容错有代价。** 固定布局后，在 65,536 个新工况中，将最坏断点的平均压降作为目标，开路越限由 5,182 组降至 1,120 组，完好越限由 11 组升至 13 组。[布局记录](validation/layouts/summary.json)
+- **限流能缩短持续越限。** 65,536 组电热工况中，压降超过 80 mV 的帧数从 2,673,692 降到 42,643，平均动态请求满足率从 100% 降至 88.59%。[闭环记录](validation/control/summary.json)
+
+[验证记录页](https://7w0nder5.github.io/017-diegrid/#reversal/evidence) 可重放极值样本并导出汇总。[完整实验说明](docs/validation.md) 列出七小时主测、独立研究的样本数、计时、误差与复现命令。可用 [逐分钟日志](validation/seven-hours/minutes.jsonl) 和 [最终汇总](validation/seven-hours/summary.json) 核对主测。
+
+## 模型与边界
+
+| 模块 | 实现与复核 |
+| --- | --- |
+| [电源完整性](docs/electrical.md) | 四端口 RLC、隐式中点、分段矩阵指数、曲率界、频域端点修正、寄生反演、ngspice 交叉验证 |
+| [封装与温度](docs/thermal.md) | 16 × 16 电阻网格、单点开路、四层 256 单元有限体积、温漂与漏电反馈 |
+| [测温反演](docs/workload.md) | EV6 功率映射、六点选址、单测点失效、100 帧卷积反演、独立 SVD 复核 |
+| [数字保护器](docs/guard.md) | 四路可综合 RTL、逐拍对照、单路默认参数的有界 SAT 与时序归纳 |
+
+纳秒 RLC 网络与供电平面分别计算。直流平面通过损耗和温度与热模型耦合，两个模型的压降不能相加。输入为合成工况和 [UVA HotSpot 示例](https://github.com/uvahotspot/HotSpot/tree/f18831e48cef5d62580585cca0d7fab6c71bc3cc/examples/example1) 的几何聚合，见 [来源许可](NOTICE-HotSpot.txt)。实验适合教学、方法比较与仿真复核。缺少具体封装的寄生提取和实测校准，不能据此进行流片签核或推断量产良率。

@@ -1,0 +1,31 @@
+DieGrid 017   |   1.0.0   |   多芯粒供电与热耦合实验台
+
+解压完整 ZIP，用 Microsoft Edge 打开根目录的 DieGrid.html。
+从源码目录使用时，请打开 docs/index.html。两个页面内容相同。
+浏览器可离线计算，无需安装依赖。切换语言请使用顶部的 EN 或中文。
+
+建议从“加电容后越限”开始。
+1. 在“同步”和“去耦”之间切换，比较峰值与 80 mV 预算。
+2. 打开“峰值判定”，查看上下界。换用“两颗 48 nF 重布”比较结果。
+3. 在“验证记录”中重放工况。点击“导出”保存工程和报告。
+4. 更换工程前保存参数。示例链接不会保存编辑、外部文件或临时显示设置。
+
+操作手册在 docs/manual.md，模型说明在 docs/electrical.md。
+复现命令与局限在 docs/validation.md。MANIFEST.sha256 列出包内文件摘要。
+这是教育与研究用仿真，未针对真实封装校准。
+
+DieGrid 017   |   Power integrity and electrothermal lab
+
+Extract the complete ZIP and open DieGrid.html in Microsoft Edge.
+From a source checkout, open docs/index.html. Click EN to switch languages.
+All browser calculations run locally. No server or package installation is required.
+
+Start with “When extra capacitance hurts”. Switch between Synchronous and
+Decoupled, compare the peak bounds with 80 mV, then load “Relocated 48 nF pair”.
+Save your project before changing examples. A link stores the example and view
+only. Keep imported files and temporary display settings separately.
+
+See README.en.md for examples, verification and limitations.
+With Node.js 22 or later, run node --test and node validation/audit.mjs.
+The ZIP includes the study records, source, RTL, tests and SHA-256 manifest.
+These simulations use illustrative package models and synthetic experiments.

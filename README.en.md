@@ -1,0 +1,62 @@
+# DieGrid · Chiplet power integrity and electrothermal lab
+
+[Open the lab](https://7w0nder5.github.io/017-diegrid/) · [Offline release](https://github.com/7w0nder5/017-diegrid/releases/latest) · [中文](README.md)
+
+**Can two more decoupling capacitors push a rail over its droop limit?** The starting design draws the same integrated charge in all four runs. Its DC drop remains close to 16.29 mV. Yet the transient peak rises from about 77.91 mV to 85.80 mV after adding two capacitor branches. A different pair of 48 nF parts at ports 1 and 2 brings the peak down to about 53.71 mV. Placement, capacitance and parasitics all change in that last comparison.
+
+[![DieGrid in English](docs/english.png)](https://7w0nder5.github.io/017-diegrid/#reversal)
+
+## Start in the browser
+
+Open the lab and choose **EN** in the toolbar. For an offline copy, extract [the release ZIP](https://github.com/7w0nder5/017-diegrid/releases/download/v1.0.0/DieGrid-1.0.0-offline.zip) and open `DieGrid.html` in Microsoft Edge. In a checkout, open [docs/index.html](docs/index.html). The application bundles all code and styles. It runs locally without a server, package installation or network requests.
+
+Choose one of 23 editable experiments, then explore the 25 views. Focus a graph and use Left or Right to move the cursor. Hold Shift to move ten samples. Home and End select the endpoints. Links select a built-in example and view. Save a project before loading another example. Imported data, selected chart ranks and temporary sensing controls are separate from the project JSON.
+
+| Experiment | What to change | What to inspect |
+| --- | --- | --- |
+| [Peak classification](https://7w0nder5.github.io/017-diegrid/#miss) | Compare sampled and continuous peak estimates | An 80 mV crossing missed by the midpoint trace |
+| [Launch order](https://7w0nder5.github.io/017-diegrid/#recover) | Move through the schedule ranking | The best order and spacing at fixed charge |
+| [Transfer impedance](https://7w0nder5.github.io/017-diegrid/#transfer) | Choose a drive and a sense port | Self and transfer paths on a shared rail |
+| [Component selection](https://7w0nder5.github.io/017-diegrid/#budget) | Adjust area and install a part pair | Nominal peak, worst of nine corners and independent tolerances |
+| [Pad placement](https://7w0nder5.github.io/017-diegrid/#pads) | Compare eight-contact layouts | Intact droop and the most damaging single open |
+| [Protection](https://7w0nder5.github.io/017-diegrid/#protect) | Run the same plant with and without limiting | Service, loss, thermal storage, violations and recovery |
+| [Thermal sensing](https://7w0nder5.github.io/017-diegrid/#ev6/sensors) | Lose a sensor and vary the smoothing penalty | Reconstruction error and negative estimates |
+| [Measurement fitting](https://7w0nder5.github.io/017-diegrid/#extract) | Import complex impedance | Held-out frequencies, effective rank and time-domain response |
+| [Evidence](https://7w0nder5.github.io/017-diegrid/#reversal/evidence) | Select a witness or apply a frozen layout | The exact circuit or operating point behind a reported outcome |
+
+## What the experiments show
+
+- **Sampling changes decisions.** Comparing 1,048,576 designs under four strategies produced 440 false passes and 464 false rejects at a 20 ps midpoint step. [Follow-up calculations](validation/threshold/summary.json) and an [independent decimal solver](validation/decimal.json) resolved the two closest cases.
+- **A corner objective can hurt independent trials.** With 256 tolerance draws per design and 8,192 nominal designs, minimizing the nominal peak produced 212,582 violations. Minimizing the worst of nine correlated corners produced 231,985. Both groups used the same 2,097,152 holdout draws. [Part selection data](validation/parts/summary.json)
+- **Fewer sustained violations cost service.** Across 65,536 paired electrothermal scenarios the number of frames above 80 mV fell from 2,673,692 to 42,643. Mean dynamic demand served fell from 100% to 88.59%. A single excursion can precede the corrective action. [Feedback data](validation/control/summary.json)
+- **Numerical agreement and measurement quality differ.** In a noisy, ill-conditioned inverse, one step of residual correction brought the worst disagreement with an independent SVD below 5.22 × 10⁻¹⁰ W. The physical reconstruction error can still be large when smoothing is disabled. [SVD comparison](validation/probe.json) · [Noise study](validation/inverse/summary.json)
+
+## CLI and interchange
+
+Node.js 22 or newer runs the CLI, tests and offline evidence checks without npm dependencies. Project arguments accept an example ID or a JSON path.
+
+```sh
+node cli.mjs --help
+node cli.mjs list
+node cli.mjs rails reversal
+node cli.mjs report examples/protect.json
+node cli.mjs schedule recover
+node cli.mjs replay capture examples/currents.csv
+node cli.mjs fit extract examples/impedance.csv
+node cli.mjs sensors ev6
+node --test
+node validation/check.mjs
+node validation/audit.mjs
+```
+
+Use [currents.csv](examples/currents.csv) for four currents in A sampled uniformly from zero at an integer interval of 1–200 ps. Use [impedance.csv](examples/impedance.csv) for complex mΩ values in drive and sense ports 0–3. Keep the exact headers. The solver holds out every fifth sorted frequency, including all measurements at that frequency.
+
+To compare with ngspice, save the exported deck as `test.cir` in an empty directory and run `ngspice -n -b test.cir` there. It writes or replaces `diegrid_tran.txt` and `diegrid_ac.txt`. Load the transient file in the SPICE replay view. The batch study compares 8,396,800 voltage samples and 794,624 complex impedance values across [2,048 decks](validation/spice/summary.json).
+
+## Reproduction and scope
+
+The [endurance driver](validation/endurance.mjs) records wall time, CPU time, cumulative counts and conservation diagnostics every minute. A full run uses `node validation/endurance.mjs --seconds 25260 long-run` followed by `node validation/check.mjs long-run`. For a shorter smoke test use `--draws 64 smoke-run` and check with `node validation/check.mjs smoke-run smoke`. Each run requires a fresh directory. The [minute log](validation/seven-hours/minutes.jsonl) and [summary](validation/seven-hours/summary.json) are included. See the [validation guide](docs/validation.md) for every study invocation and the [RTL notes](docs/guard.md) for the scope of the formal proof.
+
+The transient RLC rail and resistive supply sheet model different scales. The sheet feeds a four-layer, 256-cell thermal network and a sampled controller. The nanosecond rail is analyzed separately. The continuous peak bound accounts for interpolation error with affine excitation. It does not certify floating-point rounding or component uncertainty.
+
+The EV6 example distributes simulated block power from [UVA HotSpot](https://github.com/uvahotspot/HotSpot/tree/f18831e48cef5d62580585cca0d7fab6c71bc3cc/examples/example1) into four geometric quadrants. See the [notice](NOTICE-HotSpot.txt) and [conversion code](tools/workload.py). Synthetic packages, simulated traces and RTL checks are intended for research and teaching. Physical sign-off requires extracted geometry, characterized components and measured hardware.
