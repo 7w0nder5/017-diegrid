@@ -23,12 +23,14 @@ function study() {
   return metrics([[L('运行时长','Duration'),F(d.seconds/3600,3),'h',N(minutes.length)+L(' 份分钟记录',' minute logs'),'pass'],[L('配对输入','Designs'),N(d.draws)],[L('求解次数','Runs'),N(d.runs)],[L('时间步','Steps'),F(d.steps/1e9,3),'× 10⁹']])+grid(...cards)
 }
 export function evidencePage() {
-  const {metrology:r,reference,guard,thermal,device}=evidence
+  const {metrology:r,reference,guard,thermal,device,spice}=evidence
   return study()+grid(card(L('盲测 · 阻抗反演到瞬态预测','Blind AC fit to transient prediction'),
     table([L('模型','Model'),L('样本','Cases'),L('误判前','Wrong before'),L('误判后','Wrong after'),L('剩余漏判','Missed'),L('峰值误差 P95','Peak error P95')+' mV'],
       r.results.map((v,i)=>[i?L('独立偏差 ±4%','Independent ±4%'):L('模型匹配','Matched'),N(r.draws),N(v.beforeFail),N(v.afterFail),N(v.afterMiss),F(v.after.p95,4)]))+
     caption(L('各行使用相同 65,536 个种子，另加复阻抗噪声。时域预测的参照值来自隐藏电路 10 ps 仿真。','Both panels use the same 65,536 seeds and additive impedance noise. The target is the hidden circuit at 10 ps.')),12,go('fit',L('复现反演','Open fit'))),
     card(L('独立数值复核','Independent checks'),table([L('项目','Check'),L('结果','Result')],[
+      ['ngspice · '+N(spice.sampleCount)+L(' 点',' samples'),F(spice.worstMv*1000,5)+' µV'],
+      ['ngspice · '+N(spice.acCoefficients)+L(' 项',' terms'),spice.worstMohm.toExponential(3)+' mΩ'],
       ['SciPy · '+reference.transients+L(' 条轨迹',' waveforms'),Math.max(...reference.rows.map(q=>q.exactMv)).toExponential(3)+' mV'],
       ['SciPy · '+reference.matrices+L(' 个矩阵',' matrices'),Math.max(...reference.rows.map(q=>q.acMohm)).toExponential(3)+' mΩ'],
       ['Python · '+L('热瞬态','Thermal'),thermal.transient.maxFieldErrorC.toExponential(3)+' °C'],

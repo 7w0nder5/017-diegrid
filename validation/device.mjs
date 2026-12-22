@@ -1,6 +1,7 @@
 // Apply the actual electrothermal sensor histories from the examples to RTL.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { delimiter, dirname, isAbsolute } from 'node:path'
 import { cases, preset } from '../src/project.mjs'
 import { feedback } from '../src/coupling.mjs'
 import { memoryWords, outputWords } from '../src/hardware.mjs'
@@ -10,7 +11,11 @@ const source=['network','pulse','project','thermal','coupling','hardware','data'
   .map(v=>'src/'+v+'.mjs').concat(['validation/device.mjs','rtl/diegrid_guard.v','rtl/guard_tb.sv'])
 const inputs=fingerprint(source)
 const iv=process.env.DIEGRID_IVERILOG||'iverilog',vvp=process.env.DIEGRID_VVP||'vvp'
-const run=(file,args)=>execFileSync(file,args,{encoding:'utf8',stdio:['ignore','pipe','pipe']})
+// The compiler launches ivl from a separate lib directory. Preserve access
+// to the selected compiler's own runtimes even when another MinGW is on PATH.
+const dirs=[...new Set([iv,vvp].filter(isAbsolute).map(p=>dirname(p)))]
+const env={...process.env,PATH:[...dirs,process.env.PATH??''].join(delimiter)}
+const run=(file,args)=>execFileSync(file,args,{env,windowsHide:true,timeout:60000,encoding:'utf8',stdio:['ignore','pipe','pipe']})
 const path='out/device'
 mkdirSync(path,{recursive:true})
 const groups=new Map()

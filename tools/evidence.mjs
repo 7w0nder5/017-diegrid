@@ -9,7 +9,7 @@ for(const folder of ['reference','thermal','guard','device']) {
   if(JSON.stringify(inputs)!==JSON.stringify(fingerprint(Object.keys(inputs)))) throw Error('Stale '+folder)
   evidence[folder]=r
 }
-for(const folder of ['metrology','resolution','layouts','parts','timing','control','seven-hours']) {
+for(const folder of ['metrology','spice','resolution','layouts','parts','timing','control','seven-hours']) {
   const path='validation/'+folder
   if(!existsSync(path+'/summary.json')) continue
   if(folder==='seven-hours') {
