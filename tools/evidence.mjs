@@ -4,12 +4,12 @@ import { fingerprint } from '../validation/runlog.mjs'
 const read=path=>readFileSync(path,'utf8').replaceAll('\r\n','\n')
 const report=path=>JSON.parse(read('validation/'+path+'.json'))
 const evidence={notice:read('NOTICE-HotSpot.txt')}
-for(const folder of ['reference','thermal','guard','device']) {
+for(const folder of ['reference','thermal','guard','device','decimal']) {
   const r=report(folder),inputs=r.inputs??r.sources
   if(JSON.stringify(inputs)!==JSON.stringify(fingerprint(Object.keys(inputs)))) throw Error('Stale '+folder)
   evidence[folder]=r
 }
-for(const folder of ['metrology','spice','resolution','layouts','parts','timing','control','seven-hours']) {
+for(const folder of ['metrology','spice','resolution','threshold','layouts','parts','timing','control','inverse','seven-hours']) {
   const path='validation/'+folder
   if(!existsSync(path+'/summary.json')) continue
   if(folder==='seven-hours') {

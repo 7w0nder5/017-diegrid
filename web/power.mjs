@@ -72,7 +72,13 @@ export function railView(c) {
         [[...['kcl','kvl','energy'].map(k=>sim()[k].toExponential(3)),F(sim().loss/1000,4),N(v.abovePs)]]),12,button('save-trace',L('导出中点波形','Midpoint CSV'),'mini')))
   }
   if(page==='bounds') {
-    const list=memo('bound',()=>powers.map(split=>peakBounds(draw,strategy,{split})))
+    const list=memo('bound',()=>{
+      const out=powers.map(split=>peakBounds(draw,strategy,{split}))
+      if(decide(out.at(-1))==='open') {
+        for(const split of [64,128]) out.push(peakBounds(draw,strategy,{split}))
+      }
+      return out
+    })
     const r=list.at(-1),m=sim().peak
     const q=exact(),k=q.arcSite,start=Math.max(0,Math.min(1012,Math.round(q.arcStart/20)-6))
     const t=time.slice(start,start+13)
@@ -81,7 +87,7 @@ export function railView(c) {
     const upper=x.map((_,i)=>q.arcs[k][start+Math.min(11,i>>5)])
     const tightDrop=tight.traces[k].slice(start*32,start*32+x.length)
     return metrics([[L('中点法 · 20 ps','Midpoint · 20 ps'),F(m,5),'mV','',m>80?'fail':'pass'],
-      [L('下界','Lower'),F(r.lower,6),'mV'],[L('上界','Upper'),F(r.upper,6),'mV'],
+      [L('下界','Lower'),F(r.lower,8),'mV'],[L('上界','Upper'),F(r.upper,8),'mV'],
       [L('区间宽度','Width'),F(r.gap*1000,4),'µV',port(r.site),decide(r)]])+
       grid(card(L('采样点之间','Between samples'),line(x,[[port(k),tightDrop],[L('20 ps 弧上界','20 ps arc bound'),upper,palette[2]]],{axis:'ns',unit:'mV',width:630,precision:6})+
         caption(L('显示粗网格上界最高的区间及相邻区间。','Window around the largest coarse arc bound.')),6,decision(decide(r))),

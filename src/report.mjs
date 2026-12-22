@@ -13,7 +13,7 @@ export function meshFor(p) {
 export function railSummary(draw) {
   return strategies.map(strategy=>{
     const run=pulseRun(draw,strategy)
-    const q=refinePeak(draw,strategy)
+    const q=refinePeak(draw,strategy,80,128)
     const {lower,upper,h,site,when}=q.last
     return {strategy,dc:run.dc,midpoint:run.peak,abovePs:run.above,chargePc:run.charge,
       lower,upper,h,site,when,decision:q.decision,kcl:run.kcl,kvl:run.kvl,energy:run.energy}

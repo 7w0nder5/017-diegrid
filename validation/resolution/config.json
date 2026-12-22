@@ -1,0 +1,22 @@
+{
+  "first": 17000001,
+  "draws": 1048576,
+  "maxSplit": 32,
+  "limitMv": 80,
+  "stepPs": 20,
+  "strategies": [
+    "sync",
+    "spread",
+    "bank",
+    "both"
+  ],
+  "node": "v24.22.0",
+  "startUtc": "2026-12-22T06:05:52.611Z",
+  "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+    "src/enclosure.mjs": "336018ea05c4177e6e9d3994e2fa3433037fb576ec67c6e56483eb909c823505",
+    "validation/resolution.mjs": "e100e8a91054adf794ca51bb38f3be529f2073254f316e05869d94d9e49ee6ce"
+  }
+}

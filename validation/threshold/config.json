@@ -1,0 +1,20 @@
+{
+  "strategies": [
+    "spread",
+    "both"
+  ],
+  "original": 32,
+  "maxSplit": 128,
+  "node": "v24.22.0",
+  "startUtc": "2026-12-22T08:21:52.434Z",
+  "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+    "src/enclosure.mjs": "336018ea05c4177e6e9d3994e2fa3433037fb576ec67c6e56483eb909c823505",
+    "validation/threshold.mjs": "3fc7601d82f40bb3d6d8db61eb9e063ba938bfc3967ee957255fd89b722246d4",
+    "validation/resolution/config.json": "ac9093721a75eeb2a2c9f92059c6fd4d2b3efdc65156d655a423102bafb2a244",
+    "validation/resolution/minutes.jsonl": "90376a1160860a4d951cabbcb80c596fe76f4a0ea2a8bc1b0977f0ebd63b5152",
+    "validation/resolution/summary.json": "f4f10d1d75fe4d4015132b5020850e99c5ddb127bcfa7de36e8a52d5b5557156"
+  }
+}

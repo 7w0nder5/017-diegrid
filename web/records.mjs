@@ -23,8 +23,17 @@ function study() {
   return metrics([[L('运行时长','Duration'),F(d.seconds/3600,3),'h',N(minutes.length)+L(' 份分钟记录',' minute logs'),'pass'],[L('配对输入','Designs'),N(d.draws)],[L('求解次数','Runs'),N(d.runs)],[L('时间步','Steps'),F(d.steps/1e9,3),'× 10⁹']])+grid(...cards)
 }
 export function evidencePage() {
-  const {metrology:r,reference,guard,thermal,device,spice}=evidence
-  return study()+grid(card(L('盲测 · 阻抗反演到瞬态预测','Blind AC fit to transient prediction'),
+  const {metrology:r,reference,guard,thermal,device,spice,resolution,threshold,decimal}=evidence
+  return study()+grid(card(L('越限判定复查','Threshold audit'),
+    table([L('方式','Strategy'),L('原始组数','Designs'),L('粗算漏判','False pass'),L('粗算误报','False reject'),L('曾未决','Originally open'),L('已追加复核','Resolved')],
+      resolution.rows.map((v,i)=>{
+        const extra=threshold.result.filter(x=>x.strategy===v.strategy)
+        return [rail(i),N(resolution.draws),N(v.falsePass+extra.filter(x=>x.decision==='fail'&&x.approx<=80).length),
+          N(v.falseReject+extra.filter(x=>x.decision==='pass'&&x.approx>80).length),v.open,extra.length]
+      }))+caption(L('表内已计入追加复核。下方种子可重放两条接近门限的记录和两种粗算误判。','Counts include follow-up checks. Replay the two closest traces and both error types below.'))+
+    table([L('种子','Seed'),L('方式','Strategy'),L('高精度峰值','Decimal peak')+' mV',L('通道','Lane'),L('判定','Verdict')],
+      decimal.rows.map(v=>{const i=resolution.config.strategies.indexOf(v.strategy);return [button('seed-'+v.seed+'-'+i,v.seed,'mini'),rail(i),F(Number(v.lower),10),port(v.site),decision(v.decision)]})),12,badge('20 ps → 0.15625 ps')),
+    card(L('盲测 · 阻抗反演到瞬态预测','Blind AC fit to transient prediction'),
     table([L('模型','Model'),L('样本','Cases'),L('误判前','Wrong before'),L('误判后','Wrong after'),L('剩余漏判','Missed'),L('峰值误差 P95','Peak error P95')+' mV'],
       r.results.map((v,i)=>[i?L('独立偏差 ±4%','Independent ±4%'):L('模型匹配','Matched'),N(r.draws),N(v.beforeFail),N(v.afterFail),N(v.afterMiss),F(v.after.p95,4)]))+
     caption(L('各行使用相同 65,536 个种子，另加复阻抗噪声。时域预测的参照值来自隐藏电路 10 ps 仿真。','Both panels use the same 65,536 seeds and additive impedance noise. The target is the hidden circuit at 10 ps.')),12,go('fit',L('复现反演','Open fit'))),
@@ -36,7 +45,8 @@ export function evidencePage() {
       ['Python · '+L('热瞬态','Thermal'),thermal.transient.maxFieldErrorC.toExponential(3)+' °C'],
       ['Icarus · '+N(guard.cyclesCompared),guard.rtlMismatch+L(' 处差异',' mismatches')],
       [L('电热回放','Plant replay')+' · '+N(device.cycles),device.mismatches+L(' 处差异',' mismatches')],
-      ['Yosys SAT',guard.proof.bound+L(' 步有界证明',' bounded steps')]]),6),
+      ['Yosys SAT',guard.proof.bound+L(' 步 + 时序归纳',' steps + induction')],
+      [L('故障变体检测','Mutations caught'),guard.proof.mutationsDetected.length+' / 3']]),6),
     card(L('适用范围','Scope'),note(L('结果来自受控模拟、独立算法和数字电路仿真。没有对实物封装测量、流片签核或实际可靠性作保证。热模型按常物性计算。电源轨和二维平面分属不同空间尺度。','Controlled numerical experiments, independent solvers and RTL simulations. No measured package, fabrication sign-off or lifetime claims. The thermal model uses fixed properties. Rail and plane describe different spatial scales.'))+
       caption(L('可导出完整汇总核对源文件摘要。原始逐分钟记录和复现命令随离线包提供。','Export summaries and source digests here. Full minute logs and replay commands are in the offline bundle.'))+
       button('save-evidence',L('导出验证汇总','Export evidence')),6))

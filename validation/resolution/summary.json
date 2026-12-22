@@ -1,0 +1,206 @@
+{
+  "seconds": 8045.343368,
+  "utc": "2026-12-22T08:19:57.951Z",
+  "cpuSeconds": 8177.937,
+  "draws": 1048576,
+  "steps": 4294967296,
+  "intervals": 4298475520,
+  "rows": [
+    {
+      "strategy": "sync",
+      "pass": 51548,
+      "fail": 997028,
+      "open": 0,
+      "refined": 67,
+      "coarsePass": 51556,
+      "falsePass": 30,
+      "falseReject": 22,
+      "openCoarsePass": 0,
+      "firstFalsePass": {
+        "seed": 17003827,
+        "approx": 79.99613002518589,
+        "lower": 80.00600364406877,
+        "upper": 80.01105706848412,
+        "step": 20,
+        "site": 3
+      },
+      "firstFalseReject": {
+        "seed": 17062951,
+        "approx": 80.00101332721027,
+        "lower": 79.99352708799405,
+        "upper": 79.99880587815949,
+        "step": 10,
+        "site": 3
+      },
+      "largestMiss": {
+        "seed": 18039130,
+        "approx": 185.1251962660775,
+        "lower": 185.40798852320012,
+        "upper": 185.41684749886414,
+        "step": 20,
+        "site": 0,
+        "delta": 0.28279225712262246
+      },
+      "largestExcess": {
+        "seed": 17286368,
+        "approx": 111.37067407440702,
+        "lower": 111.11700794238028,
+        "upper": 111.1191701809814,
+        "step": 20,
+        "site": 0,
+        "delta": 0.2515038934256211
+      },
+      "largestArc": {
+        "seed": 17756225,
+        "delta": 0.0969919429705044
+      }
+    },
+    {
+      "strategy": "spread",
+      "pass": 38975,
+      "fail": 1009600,
+      "open": 1,
+      "refined": 74,
+      "coarsePass": 38982,
+      "falsePass": 35,
+      "falseReject": 29,
+      "openCoarsePass": 1,
+      "firstFalsePass": {
+        "seed": 17004531,
+        "approx": 79.97813926078395,
+        "lower": 80.02727351997422,
+        "upper": 80.05850133253226,
+        "step": 20,
+        "site": 0
+      },
+      "firstFalseReject": {
+        "seed": 17020242,
+        "approx": 80.00433501255304,
+        "lower": 79.96709203958939,
+        "upper": 79.9819685878045,
+        "step": 20,
+        "site": 1
+      },
+      "largestMiss": {
+        "seed": 17685653,
+        "approx": 193.04072259220962,
+        "lower": 193.48961789603055,
+        "upper": 193.57479141169568,
+        "step": 20,
+        "site": 0,
+        "delta": 0.4488953038209331
+      },
+      "largestExcess": {
+        "seed": 17929106,
+        "approx": 187.036907824055,
+        "lower": 186.60373159055223,
+        "upper": 186.6126389863807,
+        "step": 20,
+        "site": 1,
+        "delta": 0.4242688376743047
+      },
+      "largestArc": {
+        "seed": 17166810,
+        "delta": 0.09654154831815731
+      }
+    },
+    {
+      "strategy": "bank",
+      "pass": 645338,
+      "fail": 403238,
+      "open": 0,
+      "refined": 349,
+      "coarsePass": 645366,
+      "falsePass": 177,
+      "falseReject": 149,
+      "openCoarsePass": 0,
+      "firstFalsePass": {
+        "seed": 17003714,
+        "approx": 79.99991912077456,
+        "lower": 80.00472984494277,
+        "upper": 80.01447003961333,
+        "step": 20,
+        "site": 0
+      },
+      "firstFalseReject": {
+        "seed": 17003448,
+        "approx": 80.00286306916963,
+        "lower": 79.99684286016938,
+        "upper": 79.99992063175041,
+        "step": 10,
+        "site": 2
+      },
+      "largestMiss": {
+        "seed": 17973089,
+        "approx": 90.14021944459871,
+        "lower": 90.69581866286981,
+        "upper": 90.7054050631478,
+        "step": 20,
+        "site": 0,
+        "delta": 0.555599218271098
+      },
+      "largestExcess": {
+        "seed": 17929106,
+        "approx": 116.6963086589271,
+        "lower": 116.14629342782153,
+        "upper": 116.15090961206593,
+        "step": 20,
+        "site": 0,
+        "delta": 0.5453990468611636
+      },
+      "largestArc": {
+        "seed": 17220610,
+        "delta": 0.10896619396471863
+      }
+    },
+    {
+      "strategy": "both",
+      "pass": 577801,
+      "fail": 470774,
+      "open": 1,
+      "refined": 351,
+      "coarsePass": 577736,
+      "falsePass": 198,
+      "falseReject": 263,
+      "openCoarsePass": 0,
+      "firstFalsePass": {
+        "seed": 17004611,
+        "approx": 79.99135196402312,
+        "lower": 80.01009299363153,
+        "upper": 80.0131676015733,
+        "step": 20,
+        "site": 0
+      },
+      "firstFalseReject": {
+        "seed": 17006906,
+        "approx": 80.00125733748061,
+        "lower": 79.99616283285607,
+        "upper": 79.99991181024912,
+        "step": 10,
+        "site": 1
+      },
+      "largestMiss": {
+        "seed": 17973089,
+        "approx": 101.15265509005988,
+        "lower": 101.91759660890303,
+        "upper": 101.98688356217092,
+        "step": 20,
+        "site": 0,
+        "delta": 0.7649415188431448
+      },
+      "largestExcess": {
+        "seed": 17581746,
+        "approx": 94.46659254758634,
+        "lower": 93.83713595182724,
+        "upper": 93.85741632476976,
+        "step": 20,
+        "site": 1,
+        "delta": 0.6091762228165862
+      },
+      "largestArc": {
+        "seed": 17627974,
+        "delta": 0.11880806852256853
+      }
+    }
+  ]
+}
