@@ -7,7 +7,8 @@ import { cases, preset, switches, readProject, writeProject, validateProject } f
 import { pulseDesign, pulseNetwork, pulseRun, strategies } from '../src/pulse.mjs'
 import { impedance, spectrum } from '../src/impedance.mjs'
 import { summary, meshFor } from '../src/report.mjs'
-import { catalog, install, variant } from '../src/parts.mjs'
+import { catalog, install, variant, vary } from '../src/parts.mjs'
+import { plantOptions } from '../src/coupling.mjs'
 import { solveMesh } from '../src/mesh.mjs'
 import { feedback } from '../src/coupling.mjs'
 import { ev6 } from '../src/ev6.mjs'
@@ -148,13 +149,13 @@ function render() {
   $('footer').innerHTML='<span>DieGrid 017 &nbsp; / &nbsp; '+L('降阶仿真 · 不作为硬件签核依据','Reduced-order simulation · no hardware sign-off')+'</span>'+
     button('notice',L('数据来源与许可','Data and terms'),'textlink')
 }
-function update(fn,next) {
+function update(fn,next,rank=0) {
   const data=structuredClone(p)
   fn(data)
   validateProject(data)
   p=data;dirty=true
   if(!switches(p).bank && ui.branch>=9) ui.branch=0
-  ui.rank=0
+  ui.rank=rank
   cache.clear()
   if(next) go(next)
   else render()
@@ -260,6 +261,23 @@ function action(key) {
   if(key.startsWith('z-')) {
     const [,a,b]=key.split('-')
     return update(x=>{x.focus.port=+a;x.focus.drive=+b})
+  }
+  if(key.startsWith('design-')) {
+    const seed=Number(key.slice(7))
+    return update(x=>{x.draw=pulseDesign(seed);x.focus.strategy='sync';x.focus.budget=evidence.parts.config.budget},'parts')
+  }
+  if(key.startsWith('feedback-')) {
+    const q=evidence.control[key.slice(9)]
+    return update(x=>{x.plant=plantOptions({...q.settings,guard:true})},'loop')
+  }
+  if(key.startsWith('frozen-')) {
+    const [,index,name]=key.split('-')
+    const row=evidence.timing.rows[+index],q=row.holdout[name]
+    const draw=vary(pulseDesign(q.seed),q.trial)
+    const orders=searchSchedule(draw,row.bank)
+    const rank=orders.all.findIndex(r=>r.gap===q.gap && r.order.join('')===q.order.join(''))
+    if(rank<0 || Math.abs(orders.all[rank].peak-q.y)>1e-7) throw Error('Schedule replay mismatch')
+    return update(x=>{x.draw=draw;x.focus.strategy=row.bank?'bank':'sync'},'schedule',rank)
   }
   if(key.startsWith('seed-')) {
     const [,a,b]=key.split('-')

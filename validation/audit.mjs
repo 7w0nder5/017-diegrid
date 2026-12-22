@@ -13,8 +13,10 @@ import { probeLayouts, thermalGain } from '../src/probes.mjs'
 import { meshDefaults, solveMesh, plate } from '../src/mesh.mjs'
 import { parseCurrents, parseMeasurements } from '../src/data.mjs'
 import { identify } from '../src/identify.mjs'
-import { rankParts, evaluateParts } from '../src/parts.mjs'
-import { replaySchedule } from '../src/schedule.mjs'
+import { rankParts, evaluateParts, vary } from '../src/parts.mjs'
+import { replaySchedule, searchSchedule } from '../src/schedule.mjs'
+import { feedback } from '../src/coupling.mjs'
+import { validateDraw } from '../src/project.mjs'
 
 const progress=process.argv[2]==='--progress'
 assert.ok(process.argv.length===(progress?3:2),'Unexpected arguments')
@@ -164,12 +166,13 @@ const checks={
       assert.equal(sum(Object.values(row.frequency)),r.draws)
       assert.ok(row.fail<=r.trials*r.draws && row.cornerMiss<=row.cornerPass)
     }
-    const v=p.maxGain
-    if(v) {
+    for(const v of [p.maxGain,p.maxPenalty,p.maxAvoided,p.maxAdded].filter(Boolean)) {
       const draw=pulseDesign(v.seed),q=rankParts(draw,{budget:c.budget})
       assert.equal(q.robust.id,v.robust)
+      assert.equal(q.nominal.id,v.nominal)
       const result=evaluateParts(draw,[q.nominal,q.robust],c.trials,v.start)
       close(result[0].p95-result[1].p95,v.gain)
+      assert.equal(result[0].fail-result[1].fail,v.avoided)
     }
   },
   control(r,c) {
@@ -180,6 +183,16 @@ const checks={
     close(r.maxBalance,0,1e-5)
     close(r.off.serviceSum,r.paired)
     assert.ok(r.on.serviceSum<=r.paired)
+    for(const v of [r.saved,r.dropCost,r.temperatureCost,r.lowestService].filter(Boolean)) {
+      for(const guard of [false,true]) {
+        const sample=feedback({...v.settings,guard}),expected=guard?v.on:v.off
+        assert.equal(sample.status,'complete')
+        close(sample.served,expected.service)
+        close(sample.peakC,expected.peakC)
+        close(sample.peakMv,expected.peakMv)
+        assert.equal(sample.history.filter(t=>t.peak>=95 || t.drop>80).length,expected.violating)
+      }
+    }
   },
   inverse(r,c) {
     assert.equal(r.trials,8192)
@@ -216,6 +229,15 @@ const checks={
       assert.equal(q.better+q.worse+q.same,c.draws*c.trials)
       assert.equal(q.chosenPass,q.basePass+q.rescued-q.regressed)
       close(replaySchedule(pulseDesign(w.seed),row.bank,w.best.order,w.best.gap).peak,w.best.peak)
+      for(const v of [q.firstRegression,q.worstCost,q.largestBenefit].filter(Boolean)) {
+        const original=pulseDesign(v.seed)
+        const study=searchSchedule(original,row.bank)
+        close(replaySchedule(original,row.bank,v.order,v.gap).peak,study.best.peak)
+        const actual=validateDraw(vary(original,v.trial))
+        close(replaySchedule(actual,row.bank,[0,1,2,3],0).peak,v.x)
+        close(replaySchedule(actual,row.bank,v.order,v.gap).peak,v.y)
+        close(v.x-v.y,v.gain)
+      }
     }
   }
 }

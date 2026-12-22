@@ -1,0 +1,31 @@
+{
+  "trials": 8192,
+  "first": 91000001,
+  "sigma": 0.04,
+  "cooling": [
+    0.8,
+    1,
+    1.2
+  ],
+  "penalties": [
+    0,
+    0.0005,
+    0.005
+  ],
+  "layers": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "node": "v24.22.0",
+  "startUtc": "2026-12-22T08:02:33.394Z",
+  "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/thermal.mjs": "290da0a7e38916c51ab94e787b78b279466a521bad27d7d1427a142e8af61a02",
+    "src/probes.mjs": "84216d33a1e09d8ff9cc242ebdf8e7ed567251f02880effc3b33f724f32de934",
+    "src/ev6.mjs": "935bf4d8760120951cf84be79f3d7e49c6e88b97dd36deaa1256d8ab014b6dec",
+    "validation/inverse-study.mjs": "c6410891f3a1c151b3ce54626d8a6c3246986734826a5aa4245e917932e172e8"
+  }
+}

@@ -100,7 +100,7 @@ export function railView(c) {
     const s=memo('orders',()=>searchSchedule(draw,bank,Math.min(480,maxGap(draw))))
     const r=s.all[Math.min(ui.rank,s.all.length-1)]
     const trace=replaySchedule(draw,bank,r.order,r.gap)
-    const list=Array.from(new Set([0,1,2,3,4,5,s.all.length-1].filter(i=>i<s.all.length)))
+    const list=Array.from(new Set([0,1,2,3,4,5,s.all.indexOf(r),s.all.length-1].filter(i=>i<s.all.length)))
     return metrics([[L('可行时序','Schedules'),N(s.all.length)],[L('同步峰值','Synchronous'),F(s.normal.peak),'mV'],
       [L('最优采样峰值','Best sampled peak'),F(s.best.peak),'mV',F(s.delta)+' mV '+L('改善','saved'),'pass'],
       [L('最差采样峰值','Worst sampled peak'),F(s.worst.peak),'mV']])+

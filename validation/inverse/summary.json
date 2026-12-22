@@ -1,0 +1,2675 @@
+{
+  "seconds": 2465.2897521,
+  "utc": "2026-12-22T08:43:38.681Z",
+  "cpuSeconds": 2423.578,
+  "trials": 8192,
+  "frames": 100,
+  "fits": 1179648,
+  "convolutionError": 3.019806626980426e-14,
+  "results": [
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 0.7071529482526782,
+      "negativeTraces": 66,
+      "max": 3.022320343383761,
+      "p95": 0.7304350360891895
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 0.6615001125287995,
+      "negativeTraces": 2,
+      "max": 2.9478125129383557,
+      "p95": 0.6786926721620807
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 0.7612320912654853,
+      "negativeTraces": 0,
+      "max": 4.40441625802573,
+      "p95": 0.7735432504641224
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 0.4777373442125239,
+      "negativeTraces": 168,
+      "max": 2.75360839251423,
+      "p95": 0.5101625204120709
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 0.40729527569636914,
+      "negativeTraces": 3,
+      "max": 2.2071186981868927,
+      "p95": 0.4320788712955924
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.5553025316851318,
+      "negativeTraces": 0,
+      "max": 4.4000760773320415,
+      "p95": 0.5693610627983309
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 0.6777892786920886,
+      "negativeTraces": 819,
+      "max": 3.0892317620736964,
+      "p95": 0.7016066162953221
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 0.6301135847906619,
+      "negativeTraces": 31,
+      "max": 2.8784864162488297,
+      "p95": 0.6478983066331245
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 0.7347003572206439,
+      "negativeTraces": 0,
+      "max": 4.395825378106181,
+      "p95": 0.7472181633020321
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 543379.1451972139,
+      "negativeTraces": 8192,
+      "max": 5476889.280688569,
+      "p95": 653479.982262115
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 1.7201021710069015,
+      "negativeTraces": 8021,
+      "max": 16.129261062023733,
+      "p95": 2.682730126244238
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 1.4142143704207868,
+      "negativeTraces": 6761,
+      "max": 8.481291515084637,
+      "p95": 2.0132012472484364
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 543379.1455761078,
+      "negativeTraces": 8192,
+      "max": 5476890.26968423,
+      "p95": 653479.991502022
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 1.234621643370261,
+      "negativeTraces": 5243,
+      "max": 14.791009759356902,
+      "p95": 2.26660711896847
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.8055860256207981,
+      "negativeTraces": 1257,
+      "max": 6.210147209465381,
+      "p95": 1.2394712195244408
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 543379.1452837691,
+      "negativeTraces": 8192,
+      "max": 5476891.116675313,
+      "p95": 653479.8824268462
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 1.6622005620063478,
+      "negativeTraces": 2977,
+      "max": 16.309506980594126,
+      "p95": 2.6369785242586423
+    },
+    {
+      "layer": 0,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 1.3452720915049938,
+      "negativeTraces": 78,
+      "max": 7.807890165761,
+      "p95": 1.9422136441855598
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        1,
+        4,
+        6,
+        9,
+        11,
+        14
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 0.6949623035829162,
+      "negativeTraces": 45,
+      "max": 3.4061878308471734,
+      "p95": 0.7199506580998638
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        1,
+        4,
+        6,
+        9,
+        11,
+        14
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 0.6678877519925237,
+      "negativeTraces": 1,
+      "max": 3.6059660298187524,
+      "p95": 0.6887298192553563
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        1,
+        4,
+        6,
+        9,
+        11,
+        14
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 0.8239520566538258,
+      "negativeTraces": 0,
+      "max": 5.462119220689679,
+      "p95": 0.8367529584389906
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        1,
+        4,
+        6,
+        9,
+        11,
+        14
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 0.4845172131228499,
+      "negativeTraces": 94,
+      "max": 2.8831794262804835,
+      "p95": 0.5172063976861085
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        1,
+        4,
+        6,
+        9,
+        11,
+        14
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 0.4450706808166638,
+      "negativeTraces": 2,
+      "max": 3.5776412589426094,
+      "p95": 0.47232894169191314
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        1,
+        4,
+        6,
+        9,
+        11,
+        14
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.6570426409878488,
+      "negativeTraces": 0,
+      "max": 5.431785382020255,
+      "p95": 0.6703032196636892
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        1,
+        4,
+        6,
+        9,
+        11,
+        14
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 0.6672280001042743,
+      "negativeTraces": 623,
+      "max": 3.3846597349356564,
+      "p95": 0.6925274784956797
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        1,
+        4,
+        6,
+        9,
+        11,
+        14
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 0.6392492128371308,
+      "negativeTraces": 18,
+      "max": 3.5504170360543377,
+      "p95": 0.6603744823624265
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        1,
+        4,
+        6,
+        9,
+        11,
+        14
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 0.8016667702385758,
+      "negativeTraces": 0,
+      "max": 5.402621438228252,
+      "p95": 0.8145550876663691
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        1,
+        4,
+        9,
+        11,
+        14
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 26.853812221020586,
+      "negativeTraces": 8192,
+      "max": 270.28896125167034,
+      "p95": 30.861364924416737
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        1,
+        4,
+        9,
+        11,
+        14
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 1.2569008402636523,
+      "negativeTraces": 1,
+      "max": 13.270677453610531,
+      "p95": 1.3942506292332943
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        1,
+        4,
+        9,
+        11,
+        14
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 1.152092981079354,
+      "negativeTraces": 0,
+      "max": 11.452860444882763,
+      "p95": 1.2225270162914172
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        1,
+        4,
+        9,
+        11,
+        14
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 26.84567159275328,
+      "negativeTraces": 8192,
+      "max": 269.0564732717685,
+      "p95": 30.859963371628087
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        1,
+        4,
+        9,
+        11,
+        14
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 1.0787104730127497,
+      "negativeTraces": 2,
+      "max": 13.318443179893642,
+      "p95": 1.2085902248590865
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        1,
+        4,
+        9,
+        11,
+        14
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.9549823435241114,
+      "negativeTraces": 0,
+      "max": 11.571774154110425,
+      "p95": 0.9952263908870335
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        1,
+        4,
+        9,
+        11,
+        14
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 26.852638821292402,
+      "negativeTraces": 8192,
+      "max": 267.90248924078867,
+      "p95": 30.871597591392213
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        1,
+        4,
+        9,
+        11,
+        14
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 1.243536507837204,
+      "negativeTraces": 10,
+      "max": 13.366250251612417,
+      "p95": 1.3904258617913423
+    },
+    {
+      "layer": 0,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        1,
+        4,
+        9,
+        11,
+        14
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 1.1357319440006661,
+      "negativeTraces": 0,
+      "max": 11.690076577128142,
+      "p95": 1.2095682818904319
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 1.0701943754211725,
+      "negativeTraces": 7814,
+      "max": 5.07028991640401,
+      "p95": 1.122820369850493
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 0.8488432261074064,
+      "negativeTraces": 69,
+      "max": 4.25625429010822,
+      "p95": 0.8763795780561924
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 0.9546257096575987,
+      "negativeTraces": 0,
+      "max": 6.059216354047813,
+      "p95": 0.9688362689716219
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 0.8960782760818224,
+      "negativeTraces": 8132,
+      "max": 5.071544521992424,
+      "p95": 0.9572008491216141
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 0.615458953734178,
+      "negativeTraces": 192,
+      "max": 4.141534544230051,
+      "p95": 0.6502647731414102
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.7556371669396305,
+      "negativeTraces": 0,
+      "max": 6.0650546893270025,
+      "p95": 0.7697936605861587
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 1.045310062012795,
+      "negativeTraces": 8190,
+      "max": 5.3945102669801095,
+      "p95": 1.0986773116792992
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 0.81770432639661,
+      "negativeTraces": 1193,
+      "max": 4.135019642906439,
+      "p95": 0.8452555454904339
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 0.9282394258530331,
+      "negativeTraces": 1,
+      "max": 6.070786020047244,
+      "p95": 0.9424701355408014
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 542984.5533202647,
+      "negativeTraces": 8192,
+      "max": 5421473.698616871,
+      "p95": 654123.7838362242
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 2.2701098906078085,
+      "negativeTraces": 8167,
+      "max": 18.45727609933557,
+      "p95": 3.3814240192225826
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 2.0207587325998255,
+      "negativeTraces": 7913,
+      "max": 10.215869143571444,
+      "p95": 2.8273150664490565
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 542984.5680086978,
+      "negativeTraces": 8192,
+      "max": 5421470.628142024,
+      "p95": 654130.766310062
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 1.3937918825328568,
+      "negativeTraces": 5451,
+      "max": 15.819248907123386,
+      "p95": 2.4829863153674685
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.9942204682695728,
+      "negativeTraces": 1371,
+      "max": 6.82739422155503,
+      "p95": 1.4303823514618086
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 542984.5857579386,
+      "negativeTraces": 8192,
+      "max": 5421467.855547399,
+      "p95": 654137.5207449425
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 2.1735776596720267,
+      "negativeTraces": 6975,
+      "max": 18.454416149171998,
+      "p95": 3.230479258681133
+    },
+    {
+      "layer": 1,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 1.9144019502597858,
+      "negativeTraces": 628,
+      "max": 9.25669897832956,
+      "p95": 2.6886507351065227
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 1.067074754866751,
+      "negativeTraces": 6478,
+      "max": 5.753911687157711,
+      "p95": 1.1197439043605848
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 0.8509889513900457,
+      "negativeTraces": 37,
+      "max": 4.137300471473644,
+      "p95": 0.8791692404233673
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 0.9620288713497617,
+      "negativeTraces": 0,
+      "max": 6.152146523084806,
+      "p95": 0.9768699009450433
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 0.8975708654114833,
+      "negativeTraces": 7635,
+      "max": 5.032721114227028,
+      "p95": 0.9593726426536405
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 0.6258222831800353,
+      "negativeTraces": 111,
+      "max": 4.134292964941604,
+      "p95": 0.6614094250530443
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.770895525391317,
+      "negativeTraces": 0,
+      "max": 6.1536815151031306,
+      "p95": 0.7852964876462605
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 1.042766354661402,
+      "negativeTraces": 8152,
+      "max": 5.847446013320929,
+      "p95": 1.0964807567168573
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 0.820628690299239,
+      "negativeTraces": 851,
+      "max": 4.131298963463468,
+      "p95": 0.8489797857073678
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 0.9363414526198917,
+      "negativeTraces": 1,
+      "max": 6.155224019450589,
+      "p95": 0.950770529248773
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 43.49349870914427,
+      "negativeTraces": 8192,
+      "max": 453.34285699489624,
+      "p95": 50.226886827276154
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 0.9707808919780909,
+      "negativeTraces": 3235,
+      "max": 7.986836551858635,
+      "p95": 1.1183195875917955
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 0.985756973662536,
+      "negativeTraces": 29,
+      "max": 6.150060873510519,
+      "p95": 1.0274127581248906
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 43.48959203434266,
+      "negativeTraces": 8192,
+      "max": 453.56088506286716,
+      "p95": 50.223888423218185
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 0.7759395528970484,
+      "negativeTraces": 3768,
+      "max": 8.255869100615172,
+      "p95": 0.9554228923443948
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.7971242249419084,
+      "negativeTraces": 60,
+      "max": 6.152283422143935,
+      "p95": 0.8421450894892719
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 43.49292417009453,
+      "negativeTraces": 8192,
+      "max": 453.7611587199316,
+      "p95": 50.22705370079664
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 0.944047899209019,
+      "negativeTraces": 4530,
+      "max": 8.607265407633184,
+      "p95": 1.094787812459094
+    },
+    {
+      "layer": 1,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 0.960377096397538,
+      "negativeTraces": 149,
+      "max": 6.154504057802736,
+      "p95": 1.001808123370681
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 5.5151411023799675,
+      "negativeTraces": 8192,
+      "max": 30.058168214311998,
+      "p95": 5.959135156448056
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 1.2293899313280297,
+      "negativeTraces": 690,
+      "max": 8.437268280043952,
+      "p95": 1.2735663368218253
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 1.1678970778857467,
+      "negativeTraces": 0,
+      "max": 8.574700130164956,
+      "p95": 1.1876904493027367
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 5.473672555985141,
+      "negativeTraces": 8192,
+      "max": 30.57042418557107,
+      "p95": 5.920589229588354
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 1.0300937342397363,
+      "negativeTraces": 1741,
+      "max": 8.450080526418443,
+      "p95": 1.0798177407209044
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.9571129546775836,
+      "negativeTraces": 0,
+      "max": 8.594357061169486,
+      "p95": 0.9740676902453069
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 5.508549094270774,
+      "negativeTraces": 8192,
+      "max": 31.024682291542202,
+      "p95": 5.9534497874182355
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 1.2029651771797825,
+      "negativeTraces": 4235,
+      "max": 8.462757557606562,
+      "p95": 1.248724655588516
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 1.1415138896635284,
+      "negativeTraces": 29,
+      "max": 8.613916702235535,
+      "p95": 1.1615939717442316
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 631597.8391168608,
+      "negativeTraces": 8192,
+      "max": 6381825.163751965,
+      "p95": 760282.8782358116
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 2.5210252152049155,
+      "negativeTraces": 7948,
+      "max": 20.18296331209093,
+      "p95": 3.9187465483351187
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 2.1108650718031314,
+      "negativeTraces": 6953,
+      "max": 11.453368008499382,
+      "p95": 3.267951850537638
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 631597.84604495,
+      "negativeTraces": 8192,
+      "max": 6381821.266652302,
+      "p95": 760283.0611078326
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 1.826247263131789,
+      "negativeTraces": 6217,
+      "max": 17.068686703169167,
+      "p95": 3.100184154242339
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 1.2698982192024597,
+      "negativeTraces": 1791,
+      "max": 8.595581118307077,
+      "p95": 1.9354837471635862
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 631597.8528184316,
+      "negativeTraces": 8192,
+      "max": 6381817.759079679,
+      "p95": 760283.2231961421
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 2.4376672599120677,
+      "negativeTraces": 7644,
+      "max": 19.534919693437722,
+      "p95": 3.7776981169459956
+    },
+    {
+      "layer": 2,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 2.007329396447578,
+      "negativeTraces": 1930,
+      "max": 10.7355161475045,
+      "p95": 3.124012508385934
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 5.5436207293016215,
+      "negativeTraces": 8192,
+      "max": 33.66684267104415,
+      "p95": 5.983937002118861
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 1.235429771188937,
+      "negativeTraces": 510,
+      "max": 8.504519842507463,
+      "p95": 1.2813349872157962
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 1.1696008855808138,
+      "negativeTraces": 0,
+      "max": 8.74776468740566,
+      "p95": 1.1903637163611305
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 5.503091959871291,
+      "negativeTraces": 8192,
+      "max": 32.83285727910574,
+      "p95": 5.946684048426844
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 1.0411304436220372,
+      "negativeTraces": 1413,
+      "max": 8.512479119317266,
+      "p95": 1.0905451442243164
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.9632843066229233,
+      "negativeTraces": 0,
+      "max": 8.764300203312853,
+      "p95": 0.9805676335873798
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 5.5371233960796875,
+      "negativeTraces": 8192,
+      "max": 32.06241479664413,
+      "p95": 5.97946226758337
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 1.2094432424065646,
+      "negativeTraces": 3836,
+      "max": 8.52042068807345,
+      "p95": 1.2556659318682737
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 1.1434837152762671,
+      "negativeTraces": 22,
+      "max": 8.78082305572267,
+      "p95": 1.1635892368280716
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 93.92158865199927,
+      "negativeTraces": 8192,
+      "max": 1039.8493955372048,
+      "p95": 110.05342874516528
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 1.3087896540372506,
+      "negativeTraces": 3012,
+      "max": 8.561351812037682,
+      "p95": 1.4288698314142365
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 1.1865412709209873,
+      "negativeTraces": 17,
+      "max": 8.712471625136065,
+      "p95": 1.2243285073936976
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 93.91916723896995,
+      "negativeTraces": 8192,
+      "max": 1040.1646643052766,
+      "p95": 110.05158503642323
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 1.1250042008487287,
+      "negativeTraces": 4078,
+      "max": 8.570112340712193,
+      "p95": 1.2610004305217573
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.9818346954008235,
+      "negativeTraces": 67,
+      "max": 8.730703432540757,
+      "p95": 1.0210013056652252
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 93.92121029283857,
+      "negativeTraces": 8192,
+      "max": 1040.4502298277462,
+      "p95": 110.05205960904036
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 1.284263666488713,
+      "negativeTraces": 5648,
+      "max": 8.578847807482681,
+      "p95": 1.4046857277250273
+    },
+    {
+      "layer": 2,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 1.1607623858573652,
+      "negativeTraces": 221,
+      "max": 8.748888941359986,
+      "p95": 1.1993973075998154
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 35.02830977065218,
+      "negativeTraces": 8192,
+      "max": 209.07606013530574,
+      "p95": 38.244924588733646
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 1.3626302168079631,
+      "negativeTraces": 952,
+      "max": 9.645689600537338,
+      "p95": 1.4269947770459075
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 1.245147269469159,
+      "negativeTraces": 0,
+      "max": 9.095435503650265,
+      "p95": 1.2724804879567446
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 35.0200010166673,
+      "negativeTraces": 8192,
+      "max": 209.49305267239265,
+      "p95": 38.23840371093792
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 1.1331687168328293,
+      "negativeTraces": 2151,
+      "max": 9.742929570752487,
+      "p95": 1.201220206588894
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.9911105814843523,
+      "negativeTraces": 3,
+      "max": 9.218196022026724,
+      "p95": 1.011543378752272
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 35.02696092422083,
+      "negativeTraces": 8192,
+      "max": 209.86713742599395,
+      "p95": 38.24574506382262
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 1.3327280880439134,
+      "negativeTraces": 4302,
+      "max": 9.839568582243956,
+      "p95": 1.3993929642874
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": false,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        12,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 1.2149273157155767,
+      "negativeTraces": 63,
+      "max": 9.340122096643473,
+      "p95": 1.2438722076379736
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 2034385.2675442104,
+      "negativeTraces": 8192,
+      "max": 20808679.173684407,
+      "p95": 2469777.55715368
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 2.693952030187773,
+      "negativeTraces": 7614,
+      "max": 21.74632382865505,
+      "p95": 4.379350885539177
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 2.210501710300191,
+      "negativeTraces": 6102,
+      "max": 13.119639388772777,
+      "p95": 3.7445780000602773
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 2034385.2815406793,
+      "negativeTraces": 8192,
+      "max": 20808686.967247695,
+      "p95": 2469775.3100321507
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 2.058680879821762,
+      "negativeTraces": 6425,
+      "max": 19.042432985977143,
+      "p95": 3.5247721824165152
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 1.4493942318646855,
+      "negativeTraces": 2234,
+      "max": 10.151932235972316,
+      "p95": 2.4540834538313745
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 2034385.2852124462,
+      "negativeTraces": 8192,
+      "max": 20808693.901985615,
+      "p95": 2469775.0254272856
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 2.6101600695125464,
+      "negativeTraces": 7510,
+      "max": 19.618167275921532,
+      "p95": 4.2672193571648815
+    },
+    {
+      "layer": 3,
+      "name": "nominal",
+      "failed": true,
+      "ids": [
+        0,
+        1,
+        3,
+        7,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 2.0809701919876837,
+      "negativeTraces": 2578,
+      "max": 12.327940926245818,
+      "p95": 3.531214834163981
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 35.31968552869283,
+      "negativeTraces": 8192,
+      "max": 209.47122218723567,
+      "p95": 38.43606025366263
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 1.3666092517660993,
+      "negativeTraces": 849,
+      "max": 9.767901427353628,
+      "p95": 1.4317149394090418
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 1.2459675976861657,
+      "negativeTraces": 0,
+      "max": 9.204358293774753,
+      "p95": 1.2753279850000072
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 35.3115225897345,
+      "negativeTraces": 8192,
+      "max": 209.88974298312823,
+      "p95": 38.427422682675534
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 1.141154604207273,
+      "negativeTraces": 1980,
+      "max": 9.861378512268843,
+      "p95": 1.2085242504165883
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 0.9958331340082549,
+      "negativeTraces": 5,
+      "max": 9.32572944767853,
+      "p95": 1.0163834110341303
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 35.31830092148761,
+      "negativeTraces": 8192,
+      "max": 210.26524442933012,
+      "p95": 38.43588078636128
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 1.3369109311412113,
+      "negativeTraces": 4182,
+      "max": 9.954373260516974,
+      "p95": 1.4023289886773977
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": false,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        15
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 1.2159035403703669,
+      "negativeTraces": 55,
+      "max": 9.446329845055185,
+      "p95": 1.245297604525502
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 0.8,
+      "lambda": 0,
+      "mean": 404.5551341269281,
+      "negativeTraces": 8192,
+      "max": 4287.964236483721,
+      "p95": 479.22488778626473
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 0.8,
+      "lambda": 0.0005,
+      "mean": 1.4324471149287363,
+      "negativeTraces": 2859,
+      "max": 9.81368660261397,
+      "p95": 1.5594566159248417
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 0.8,
+      "lambda": 0.005,
+      "mean": 1.2621609794700024,
+      "negativeTraces": 16,
+      "max": 9.213943235083544,
+      "p95": 1.3040746531025842
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1,
+      "lambda": 0,
+      "mean": 404.554402279775,
+      "negativeTraces": 8192,
+      "max": 4288.325132830275,
+      "p95": 479.22559789258185
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1,
+      "lambda": 0.0005,
+      "mean": 1.2171053587200205,
+      "negativeTraces": 4171,
+      "max": 9.908489024468096,
+      "p95": 1.358657364960316
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1,
+      "lambda": 0.005,
+      "mean": 1.0141898574377959,
+      "negativeTraces": 73,
+      "max": 9.337526608058045,
+      "p95": 1.0562259979957493
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1.2,
+      "lambda": 0,
+      "mean": 404.55499886985416,
+      "negativeTraces": 8192,
+      "max": 4288.648610071603,
+      "p95": 479.2272270472376
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1.2,
+      "lambda": 0.0005,
+      "mean": 1.4040250136333416,
+      "negativeTraces": 5757,
+      "max": 10.00278498934938,
+      "p95": 1.533021553319143
+    },
+    {
+      "layer": 3,
+      "name": "robust",
+      "failed": true,
+      "ids": [
+        0,
+        2,
+        7,
+        8,
+        13
+      ],
+      "actual": 1.2,
+      "lambda": 0.005,
+      "mean": 1.2325485310323523,
+      "negativeTraces": 276,
+      "max": 9.460270119455018,
+      "p95": 1.2753285028248795
+    }
+  ]
+}
