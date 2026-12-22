@@ -26,7 +26,7 @@ export function spiceView({p,spiceRows,memo}) {
       '<li>'+L('在该目录运行 ','From that directory run ')+'<code>ngspice -n -b test.cir</code></li>'+
       '<li>'+L('导入输出的瞬态文件，核对时域差异。','Load the transient file and inspect the difference.')+'</li></ol>'+
       note(L('网表会在当前目录生成或替换 diegrid_tran.txt 和 diegrid_ac.txt。界面只解析数字，不能执行导入的网表。','The deck writes diegrid_tran.txt and diegrid_ac.txt and replaces files with those names. Only numeric output is accepted here.'))+
-      caption(L('本地文件按线性插值对齐到 20 ps。对照保留至重置或切换示例，修改电路后需重新仿真。','Local voltages are interpolated to 20 ps. Reload results after editing the model.'))+
+      caption(L('本地电压按线性插值对齐到 20 ps。修改网表后自动移除对照，需重新仿真。','Voltages are interpolated onto the 20 ps grid. A changed deck clears the comparison. Run it again before importing results.'))+
       go('evidence',L('查看批量对照','Batch checks')),5,badge('ngspice')),
     card(L('可执行 SPICE 网表','SPICE deck'),'<textarea aria-label="SPICE netlist" readonly spellcheck="false">'+E(deck)+'</textarea>',12,
       button('save-spice',L('下载网表','Save deck'),'primary')))

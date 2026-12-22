@@ -8,9 +8,8 @@ import { pulseDesign, pulseNetwork, pulseRun, strategies } from '../src/pulse.mj
 import { impedance, spectrum } from '../src/impedance.mjs'
 import { summary, meshFor } from '../src/report.mjs'
 import { catalog, install, variant, vary } from '../src/parts.mjs'
-import { plantOptions } from '../src/coupling.mjs'
 import { solveMesh } from '../src/mesh.mjs'
-import { feedback } from '../src/coupling.mjs'
+import { feedback, plantOptions } from '../src/coupling.mjs'
 import { ev6 } from '../src/ev6.mjs'
 import { parseMeasurements, parseCurrents, replayCurrents, waveformCsv, currentCsv, measurementCsv, encodeRows } from '../src/data.mjs'
 import { identify, measurementDemo } from '../src/identify.mjs'
@@ -153,6 +152,11 @@ function update(fn,next,rank=0) {
   const data=structuredClone(p)
   fn(data)
   validateProject(data)
+  epoch++
+  if(spiceRows && spiceDeck(data)!==spiceDeck(p)) {
+    spiceRows=null
+    notify(L('网表已变更，已移除上一次 SPICE 结果。','Netlist changed. Previous SPICE results cleared.'))
+  }
   p=data;dirty=true
   if(!switches(p).bank && ui.branch>=9) ui.branch=0
   ui.rank=rank
@@ -306,7 +310,7 @@ function action(key) {
       ['project',L('工程参数','Project')+' JSON'],['report',L('工程报告','Report')+' JSON'],['trace',L('脉冲波形','Rail trace')+' CSV'],
       ['sweep',L('扫频数据','Sweep')+' CSV'],['mesh',L('供电网格','Sheet')+' CSV'],['loop',L('闭环记录','Feedback')+' CSV'],
       ['vectors','RTL · .mem'],['spice','ngspice · .cir'],['evidence',L('验证记录','Evidence')+' JSON']
-    ].map(([k,v])=>button('save-'+k,icon('down')+v)).join('')+'</div>'+caption(L('工程 JSON 包含电路、封装和观测参数。导入的原始 CSV 在对应页面另存。','Project JSON contains circuit, plant and probe settings. Save imported CSV separately on its page.')))
+    ].map(([k,v])=>button('save-'+k,icon('down')+v)).join('')+'</div>'+caption(L('工程 JSON 保存电路、封装、端口和相位等参数。图表、测温反演的临时选项和外部文件需单独记录。','Project JSON saves circuit, plant, ports and phases. Record temporary plot and sensing options and external files separately.')))
     case 'print':return window.print()
     case 'apply-json':return importProject($('#json').value)
     case 'new-seed': {

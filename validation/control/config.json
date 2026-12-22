@@ -1,0 +1,18 @@
+{
+  "draws": 65536,
+  "first": 61000001,
+  "frames": 160,
+  "dt": 0.025,
+  "node": "v24.22.0",
+  "startUtc": "2026-12-22T07:06:15.077Z",
+  "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/mesh.mjs": "4f70dc7313814e737ca3cbf91d702e41e0fcd2a1b08773a5c2bab2f3bd0a569b",
+    "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
+    "src/thermal.mjs": "290da0a7e38916c51ab94e787b78b279466a521bad27d7d1427a142e8af61a02",
+    "src/ev6.mjs": "935bf4d8760120951cf84be79f3d7e49c6e88b97dd36deaa1256d8ab014b6dec",
+    "src/coupling.mjs": "3d3d864f3fd421ff7ed15a43806ee2c53cb1ccc62b4c7344d5c95f6238d6b569",
+    "validation/control-study.mjs": "c8d1b4560970bc58dc89b3e811504bc0e6f4dbcca8a6319c252f5f80f6a47aeb"
+  }
+}

@@ -115,6 +115,11 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     sample.write_text('0 .8 .8 .8 .8\n2.048e-8 .8 .8 .8 .8\n','ascii')
     upload('spice',sample)
     good('spice')
+    choose('port',1)
+    assert action('reset-spice').is_visible()
+    click('set-strategy-sync')
+    assert not action('reset-spice').is_visible()
+    upload('spice',sample)
     click('reset-spice')
     click('page-overview')
     click('set-strategy-sync')
@@ -236,6 +241,19 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     click('close')
     good('evidence')
     shot('validation')
+    for prefix, target_page in [('pads-', 'mesh'), ('design-', 'parts'), ('feedback-', 'loop')]:
+        pg.locator('#view [data-action^="'+prefix+'"]').first.click()
+        assert name()=='page-'+target_page
+        good(prefix)
+        click('page-evidence')
+    report['replayed']=[]
+    for key in pg.locator('#view [data-action^="frozen-"]').evaluate_all('a=>a.map(el=>el.dataset.action)'):
+        click(key)
+        assert name()=='page-schedule'
+        good(key)
+        assert len(save('order').splitlines())==1026
+        report['replayed'].append(key)
+        click('page-evidence')
     click('language')
     goto('rescue')
     goto('reversal')

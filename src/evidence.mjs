@@ -2599,6 +2599,204 @@ export const evidence={
    }
   }
  },
+ "control": {
+  "config": {
+   "draws": 65536,
+   "first": 61000001,
+   "frames": 160,
+   "dt": 0.025,
+   "node": "v24.22.0",
+   "startUtc": "2026-12-22T07:06:15.077Z",
+   "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/mesh.mjs": "4f70dc7313814e737ca3cbf91d702e41e0fcd2a1b08773a5c2bab2f3bd0a569b",
+    "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
+    "src/thermal.mjs": "290da0a7e38916c51ab94e787b78b279466a521bad27d7d1427a142e8af61a02",
+    "src/ev6.mjs": "935bf4d8760120951cf84be79f3d7e49c6e88b97dd36deaa1256d8ab014b6dec",
+    "src/coupling.mjs": "3d3d864f3fd421ff7ed15a43806ee2c53cb1ccc62b4c7344d5c95f6238d6b569",
+    "validation/control-study.mjs": "c8d1b4560970bc58dc89b3e811504bc0e6f4dbcca8a6319c252f5f80f6a47aeb"
+   }
+  },
+  "seconds": 9482.719395200002,
+  "utc": "2026-12-22T09:44:17.803Z",
+  "cpuSeconds": 9495,
+  "draws": 65536,
+  "frames": 20971520,
+  "paired": 65536,
+  "maxBalance": 4.078515303262975e-11,
+  "off": {
+   "guard": false,
+   "cutoff": 0,
+   "overC": 8158,
+   "overMv": 51133,
+   "overCFrames": 207655,
+   "overMvFrames": 2673692,
+   "peakCSum": 5437704.827223702,
+   "peakMvSum": 6187640.555477319,
+   "serviceSum": 65536,
+   "energySum": 17121906.43964153,
+   "lossSum": 1310086.1550102013,
+   "latchObserved": 51598
+  },
+  "on": {
+   "guard": true,
+   "cutoff": 0,
+   "overC": 55,
+   "overMv": 38662,
+   "overCFrames": 55,
+   "overMvFrames": 42643,
+   "peakCSum": 5136389.407516727,
+   "peakMvSum": 5452016.306373957,
+   "serviceSum": 58055.89406084769,
+   "energySum": 15211492.048465954,
+   "lossSum": 963360.8006127012,
+   "latchObserved": 88
+  },
+  "anyThrottle": 51858,
+  "higherDrop": 0,
+  "hotter": 0,
+  "fewerViolations": 51188,
+  "moreViolations": 0,
+  "saved": {
+   "seed": 61000450,
+   "settings": {
+    "ambient": 51.50907192961313,
+    "cooling": 0.26453189642867075,
+    "scale": 1.3413688144064508,
+    "leakage": 0.10296954286866822,
+    "slope": 0.0166094866321655,
+    "sheet": 1.931188848358579,
+    "contact": 3.0171292127110063,
+    "currents": [
+     22.22231085319072,
+     22.41750407984946,
+     15.023546410026029,
+     9.42114292269107
+    ],
+    "opened": 2,
+    "hotspots": [
+     {
+      "chiplet": 0,
+      "x": 0.22085338982287794,
+      "y": 0.0793403215939179,
+      "fraction": 0.04929499600664712
+     },
+     {
+      "chiplet": 1,
+      "x": 0.05419603979680687,
+      "y": 0.03480963397305459,
+      "fraction": 0.10361636723508126
+     },
+     {
+      "chiplet": 2,
+      "x": 0.7009157572174445,
+      "y": 0.14334286970552057,
+      "fraction": 0.08715458136401139
+     },
+     {
+      "chiplet": 3,
+      "x": 0.8954042555997148,
+      "y": 0.825427774223499,
+      "fraction": 0.07230774760362692
+     }
+    ]
+   },
+   "off": {
+    "peakC": 108.132021978899,
+    "peakMv": 139.45016573250996,
+    "service": 1,
+    "latched": 488,
+    "lossJ": 29.436014392132307,
+    "overC": 81,
+    "overMv": 95,
+    "violating": 136
+   },
+   "on": {
+    "peakC": 94.74608992385733,
+    "peakMv": 81.19658018202668,
+    "service": 0.7428764830802447,
+    "latched": 0,
+    "lossJ": 15.410215246378975,
+    "overC": 0,
+    "overMv": 1,
+    "violating": 1
+   },
+   "dV": -58.25358555048328,
+   "dT": -13.385932055041678,
+   "dF": -135
+  },
+  "dropCost": null,
+  "temperatureCost": null,
+  "lowestService": {
+   "seed": 61042693,
+   "settings": {
+    "ambient": 47.32391835958697,
+    "cooling": 0.2707030678750016,
+    "scale": 1.4269919801154174,
+    "leakage": 0.11798938682419248,
+    "slope": 0.016709740352467636,
+    "sheet": 1.9008336621103807,
+    "contact": 3.5552159206010403,
+    "currents": [
+     26.208635886199772,
+     20.52076006180141,
+     15.220577170746402,
+     9.266781104891562
+    ],
+    "opened": 0,
+    "hotspots": [
+     {
+      "chiplet": 0,
+      "x": 0.34175774978939444,
+      "y": 0.35356677032541484,
+      "fraction": 0.08874877492315136
+     },
+     {
+      "chiplet": 1,
+      "x": 0.30197598633822054,
+      "y": 0.10448387952055782,
+      "fraction": 0.078197571298806
+     },
+     {
+      "chiplet": 2,
+      "x": 0.39634701248724014,
+      "y": 0.34513298620004207,
+      "fraction": 0.14180570797878317
+     },
+     {
+      "chiplet": 3,
+      "x": 0.886074313079007,
+      "y": 0.0283617953537032,
+      "fraction": 0.15353234898182563
+     }
+    ]
+   },
+   "off": {
+    "peakC": 111.69981767208044,
+    "peakMv": 186.77825976444478,
+    "service": 1,
+    "latched": 536,
+    "lossJ": 42.274069015893076,
+    "overC": 84,
+    "overMv": 96,
+    "violating": 136
+   },
+   "on": {
+    "peakC": 86.30727265595468,
+    "peakMv": 96.87190273943516,
+    "service": 0.5652893913204338,
+    "latched": 18,
+    "lossJ": 13.845914786529093,
+    "overC": 0,
+    "overMv": 3,
+    "violating": 3
+   },
+   "dV": -89.90635702500963,
+   "dT": -25.392545016125766,
+   "dF": -133
+  }
+ },
  "inverse": {
   "config": {
    "trials": 8192,
