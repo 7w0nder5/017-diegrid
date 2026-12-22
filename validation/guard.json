@@ -1,0 +1,47 @@
+{
+  "startUtc": "2026-12-22T06:23:20.147369+00:00",
+  "utc": "2026-12-22T06:23:23.083535+00:00",
+  "seconds": 2.9333043000006,
+  "node": "v24.22.0",
+  "python": "3.12.12",
+  "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "yosys": "Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)",
+  "tools": {
+    "iverilog": "iverilog.exe",
+    "vvp": "vvp.exe",
+    "yosys": "yowasp-yosys.exe"
+  },
+  "sources": {
+    "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
+    "tools/guard.mjs": "b7ff0decd9a29b48d9baf4bf23edea7d408f501321afbd31a9bb709dcef5f85c",
+    "rtl/diegrid_guard.v": "4fd4bf2fd5729698db4f1c7aeaf5fd81802ed9b1805369b18c5163576e966dbe",
+    "rtl/guard_tb.sv": "adb348b7c5855829d173797ae120e3525de1a4e382494b348b2d0a7bb4ba295c",
+    "rtl/guard_formal.sv": "43ab4ad122dcca1f7072554d230e43ba2f11f01a83b21947133905cace1a9939",
+    "tests/guard.test.mjs": "5eb9fc92ca22c140f4a2c044c00fa8623623112bb2fd6a9f379b5d0e3123ff86",
+    "validation/guard.py": "2a2ca00d62039ba8c500fceb24f6a028335a71671d3bb9a37987df0ac27cf8ca",
+    "docs/guard.md": "594384306244a5a5c8a0c56412403ea539bc88f7f3c52dc7c621146990ff52ad"
+  },
+  "seed": 17017,
+  "vectors": 4096,
+  "cyclesCompared": 4096,
+  "pythonMismatch": 0,
+  "rtlMismatch": 0,
+  "proof": {
+    "engine": "yowasp-yosys sat",
+    "bound": 12,
+    "passed": true
+  },
+  "synthesis": {
+    "engine": "yowasp-yosys synth",
+    "top": "diegrid_guard",
+    "passed": true
+  },
+  "thresholds": {
+    "nominalMv": 800,
+    "droopLimitMv": 80,
+    "tripMv": 720,
+    "releaseMv": 760,
+    "tripC": 95,
+    "releaseC": 85
+  }
+}
