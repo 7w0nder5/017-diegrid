@@ -1,7 +1,7 @@
 // Apply the actual electrothermal sensor histories from the examples to RTL.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { delimiter, dirname, isAbsolute } from 'node:path'
+import { delimiter, dirname, resolve } from 'node:path'
 import { cases, preset } from '../src/project.mjs'
 import { feedback } from '../src/coupling.mjs'
 import { memoryWords, outputWords } from '../src/hardware.mjs'
@@ -10,10 +10,22 @@ import { fingerprint } from './runlog.mjs'
 const source=['network','pulse','project','thermal','coupling','hardware','data','enclosure','mesh','ev6','guard','parts']
   .map(v=>'src/'+v+'.mjs').concat(['validation/device.mjs','rtl/diegrid_guard.v','rtl/guard_tb.sv'])
 const inputs=fingerprint(source)
-const iv=process.env.DIEGRID_IVERILOG||'iverilog',vvp=process.env.DIEGRID_VVP||'vvp'
+function executable(key,command) {
+  const explicit=process.env[key]
+  const name=process.platform==='win32'?command+'.exe':command
+  const roots=(process.env.PATH??'').split(delimiter).filter(Boolean)
+  const files=explicit?[resolve(explicit)]:roots.map(root=>resolve(root,name))
+  if(!explicit && process.platform==='win32')
+    files.push(resolve('../.verification/bitforge/iv/ucrt64/bin',name))
+  const path=files.find(f=>statSync(f,{throwIfNoEntry:false})?.isFile())
+  check(path,'Unable to locate '+command+'. Set '+key)
+  return path
+}
+const iv=executable('DIEGRID_IVERILOG','iverilog')
+const vvp=executable('DIEGRID_VVP','vvp')
 // The compiler launches ivl from a separate lib directory. Preserve access
 // to the selected compiler's own runtimes even when another MinGW is on PATH.
-const dirs=[...new Set([iv,vvp].filter(isAbsolute).map(p=>dirname(p)))]
+const dirs=[...new Set([dirname(iv),dirname(vvp)])]
 const env={...process.env,PATH:[...dirs,process.env.PATH??''].join(delimiter)}
 const run=(file,args)=>execFileSync(file,args,{env,windowsHide:true,timeout:60000,encoding:'utf8',stdio:['ignore','pipe','pipe']})
 const path='out/device'

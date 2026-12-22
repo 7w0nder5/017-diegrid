@@ -12,9 +12,16 @@ module diegrid_guard_cell #(
   input wire inject_fault,input wire clear_fault,
   output reg [7:0] current_limit_q8,output reg [1:0] state,
   output wire droop_alarm,output wire thermal_alarm,output wire fault_latched
+`ifdef FORMAL
+  ,output wire [7:0] observed_bad,output wire [7:0] observed_good
+`endif
 );
 localparam [1:0] NORMAL=2'd0,LIMITED=2'd1,RECOVER=2'd2,FAULT=2'd3;
 reg [7:0] bad_cycles,good_cycles;
+`ifdef FORMAL
+assign observed_bad=bad_cycles;
+assign observed_good=good_cycles;
+`endif
 wire trip=droop_alarm|thermal_alarm;
 wire release_ok=(supply_mv>=RELEASE_MV)&&(temperature_c<=RELEASE_C);
 assign droop_alarm=(supply_mv<=TRIP_MV);

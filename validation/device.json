@@ -12,13 +12,13 @@
     "src/ev6.mjs": "935bf4d8760120951cf84be79f3d7e49c6e88b97dd36deaa1256d8ab014b6dec",
     "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
     "src/parts.mjs": "7d32fabf8b7d880b2e6b366669048779bbb08e68df791c4cd574dda5c103c2d9",
-    "validation/device.mjs": "e22bf7b253919b8c41f62ea5e56a5a8435fe38c83d31b6c8662f9f92e47bb898",
-    "rtl/diegrid_guard.v": "4fd4bf2fd5729698db4f1c7aeaf5fd81802ed9b1805369b18c5163576e966dbe",
+    "validation/device.mjs": "23e73a9ea6855b367d2cdcaa65b665b168a76830b27d13ab0334fb3f8b260287",
+    "rtl/diegrid_guard.v": "ff2fb1e02656c4f64faaadaadce96fd2a6e794f64385b225fe09113ea24ff55e",
     "rtl/guard_tb.sv": "adb348b7c5855829d173797ae120e3525de1a4e382494b348b2d0a7bb4ba295c"
   },
-  "startUtc": "2026-12-22T07:57:01.641Z",
-  "utc": "2026-12-22T07:57:03.166Z",
-  "seconds": 1.5249537,
+  "startUtc": "2026-12-22T08:30:42.817Z",
+  "utc": "2026-12-22T08:30:45.522Z",
+  "seconds": 2.7051431,
   "node": "v24.22.0",
   "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
   "rows": [

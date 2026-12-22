@@ -107,9 +107,31 @@ rtl_mismatch=sum(a!=b['packed'] for a,b in zip(rtl,vectors['outputs']))+abs(len(
 formal_cache=out/'cache'
 formal_cache.mkdir(parents=True,exist_ok=True)
 environment['YOWASP_CACHE_DIR']=str(formal_cache)
-formal_script='read_verilog -formal -sv rtl/diegrid_guard.v rtl/guard_formal.sv; prep -top guard_formal -flatten; sat -verify -prove mismatch 0 -seq %d -set-init-zero' % BOUND
-formal_text=run([YOSYS,'-p',formal_script],env=environment)
-proof_passed='ERROR:' not in formal_text and 'SAT proof finished - no model found: SUCCESS!' in formal_text
+def formal(design,command):
+    script=(f'read_verilog -formal -sv {design} rtl/guard_formal.sv; prep -top guard_formal -flatten; '
+            'memory_map; opt; check -assert; '+command)
+    result=run([YOSYS,'-p',script],env=environment)
+    if 'Warning:' in result or 'ERROR:' in result:
+        raise AssertionError('Formal elaboration reported a warning or error')
+    return result
+bounded=f'sat -verify -prove mismatch 0 -seq {BOUND} -set-init-zero'
+formal_text=formal('rtl/diegrid_guard.v',bounded)
+proof_passed='SAT proof finished - no model found: SUCCESS!' in formal_text
+induction=formal('rtl/diegrid_guard.v','sat -verify -tempinduct -maxsteps 12 -prove mismatch 0 -seq 2 -set-init-zero')
+if 'Induction step proven: SUCCESS!' not in induction:
+    raise AssertionError('Inductive argument incomplete')
+mutations=[]
+original=(ROOT/'rtl/diegrid_guard.v').read_text('utf8')
+for label,before_value,after_value in [
+    ('droop threshold','TRIP_MV=720','TRIP_MV=719'),
+    ('persistence','PERSIST_CYCLES=3','PERSIST_CYCLES=4'),
+    ('recovery','RECOVERY_CYCLES=4','RECOVERY_CYCLES=5')]:
+    assert original.count(before_value)==1
+    (out/'mutant.v').write_text(original.replace(before_value,after_value),'utf8')
+    result=formal('out/guard/mutant.v',bounded.replace('-verify','-falsify'))
+    if 'SAT proof finished - model found: FAIL!' not in result:
+        raise AssertionError('Undetected mutation '+label)
+    mutations.append(label)
 synthesis_text=run([YOSYS,'-p','read_verilog -sv rtl/diegrid_guard.v; synth -top diegrid_guard; check -assert'],env=environment)
 synthesis_passed='ERROR:' not in synthesis_text
 if python_mismatch or rtl_mismatch or not proof_passed or not synthesis_passed:
@@ -132,7 +154,8 @@ report={
     'sources':source_hashes,
     'seed':vectors['seed'],'vectors':COUNT,'cyclesCompared':COUNT,
     'pythonMismatch':python_mismatch,'rtlMismatch':rtl_mismatch,
-    'proof':{'engine':'yowasp-yosys sat','bound':BOUND,'passed':proof_passed},
+    'proof':{'engine':'yowasp-yosys sat','bound':BOUND,'passed':proof_passed,'warnings':0,
+             'temporalInduction':True,'states':8,'mutationsDetected':mutations},
     'synthesis':{'engine':'yowasp-yosys synth','top':'diegrid_guard','passed':synthesis_passed},
     'thresholds':{'nominalMv':800,'droopLimitMv':80,'tripMv':720,'releaseMv':760,'tripC':95,'releaseC':85},
 }

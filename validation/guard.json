@@ -1,7 +1,7 @@
 {
-  "startUtc": "2026-12-22T06:23:20.147369+00:00",
-  "utc": "2026-12-22T06:23:23.083535+00:00",
-  "seconds": 2.9333043000006,
+  "startUtc": "2026-12-22T08:30:14.926061+00:00",
+  "utc": "2026-12-22T08:30:25.825742+00:00",
+  "seconds": 10.899246599990875,
   "node": "v24.22.0",
   "python": "3.12.12",
   "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
@@ -14,12 +14,12 @@
   "sources": {
     "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
     "tools/guard.mjs": "b7ff0decd9a29b48d9baf4bf23edea7d408f501321afbd31a9bb709dcef5f85c",
-    "rtl/diegrid_guard.v": "4fd4bf2fd5729698db4f1c7aeaf5fd81802ed9b1805369b18c5163576e966dbe",
+    "rtl/diegrid_guard.v": "ff2fb1e02656c4f64faaadaadce96fd2a6e794f64385b225fe09113ea24ff55e",
     "rtl/guard_tb.sv": "adb348b7c5855829d173797ae120e3525de1a4e382494b348b2d0a7bb4ba295c",
-    "rtl/guard_formal.sv": "43ab4ad122dcca1f7072554d230e43ba2f11f01a83b21947133905cace1a9939",
+    "rtl/guard_formal.sv": "650c38dcc3e69e3fdc43e021398fa4982e4acf0cb5f10a3426b5f347ce970223",
     "tests/guard.test.mjs": "5eb9fc92ca22c140f4a2c044c00fa8623623112bb2fd6a9f379b5d0e3123ff86",
-    "validation/guard.py": "2a2ca00d62039ba8c500fceb24f6a028335a71671d3bb9a37987df0ac27cf8ca",
-    "docs/guard.md": "594384306244a5a5c8a0c56412403ea539bc88f7f3c52dc7c621146990ff52ad"
+    "validation/guard.py": "5fd8579dd90f4952762903cf20f107f13f1f730e0a18f199a3788170be67c6fc",
+    "docs/guard.md": "3698b2834e8a712ef6441f4edc679d07279e5895303bb2a5f7bc6da08a579621"
   },
   "seed": 17017,
   "vectors": 4096,
@@ -29,7 +29,15 @@
   "proof": {
     "engine": "yowasp-yosys sat",
     "bound": 12,
-    "passed": true
+    "passed": true,
+    "warnings": 0,
+    "temporalInduction": true,
+    "states": 8,
+    "mutationsDetected": [
+      "droop threshold",
+      "persistence",
+      "recovery"
+    ]
   },
   "synthesis": {
     "engine": "yowasp-yosys synth",

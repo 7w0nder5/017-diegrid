@@ -11,13 +11,13 @@ limiting at 95 °C. These are model thresholds, not characterized silicon limits
 All state and `current_limit_q8` outputs change on the rising clock edge.
 `255` denotes the unrestricted request, `128` and `64` are protective limits,
 and `0` is a latched fault. One dangerous edge enters `LIMITED`. A later
-dangerous edge increments the persistence counter; a sample inside the
+dangerous edge increments the persistence counter. A sample inside the
 hysteresis band holds that counter, so dangerous → band → dangerous continues
 accumulating. Only the precise release condition resets the bad counter and
 starts recovery. Reaching three accumulated dangerous edges enters `FAULT`.
 `inject_fault` has priority over every other input.
 The fault remains latched until `clear_fault` is asserted while the lane is at
-or above 760 mV and at or below 85 °C. Four consecutive released edges restore
+or above 760 mV and at or below 85 °C. Four qualifying release samples restore
 limits in the sequence 64, 128, 192, 255. Values inside either hysteresis band
 hold the current state and counter.
 
@@ -30,9 +30,17 @@ are the cycle reference. `packGuardVector` defines the exact RTL vector packing.
 `validation/guard.py` independently implements the state transition, generates
 deterministic mixed corner/random traces, compares the JavaScript and Python
 models, compiles the RTL with Icarus Verilog, compares every registered output,
-and asks YoWASP Yosys to prove bounded invariants. `validation/guard.json` binds
-sources, tool versions, UTC interval, trace size, mismatch counts, and proof
-bound. The proof is bounded and does not establish analog sensor accuracy,
+and asks YoWASP Yosys to check a separate eight-state specification of one
+lane at the default parameters. A 12-step SAT run and temporal induction
+compare both counters, the two-bit mode, the command and all three alarms.
+Counter observation ports exist only in formal builds. The monitor starts
+after one reset edge. Subsequent inputs are unrestricted binary values.
+The four-lane packing is exercised by simulation.
+
+Elaboration uses explicit wires and a strict connectivity check. The script
+rejects warnings and requires counterexamples from three modified RTL copies
+that change the trip threshold, persistence length and recovery length.
+`validation/guard.json` records the results. These checks do not establish analog sensor accuracy,
 metastability immunity, clock-domain crossing correctness, regulator dynamics,
 or hardware thermal limits.
 
