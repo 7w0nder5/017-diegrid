@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-zuNcLILLKmjhc9OfnzuBVaNOgCeLPGVeXmnpt/J6iT8='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-UcLlotw4F31mp3aWlmu8ZGtiS3bPwamuF2PHFbHNK4o='; base-uri 'none'; form-action 'none'">
 <meta name="description" content="DieGrid · 多芯粒封装供电完整性、热扩散与闭环保护实验台。Offline power integrity and electrothermal design lab for chiplet packages.">
 <title>DieGrid 017 · Chiplet Lab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310303e'/%3E%3Cpath fill='%237be4c1' d='M5 5h10v10H5zM17 5h10v10H17zM5 17h10v10H5z'/%3E%3Cpath fill='%23efad5b' d='M17 17h10v10H17z'/%3E%3C/svg%3E">
@@ -5541,6 +5541,322 @@ const evidence={
     ]
    }
   }
+ },
+ "timing": {
+  "config": {
+   "draws": 65536,
+   "trials": 12,
+   "first": 81000001,
+   "other": 82000001,
+   "capPs": 480,
+   "stepPs": 20,
+   "node": "v24.22.0",
+   "startUtc": "2026-12-22T07:42:06.464Z",
+   "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+    "src/schedule.mjs": "300bc2a3933362aaee0f1949608f25193111b2092234b0fa6c156552b8ddb869",
+    "src/parts.mjs": "7d32fabf8b7d880b2e6b366669048779bbb08e68df791c4cd574dda5c103c2d9",
+    "src/enclosure.mjs": "336018ea05c4177e6e9d3994e2fa3433037fb576ec67c6e56483eb909c823505",
+    "validation/timing-study.mjs": "f1380a046bb52855068d83226b87bf84446906ea0c1ff74232b5f8feac22080a"
+   }
+  },
+  "seconds": 14405.893727,
+  "utc": "2026-12-22T11:42:12.356Z",
+  "cpuSeconds": 14316.813,
+  "draws": 65536,
+  "trials": 12,
+  "schedules": 75628544,
+  "replays": 3276800,
+  "worstCharge": 9.888368750993313e-15,
+  "worstShift": 3.250022473366698e-11,
+  "rows": [
+   {
+    "bank": false,
+    "orders": {
+     "1023": 596,
+     "1032": 1964,
+     "1203": 3022,
+     "1230": 9907,
+     "1302": 2569,
+     "1320": 2962,
+     "2013": 233,
+     "2031": 2004,
+     "2103": 1325,
+     "2130": 4075,
+     "2301": 1867,
+     "2310": 944,
+     "3012": 1315,
+     "3021": 2470,
+     "3102": 226,
+     "3120": 2424,
+     "3201": 558,
+     "3210": 2174,
+     "0231": 2963,
+     "0321": 10231,
+     "0123": 2565,
+     "0312": 4909,
+     "0213": 3093,
+     "0132": 1140
+    },
+    "spacing": [
+     24,
+     264,
+     370,
+     375,
+     295,
+     231,
+     196,
+     176,
+     145,
+     134,
+     150,
+     159,
+     173,
+     186,
+     246,
+     285,
+     334,
+     358,
+     494,
+     650,
+     874,
+     1255,
+     1737,
+     2564,
+     53861
+    ],
+    "nominal": {
+     "basePass": 3177,
+     "bestPass": 7397,
+     "alwaysPass": 735,
+     "gainSum": 973445.9691703804,
+     "maxGain": {
+      "seed": 81053521,
+      "best": {
+       "order": [
+        2,
+        1,
+        3,
+        0
+       ],
+       "gap": 480,
+       "peak": 273.8873319578083,
+       "site": 0,
+       "when": 15100
+      },
+      "normal": {
+       "order": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "gap": 0,
+       "peak": 352.7073969641858,
+       "site": 2,
+       "when": 14420
+      },
+      "delta": 78.82006500637749
+     }
+    },
+    "holdout": {
+     "basePass": 34410,
+     "chosenPass": 74785,
+     "rescued": 40793,
+     "regressed": 418,
+     "better": 768285,
+     "worse": 17859,
+     "same": 288,
+     "gainSum": 10378352.719651934,
+     "worstCost": {
+      "seed": 81012710,
+      "trial": 82152512,
+      "x": 159.69030085579462,
+      "y": 197.33663323608192,
+      "gain": -37.646332380287305,
+      "order": [
+       3,
+       2,
+       1,
+       0
+      ],
+      "gap": 480
+     },
+     "largestBenefit": {
+      "seed": 81053417,
+      "trial": 82641000,
+      "x": 278.05731508503,
+      "y": 195.2172188963035,
+      "gain": 82.84009618872648,
+      "order": [
+       0,
+       3,
+       2,
+       1
+      ],
+      "gap": 480
+     },
+     "firstRegression": {
+      "seed": 81000226,
+      "trial": 82002704,
+      "x": 79.81619064699437,
+      "y": 80.10884006259171,
+      "gain": -0.2926494155973387,
+      "order": [
+       0,
+       3,
+       2,
+       1
+      ],
+      "gap": 80
+     }
+    }
+   },
+   {
+    "bank": true,
+    "orders": {
+     "1023": 357,
+     "1032": 1686,
+     "1203": 1725,
+     "1230": 5868,
+     "1302": 1396,
+     "1320": 1182,
+     "2013": 369,
+     "2031": 4504,
+     "2103": 1971,
+     "2130": 6282,
+     "2301": 4866,
+     "2310": 1599,
+     "3012": 2120,
+     "3021": 4788,
+     "3102": 263,
+     "3120": 4388,
+     "3201": 1227,
+     "3210": 3913,
+     "0321": 7084,
+     "0312": 2938,
+     "0213": 2340,
+     "0123": 2526,
+     "0132": 542,
+     "0231": 1602
+    },
+    "spacing": [
+     9,
+     229,
+     379,
+     451,
+     412,
+     311,
+     260,
+     239,
+     213,
+     196,
+     204,
+     237,
+     270,
+     347,
+     376,
+     467,
+     633,
+     848,
+     1135,
+     1642,
+     2196,
+     2929,
+     4038,
+     5310,
+     42205
+    ],
+    "nominal": {
+     "basePass": 40091,
+     "bestPass": 54934,
+     "alwaysPass": 22495,
+     "gainSum": 584235.5729913623,
+     "maxGain": {
+      "seed": 81045197,
+      "best": {
+       "order": [
+        1,
+        2,
+        3,
+        0
+       ],
+       "gap": 480,
+       "peak": 124.79683143479096,
+       "site": 3,
+       "when": 12820
+      },
+      "normal": {
+       "order": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "gap": 0,
+       "peak": 193.64709131358603,
+       "site": 3,
+       "when": 12320
+      },
+      "delta": 68.85025987879507
+     }
+    },
+    "holdout": {
+     "basePass": 449242,
+     "chosenPass": 612369,
+     "rescued": 163838,
+     "regressed": 711,
+     "better": 768026,
+     "worse": 18298,
+     "same": 108,
+     "gainSum": 6229465.884889212,
+     "worstCost": {
+      "seed": 81045196,
+      "trial": 82542350,
+      "x": 84.75492135516056,
+      "y": 103.81362547874191,
+      "gain": -19.05870412358135,
+      "order": [
+       2,
+       1,
+       3,
+       0
+      ],
+      "gap": 420
+     },
+     "largestBenefit": {
+      "seed": 81041715,
+      "trial": 82500574,
+      "x": 139.64015773076014,
+      "y": 75.22202685922213,
+      "gain": 64.41813087153801,
+      "order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "gap": 480
+     },
+     "firstRegression": {
+      "seed": 81000057,
+      "trial": 82000679,
+      "x": 79.75015318819348,
+      "y": 80.94101264032345,
+      "gain": -1.1908594521299705,
+      "order": [
+       1,
+       0,
+       3,
+       2
+      ],
+      "gap": 480
+     }
+    }
+   }
+  ]
  },
  "control": {
   "config": {

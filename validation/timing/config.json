@@ -1,0 +1,19 @@
+{
+  "draws": 65536,
+  "trials": 12,
+  "first": 81000001,
+  "other": 82000001,
+  "capPs": 480,
+  "stepPs": 20,
+  "node": "v24.22.0",
+  "startUtc": "2026-12-22T07:42:06.464Z",
+  "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+    "src/schedule.mjs": "300bc2a3933362aaee0f1949608f25193111b2092234b0fa6c156552b8ddb869",
+    "src/parts.mjs": "7d32fabf8b7d880b2e6b366669048779bbb08e68df791c4cd574dda5c103c2d9",
+    "src/enclosure.mjs": "336018ea05c4177e6e9d3994e2fa3433037fb576ec67c6e56483eb909c823505",
+    "validation/timing-study.mjs": "f1380a046bb52855068d83226b87bf84446906ea0c1ff74232b5f8feac22080a"
+  }
+}

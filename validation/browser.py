@@ -235,7 +235,9 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     click('exports')
     assert json.loads(save('report'))['source']['draw']['seed']==17001382
     click('page-evidence')
-    assert 'metrology' in json.loads(save('evidence'))
+    evidence=json.loads(save('evidence'))
+    assert 'metrology' in evidence
+    assert evidence['timing']['schedules']==75628544
     click('notice')
     assert 'HotSpot' in pg.locator('dialog').inner_text()
     click('close')
@@ -247,12 +249,23 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
         good(prefix)
         click('page-evidence')
     report['replayed']=[]
+    report['wavePeakMv']=[]
     for key in pg.locator('#view [data-action^="frozen-"]').evaluate_all('a=>a.map(el=>el.dataset.action)'):
         click(key)
         assert name()=='page-schedule'
         good(key)
-        assert len(save('order').splitlines())==1026
+        _,index,kind=key.split('-')
+        expected=evidence['timing']['rows'][int(index)]['holdout'][kind]
+        rows=save('order').splitlines()
+        assert len(rows)==1026
+        assert rows[0]=='ps,A0,A1,A2,A3,drop0_mV,drop1_mV,drop2_mV,drop3_mV'
+        samples=[list(map(float,line.split(','))) for line in rows[1:]]
+        assert all(len(r)==9 and r[0]==20*i for i,r in enumerate(samples))
+        peak=max(max(row[5:]) for row in samples)
+        assert abs(peak-expected['y'])<1e-7
+        assert f"{expected['y']:.3f}" in pg.locator('#view table').first.inner_text()
         report['replayed'].append(key)
+        report['wavePeakMv'].append(peak)
         click('page-evidence')
     click('language')
     goto('rescue')

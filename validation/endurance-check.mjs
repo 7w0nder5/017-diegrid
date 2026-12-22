@@ -4,7 +4,7 @@ import { pulseDesign, pulseRun, strategies, pulseStep, pulseSteps, pulseLimit } 
 import { fingerprint } from './runlog.mjs'
 
 const same=(a,b,label)=>check(JSON.stringify(a)===JSON.stringify(b),label)
-const close=(x,y,label)=>check(Math.abs(x-y)<1e-7,label)
+const close=(x,y,label)=>check(Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<1e-7,label)
 const sum=v=>v.reduce((a,b)=>a+b,0)
 const peakLimits={kcl:1e-8,kvl:1e-7,energy:1e-9,chargeRelative:1e-9,dcDifference:1e-8}
 const files=['src/network.mjs','src/pulse.mjs','validation/endurance.mjs']
@@ -27,6 +27,7 @@ export function verifyRun(dir,kind='release') {
     limit(r.draws,1,4294967296-c.first,'Draws',true)
     const fine=Math.floor((c.first+r.draws-1)/16)-Math.floor((c.first-1)/16)
     check(r.fine===fine && r.runs===4*(r.draws+fine) && r.steps===4*(r.draws+2*fine)*pulseSteps,'Sample accounting')
+    limit(r.rssMiB,1,Number.MAX_SAFE_INTEGER,'Peak memory',true)
     check(Math.abs(Date.parse(r.utc)-start-r.seconds*1e3)<5000,'Clock disagreement > 5 s')
     limit(r.cpuSeconds,0,r.seconds*2+5,'CPU time')
     check(r.pass.length===4,'Pass vector')
@@ -38,7 +39,7 @@ export function verifyRun(dir,kind='release') {
       limit(r.pass[i],0,r.draws,'Pass count',true)
       if(last) limit(r.pass[i]-last.pass[i],0,r.draws-last.draws,'Increment',true)
     }
-    if(last) check(r.cpuSeconds>=last.cpuSeconds && r.seconds>=last.seconds && r.draws>=last.draws,'Regressing run')
+    if(last) check(r.cpuSeconds>=last.cpuSeconds && r.seconds>=last.seconds && r.draws>=last.draws && r.rssMiB>=last.rssMiB,'Regressing run')
     last=r
   }
   for(const [i,r] of minutes.entries()) {
@@ -67,6 +68,7 @@ export function verifyRun(dir,kind='release') {
   check(r.rows.length===4,'Row count')
   for(const [i,row] of r.rows.entries()) {
     check(row.strategy===strategies[i] && row.pass===r.pass[i] && row.dcPass===r.draws,'Strategy results')
+    for(const count of [...row.site,...row.hist]) limit(count,0,r.draws,'Histogram count',true)
     check(row.site.length===4 && row.hist.length===61 && sum(row.site)===r.draws && sum(row.hist)===r.draws,'Distribution')
     limit(row.finePass,0,r.fine,'Fine passes',true)
     limit(row.changed,0,r.fine,'Changed decisions',true)
@@ -81,6 +83,8 @@ export function verifyRun(dir,kind='release') {
   same(r.pairs.map(({x,y})=>[x,y]),[[0,1],[0,2],[0,3],[1,3],[2,3]],'Pair IDs')
   for(const p of r.pairs) {
     const {x,y,both,onlyX,onlyY,neither}=p
+    for(const count of [both,onlyX,onlyY,neither,p.worse,p.equal,p.better]) limit(count,0,r.draws,'Paired count',true)
+    check(onlyX<=p.worse && onlyY<=p.better,'Threshold crossings must change the peak in the recorded direction')
     check(both+onlyX===r.pass[x] && both+onlyY===r.pass[y],'Contingency table')
     check(both+onlyX+onlyY+neither===r.draws && p.worse+p.equal+p.better===r.draws,'Pair counts')
     const diff=seed=>sample(seed,y)-sample(seed,x)

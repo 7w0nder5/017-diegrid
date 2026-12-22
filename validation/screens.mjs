@@ -20,11 +20,17 @@ export function verifyScreens(screen,timing) {
   assert.deepEqual(Object.keys(screen.shots).sort(),captures.slice().sort())
   for(const key of captures) assert.match(screen.shots[key],/^[0-9a-f]{64}$/)
   const replayed=[]
+  const peaks=[]
   for(const [index,row] of timing.rows.entries()) {
     for(const key of ['firstRegression','largestBenefit']) {
-      if(row.holdout[key]) replayed.push('frozen-'+index+'-'+key)
+      if(!row.holdout[key]) continue
+      replayed.push('frozen-'+index+'-'+key)
+      peaks.push(row.holdout[key].y)
     }
   }
   assert.ok(replayed.length>0)
   assert.deepEqual(screen.replayed,replayed)
+  assert.equal(screen.wavePeakMv.length,peaks.length)
+  for(const [i,value] of screen.wavePeakMv.entries())
+    assert.ok(Number.isFinite(value) && Math.abs(value-peaks[i])<1e-7)
 }
