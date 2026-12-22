@@ -1,0 +1,17 @@
+{
+  "first": 51000001,
+  "draws": 65536,
+  "noise": 0.025,
+  "points": 36,
+  "threshold": 80,
+  "node": "v24.22.0",
+  "startUtc": "2026-12-22T06:43:03.171Z",
+  "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/impedance.mjs": "ab221e4ae5c64cb1a35e789ec7529ded9d8843b300992668c402b571a6952b49",
+    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+    "src/identify.mjs": "d4da672819f6a26a361e4119ff240d9d80ca6f6595314361154da5201efe8adc",
+    "validation/metrology.mjs": "695dce861430d226d51d4d3efa7900f177489cef03532ea2b994cbeca7471aa1"
+  }
+}
