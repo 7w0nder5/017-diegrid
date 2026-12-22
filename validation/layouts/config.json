@@ -1,0 +1,16 @@
+{
+  "first": 19000001,
+  "other": 20000001,
+  "budget": 8,
+  "training": 16384,
+  "holdout": 65536,
+  "limitMv": 80,
+  "node": "v24.22.0",
+  "startUtc": "2026-12-22T06:09:59.627Z",
+  "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/mesh.mjs": "4f70dc7313814e737ca3cbf91d702e41e0fcd2a1b08773a5c2bab2f3bd0a569b",
+    "validation/layouts.mjs": "0e1f33bc5f4f624e7e7e762a1a93efbbf83b1899ec30f1df5e1cabfe131a8084"
+  }
+}

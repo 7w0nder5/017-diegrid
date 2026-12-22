@@ -191,6 +191,9 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     click('page-sensors')
     choose('layer',3)
     choose('failed',1)
+    choose('lambda',0)
+    assert '零平滑残差修正' in pg.locator('#view').inner_text()
+    assert len(save('sensors').splitlines())==101
     choose('lambda',.005)
     assert len(save('sensors').splitlines())==101
     good('sensors')

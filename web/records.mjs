@@ -3,6 +3,7 @@ import { line } from './plots.mjs'
 import { evidence } from '../src/evidence.mjs'
 import { writeProject } from '../src/project.mjs'
 import { summary } from '../src/report.mjs'
+import { studies } from './studies.mjs'
 
 function study() {
   const d=evidence['seven-hours']
@@ -37,6 +38,7 @@ export function evidencePage() {
     table([L('模型','Model'),L('样本','Cases'),L('误判前','Wrong before'),L('误判后','Wrong after'),L('剩余漏判','Missed'),L('峰值误差 P95','Peak error P95')+' mV'],
       r.results.map((v,i)=>[i?L('独立偏差 ±4%','Independent ±4%'):L('模型匹配','Matched'),N(r.draws),N(v.beforeFail),N(v.afterFail),N(v.afterMiss),F(v.after.p95,4)]))+
     caption(L('各行使用相同 65,536 个种子，另加复阻抗噪声。时域预测的参照值来自隐藏电路 10 ps 仿真。','Both panels use the same 65,536 seeds and additive impedance noise. The target is the hidden circuit at 10 ps.')),12,go('fit',L('复现反演','Open fit'))),
+    studies(),
     card(L('独立数值复核','Independent checks'),table([L('项目','Check'),L('结果','Result')],[
       ['ngspice · '+N(spice.sampleCount)+L(' 点',' samples'),F(spice.worstMv*1000,5)+' µV'],
       ['ngspice · '+N(spice.acCoefficients)+L(' 项',' terms'),spice.worstMohm.toExponential(3)+' mΩ'],
@@ -45,6 +47,8 @@ export function evidencePage() {
       ['Python · '+L('热瞬态','Thermal'),thermal.transient.maxFieldErrorC.toExponential(3)+' °C'],
       ['Icarus · '+N(guard.cyclesCompared),guard.rtlMismatch+L(' 处差异',' mismatches')],
       [L('电热回放','Plant replay')+' · '+N(device.cycles),device.mismatches+L(' 处差异',' mismatches')],
+      ['SciPy SVD · '+L('反演修正前','Raw inverse'),Math.max(...evidence.probe.rows.map(q=>q.rawErrorW)).toExponential(3)+' W'],
+      ['SciPy SVD · '+L('反演修正后','Refined inverse'),Math.max(...evidence.probe.rows.map(q=>q.fitErrorW)).toExponential(3)+' W'],
       ['Yosys SAT',guard.proof.bound+L(' 步 + 时序归纳',' steps + induction')],
       [L('故障变体检测','Mutations caught'),guard.proof.mutationsDetected.length+' / 3']]),6),
     card(L('适用范围','Scope'),note(L('结果来自受控模拟、独立算法和数字电路仿真。没有对实物封装测量、流片签核或实际可靠性作保证。热模型按常物性计算。电源轨和二维平面分属不同空间尺度。','Controlled numerical experiments, independent solvers and RTL simulations. No measured package, fabrication sign-off or lifetime claims. The thermal model uses fixed properties. Rail and plane describe different spatial scales.'))+

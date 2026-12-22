@@ -1,7 +1,7 @@
 import { L, F, N, button, card, controls, table, badge, note, caption, grid, metrics, number, portControl, select } from './ui.mjs'
 import { line } from './plots.mjs'
 import { vector } from '../src/network.mjs'
-import { thermalReplay } from '../src/probes.mjs'
+import { sensorReplay } from '../src/refinement.mjs'
 import { encodeRows } from '../src/data.mjs'
 
 function options(ctx) {
@@ -10,7 +10,7 @@ function options(ctx) {
     sigma:ui.sigma,lambda:ui.lambda,failed:!!ui.failed,seed:p.draw.seed}
 }
 function replay(ctx) {
-  return ctx.memo('sensors',()=>thermalReplay(options(ctx)))
+  return ctx.memo('sensors',()=>sensorReplay(options(ctx)))
 }
 export function sensorCsv(ctx) {
   const data=replay(ctx)
@@ -37,7 +37,10 @@ export function sensorView(ctx) {
       select('failed',L('测点失效','Sensor outage'),ui.failed,items([L('无','None'),'S'+plan.missing])),
       number('sigma',L('读数噪声','Reading σ')+' · K',ui.sigma,0,1),
       select('lambda',L('平滑权重','Smoothing λ'),ui.lambda,[0,.00005,.0005,.005,.05].map(x=>[x,x]))),
-      12,button('save-sensors','CSV','mini')),
+      12,button('save-sensors','CSV','mini'))+
+    (ui.lambda===0?card(L('零平滑残差修正','Residual correction without smoothing'),
+      caption(L('重算温升残差后，单点修正最大值为 ','Re-solving the temperature residual changed a power estimate by up to ')+
+        r.correctionW.toExponential(3)+' W. '+L('此值反映数值修正量，传感器噪声仍会被放大。','Sensor noise can still be amplified.'))):''),
     card(layers[ui.layer]+' · '+L('末帧温升','Final rise'),map+caption(L('每个测点取 2 × 2 个有限体积单元的平均温度，相对环境温升以 K 表示。','Each sensor averages a 2 × 2 block of cells. Temperatures are relative to ambient.')),5,badge(r.ids.length+' / 16')),
     card('Q'+k+' · '+L('功率时间序列','Power history'),chart+
       caption(L('四区热输入取 EV6 几何聚合功耗。没有使用真实功耗作反演先验。','The forward model uses EV6 quadrant powers. The inverse has no access to true powers.')),7,portControl(p.focus)),

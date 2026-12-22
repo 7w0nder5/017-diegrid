@@ -65,6 +65,20 @@ assert.equal(ref.transients,24)
 assert.equal(ref.matrices,132)
 assert.equal(ref.meshes,60)
 for(const r of ref.rows) for(const k of ['exactMv','boundExcessMv','midpointMvOrA','acMohm','plateMv']) close(r[k],0)
+const probe=boundReport('probe')
+assert.equal(probe.rows.length,24)
+for(const layer of [0,1,2,3]) for(const sensors of [5,6]) {
+  const set=probe.rows.filter(q=>q.layer===layer && q.sensors===sensors)
+  assert.deepEqual(set.map(q=>q.penalty),[0,.0005,.005])
+  for(const q of set) {
+    assert.equal(q.rank,400)
+    close(q.gainError,0,1e-9)
+    close(q.scoreError,0)
+    close(q.forwardErrorK,0,1e-8)
+    close(q.fitErrorW,0,1e-6)
+    if(q.penalty) assert.equal(q.fitErrorW,q.rawErrorW)
+  }
+}
 const decimal=boundReport('decimal')
 for(const v of decimal.rows) {
   const q=peakBounds(pulseDesign(v.seed),v.strategy,{split:128})
