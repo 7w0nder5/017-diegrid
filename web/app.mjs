@@ -16,6 +16,8 @@ import { identify, measurementDemo } from '../src/identify.mjs'
 import { searchSchedule, maxGap, replaySchedule } from '../src/schedule.mjs'
 import { memoryWords, outputWords, frameCsv } from '../src/hardware.mjs'
 import { evidence } from '../src/evidence.mjs'
+import { spiceDeck, loadSpice } from '../src/spice.mjs'
+import { spiceView } from './spice-view.mjs'
 
 const groups=[
   ['stack','工程','Project',[
@@ -31,7 +33,7 @@ const groups=[
     ['loop','闭环保护','Feedback'],['guard','数字保护器','RTL guard']]],
   ['data','数据与验证','Data & validation',[
     ['workload','EV6 功耗','EV6 workload'],['capture','电流回放','CSV replay'],['fit','阻抗反演','Model fitting'],
-    ['evidence','验证记录','Validation']]]
+    ['spice','SPICE 复算','SPICE replay'],['evidence','验证记录','Validation']]]
 ]
 const pages=groups.flatMap((g,j)=>g[3].map(([id,zh,en])=>({id,zh,en,group:j})))
 const seeds=cases.map(q=>q.id)
@@ -39,7 +41,7 @@ const $=q=>document.querySelector(q)
 const side=$('#side'),view=$('#view'),modal=$('#modal'),file=$('#file')
 const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4})
 let en=false,id='reversal',page='overview',p=preset(),ui=initial(),dirty=false
-let currentText='',impedanceCsv='',fileMode='',toastId,epoch=0
+let currentText='',impedanceCsv='',spiceRows=null,fileMode='',toastId,epoch=0
 const cache=new Map()
 function memo(key,fn) {
   if(!cache.has(key)) cache.set(key,fn())
@@ -56,34 +58,40 @@ function error(e) {
   box.hidden=false
   box.scrollIntoView({block:'nearest'})
 }
-function context() {return {page,p,ui,currentText,impedanceCsv,memo}}
-function go(next) {
+function context() {return {page,p,ui,currentText,impedanceCsv,spiceRows,memo}}
+function go(next,mode='push') {
   if(!pages.some(q=>q.id===next)) throw Error('Unknown view')
   page=next
+  const route='#'+id+'/'+page
+  if(mode!=='skip' && location.hash!==route) {
+    if(mode==='replace') history.replaceState(null,'',route)
+    else history.pushState(null,'',route)
+  }
   side.classList.remove('open')
   if(modal.open) modal.close()
   render()
   window.scrollTo(0,0)
   $('#workspace').focus({preventScroll:true})
 }
-function loadExample(key,next) {
+function loadExample(key,next,mode='push') {
   const item=cases.find(q=>q.id===key)
   if(!item) throw Error('Unknown example')
   epoch++
   p=preset(key);id=key;ui=initial()
-  dirty=false;currentText='';impedanceCsv=''
+  dirty=false;currentText='';impedanceCsv='';spiceRows=null
   cache.clear()
-  go(next||item.page)
+  go(next||item.page,mode)
 }
 function parseHash() {
   if(location.hash==='#workspace') return $('#workspace').focus()
   const parts=location.hash.slice(1).split('/')
   const key=parts[0]||'reversal'
   if(parts.length>2 || !seeds.includes(key) || (parts[1]&&!pages.some(q=>q.id===parts[1]))) {
-    loadExample('reversal')
+    loadExample('reversal',null,'replace')
     return error(Error(L('无效的示例链接','Unknown example link')))
   }
-  loadExample(key,parts[1])
+  if(key===id && parts[1]) go(parts[1],'skip')
+  else loadExample(key,parts[1],'replace')
 }
 function showNav() {
   const scroll=side.querySelector('nav')?.scrollTop??0
@@ -115,7 +123,7 @@ function render() {
     button('language',icon('globe')+L('EN','中文'),'')+
     button('page-project',icon('edit')+'<span class="label">'+L('参数','Edit')+'</span>','narrow','aria-label="'+L('编辑工程','Edit project')+'"')+
     button('exports',icon('down')+'<span class="label">'+L('导出','Export')+'</span>','primary','aria-label="'+L('导出','Export')+'"')
-  const showStrategy=item.group===1||['overview','capture','report'].includes(page)
+  const showStrategy=item.group===1||['overview','capture','report','spice'].includes(page)
   const title=L(item.zh,item.en)
   document.title='DieGrid · '+title+' / 017'
   $('#heading').innerHTML='<div><div class="kicker">DIEGRID &nbsp; / &nbsp; '+groups[item.group][2]+' &nbsp; / &nbsp; '+String(pages.indexOf(item)+1).padStart(2,'0')+'</div><h1>'+title+'</h1>'+
@@ -127,6 +135,7 @@ function render() {
     if(page==='project') view.innerHTML=projectEditor(c)
     else if(page==='report') view.innerHTML=reportPage(c)
     else if(page==='evidence') view.innerHTML=evidencePage()
+    else if(page==='spice') view.innerHTML=spiceView(c)
     else if(item.group===1||['overview','capture','fit'].includes(page)) view.innerHTML=railView(c)
     else view.innerHTML=assemblyView(c)
     bindPlots(view)
@@ -151,7 +160,6 @@ function update(fn,next) {
 function fieldChange(name,value) {
   if(name==='case') {
     loadExample(value)
-    if(location.hash!=='#'+value) history.replaceState(null,'','#'+value)
     return
   }
   if(name==='seed') return
@@ -206,6 +214,7 @@ function save(key) {
   const live=()=>feedback(plant).history
   switch(key) {
     case 'project':return download('project.json',writeProject(p))
+    case 'spice':return download('ngspice.cir',spiceDeck(p))
     case 'report':return download('report.json',JSON.stringify(summary(p),null,2)+'\n')
     case 'evidence':return download('evidence.json',JSON.stringify(evidence,null,2)+'\n')
     case 'trace':return download('midpoint.csv',waveformCsv(samples()))
@@ -241,7 +250,7 @@ function action(key) {
   if(key.startsWith('open-')) {
     fileMode=key.slice(5)
     file.value=''
-    file.accept=fileMode==='project'?'.json':'.csv'
+    file.accept=fileMode==='project'?'.json':fileMode==='spice'?'.txt':'.csv'
     file.click()
     return
   }
@@ -275,7 +284,7 @@ function action(key) {
     case 'exports':return dialog(L('保存到本机','Save locally'),'<div class="buttons">'+[
       ['project',L('工程参数','Project')+' JSON'],['report',L('工程报告','Report')+' JSON'],['trace',L('脉冲波形','Rail trace')+' CSV'],
       ['sweep',L('扫频数据','Sweep')+' CSV'],['mesh',L('供电网格','Sheet')+' CSV'],['loop',L('闭环记录','Feedback')+' CSV'],
-      ['vectors','RTL · .mem'],['evidence',L('验证记录','Evidence')+' JSON']
+      ['vectors','RTL · .mem'],['spice','ngspice · .cir'],['evidence',L('验证记录','Evidence')+' JSON']
     ].map(([k,v])=>button('save-'+k,icon('down')+v)).join('')+'</div>'+caption(L('工程 JSON 包含电路、封装和观测参数。导入的原始 CSV 在对应页面另存。','Project JSON contains circuit, plant and probe settings. Save imported CSV separately on its page.')))
     case 'print':return window.print()
     case 'apply-json':return importProject($('#json').value)
@@ -289,6 +298,7 @@ function action(key) {
     })
     case 'reset-fit':impedanceCsv='';cache.clear();return render()
     case 'reset-current':currentText='';cache.clear();return render()
+    case 'reset-spice':spiceRows=null;cache.clear();return render()
     case 'apply-fit': {
       const fit=memo('fit',()=>identify(p.draw,impedanceCsv?parseMeasurements(impedanceCsv):measurementDemo(p.draw,{noise:ui.noise})))
       const original=impedanceCsv||measurementCsv(measurementDemo(p.draw,{noise:ui.noise}))
@@ -303,11 +313,12 @@ function action(key) {
 function importProject(text) {
   const next=readProject(text)
   epoch++;p=next;ui=initial();dirty=true
-  currentText='';impedanceCsv='';cache.clear()
+  currentText='';impedanceCsv='';spiceRows=null;cache.clear()
   go('overview')
   notify(L('已载入工程','Project loaded'))
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('.skip')) {e.preventDefault();$('#workspace').focus();return}
   const item=e.target.closest('button[data-action]')
   if(side.classList.contains('open') && !side.contains(e.target) && item?.dataset.action!=='menu') {
     side.classList.remove('open')
@@ -330,14 +341,20 @@ file.addEventListener('change',async()=>{
   const f=file.files[0],rev=epoch,mode=fileMode
   if(!f) return
   try {
-    if(f.size>(mode==='project'?65536:2000000)) throw Error(L('文件太大','File too large'))
+    if(f.size>(mode==='project'?65536:mode==='spice'?12000000:2000000)) throw Error(L('文件太大','File too large'))
     const text=await f.text()
     if(epoch!==rev) return
     if(mode==='project') return importProject(text)
     if(mode==='fit') {identify(p.draw,parseMeasurements(text));impedanceCsv=text}
+    else if(mode==='spice') {
+      const input=loadSpice(text,5)
+      if(input.length<2 || input[0][0]!==0 || Math.abs(input.at(-1)[0]-2.048e-8)>1e-17)
+        throw Error(L('需要完整的 20.48 ns 仿真','Expected a complete 20.48 ns transient'))
+      spiceRows=input
+    }
     else {parseCurrents(text);currentText=text}
     cache.clear()
-    go(mode==='fit'?'fit':'capture')
+    go(mode==='fit'?'fit':mode==='spice'?'spice':'capture')
     notify(L('已载入本地数据','Local data loaded'))
   } catch(e) {error(e)}
 })

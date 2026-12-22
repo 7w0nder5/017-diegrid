@@ -1,0 +1,39 @@
+{
+  "version": "** ngspice-47 : Circuit level simulation program",
+  "first": 71000001,
+  "seeds": [
+    17001382,
+    17003448,
+    17003714,
+    17000527,
+    17000411,
+    17000022,
+    17000018
+  ],
+  "draws": 512,
+  "stepPs": 1,
+  "strategies": [
+    "sync",
+    "spread",
+    "bank",
+    "both"
+  ],
+  "node": "v24.22.0",
+  "startUtc": "2026-12-22T07:27:12.063Z",
+  "source": {
+    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
+    "validation/runlog.mjs": "e2326c663fbbfbdd84c19f99d55b018d4adb725328302daf665c7b8116916430",
+    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
+    "src/impedance.mjs": "ab221e4ae5c64cb1a35e789ec7529ded9d8843b300992668c402b571a6952b49",
+    "src/enclosure.mjs": "336018ea05c4177e6e9d3994e2fa3433037fb576ec67c6e56483eb909c823505",
+    "src/spice.mjs": "94eb21449d1bba796bd00483f1545c93b1cf21bea4c7772080240fc15468e9d0",
+    "src/project.mjs": "1304c26eeca843f44bb9da5b09d1b059ba798251dbc919f01f9891e102e24407",
+    "src/coupling.mjs": "3d3d864f3fd421ff7ed15a43806ee2c53cb1ccc62b4c7344d5c95f6238d6b569",
+    "src/parts.mjs": "7d32fabf8b7d880b2e6b366669048779bbb08e68df791c4cd574dda5c103c2d9",
+    "src/mesh.mjs": "4f70dc7313814e737ca3cbf91d702e41e0fcd2a1b08773a5c2bab2f3bd0a569b",
+    "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
+    "src/ev6.mjs": "935bf4d8760120951cf84be79f3d7e49c6e88b97dd36deaa1256d8ab014b6dec",
+    "src/thermal.mjs": "290da0a7e38916c51ab94e787b78b279466a521bad27d7d1427a142e8af61a02",
+    "validation/spice-study.mjs": "8dbd317d11c4617798f4655a612cfc951fddc51a469db76ad75e69ac62d97072"
+  }
+}

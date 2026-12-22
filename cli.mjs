@@ -14,6 +14,7 @@ import { harmonics } from './src/spectral.mjs'
 import { enumeratePads, analyzePads, sheetBasis, solveMesh } from './src/mesh.mjs'
 import { equilibrium, feedback } from './src/coupling.mjs'
 import { memoryWords, outputWords, frameCsv } from './src/hardware.mjs'
+import { spiceDeck } from './src/spice.mjs'
 
 const usage=`DieGrid 1.0 | node cli.mjs ACTION [PROJECT] [INPUT]
 list                         built-in IDs
@@ -38,6 +39,7 @@ plate PROJECT                per-cell rail CSV
 loop PROJECT                 electrothermal sequence CSV
 vectors PROJECT              96-bit guard RTL inputs, readmemh format
 expected PROJECT             52-bit RTL response for comparison
+spice PROJECT                ngspice batch deck, PWL transient and AC
 PROJECT accepts a listed ID or a JSON path. Output is written to stdout.`
 
 function read(name,max) {
@@ -58,6 +60,7 @@ function run(args) {
   const {bank,spread}=switches(p)
   switch(action) {
     case 'project':return writeProject(p)
+    case 'spice':return spiceDeck(p)
     case 'report':return summary(p)
     case 'rails':return railSummary(draw)
     case 'bound':return peakBounds(draw,focus.strategy,{split:32})
