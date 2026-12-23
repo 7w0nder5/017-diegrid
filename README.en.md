@@ -6,6 +6,12 @@
 
 [![DieGrid in English](docs/english.png)](https://7w0nder5.github.io/017-diegrid/#reversal)
 
+## Which peak should I use?
+
+Run `node cli.mjs rails reversal`. For `bank`, the sampled midpoint result is about 85.73 mV. The continuous peak lies within 85.798–85.805 mV. Both exceed 80 mV. Refine the step if the budget falls between `lower` and `upper`.
+
+[Circuit](examples/reversal.json) · [Transient solver](src/pulse.mjs) · [Peak bounds](src/enclosure.mjs) · [Cross-checks](docs/electrical.md)
+
 ## Start in the browser
 
 Open the lab and choose **EN** in the toolbar. For an offline copy, extract [the release ZIP](https://github.com/7w0nder5/017-diegrid/releases/download/v1.0.0/DieGrid-1.0.0-offline.zip) and open `DieGrid.html` in Microsoft Edge. In a checkout, open [docs/index.html](docs/index.html). The application bundles all code and styles. It runs locally without a server, package installation or network requests.
@@ -62,3 +68,8 @@ The [endurance driver](validation/endurance.mjs) records wall time, CPU time, cu
 The transient RLC rail and resistive supply sheet model different scales. The sheet feeds a four-layer, 256-cell thermal network and a sampled controller. The nanosecond rail is analyzed separately. The continuous peak bound accounts for interpolation error with affine excitation. It does not certify floating-point rounding or component uncertainty.
 
 The EV6 example distributes simulated block power from [UVA HotSpot](https://github.com/uvahotspot/HotSpot/tree/f18831e48cef5d62580585cca0d7fab6c71bc3cc/examples/example1) into four geometric quadrants. See the [notice](NOTICE-HotSpot.txt) and [conversion code](tools/workload.py). Synthetic packages, simulated traces and RTL checks are intended for research and teaching. Physical sign-off requires extracted geometry, characterized components and measured hardware.
+
+
+---
+
+[Project index](https://github.com/7w0nder5)　·　[CI runs](https://github.com/7w0nder5/017-diegrid/actions)

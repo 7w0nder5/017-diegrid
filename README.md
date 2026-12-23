@@ -8,6 +8,12 @@ DieGrid 让你从这条波形出发，追查端口耦合、比较时序与器件
 
 [![四芯粒供电与电源轨波形](docs/overview.png)](https://7w0nder5.github.io/017-diegrid/#reversal)
 
+## 为什么命令行里有两个峰值？
+
+运行 `node cli.mjs rails reversal`，检查 `bank` 这一行。`midpoint` 给出约 85.73 mV，连续峰值区间为 85.798–85.805 mV。两者都超过 80 mV。若预算落在 `lower` 与 `upper` 之间，应先细化时间步。
+
+[电路输入](examples/reversal.json) · [瞬态求解](src/pulse.mjs) · [峰值上下界](src/enclosure.mjs) · [交叉验证](docs/electrical.md)
+
 ## 三条实验路线
 
 | 问题 | 操作 | 观察量 |
@@ -58,3 +64,8 @@ node validation/audit.mjs
 | [数字保护器](docs/guard.md) | 四路可综合 RTL、逐拍对照、单路默认参数的有界 SAT 与时序归纳 |
 
 纳秒 RLC 网络与供电平面分别计算。直流平面通过损耗和温度与热模型耦合，两个模型的压降不能相加。输入为合成工况和 [UVA HotSpot 示例](https://github.com/uvahotspot/HotSpot/tree/f18831e48cef5d62580585cca0d7fab6c71bc3cc/examples/example1) 的几何聚合，见 [来源许可](NOTICE-HotSpot.txt)。实验适合教学、方法比较与仿真复核。缺少具体封装的寄生提取和实测校准，不能据此进行流片签核或推断量产良率。
+
+
+---
+
+[全部项目](https://github.com/7w0nder5)　·　[持续集成](https://github.com/7w0nder5/017-diegrid/actions)
