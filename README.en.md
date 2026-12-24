@@ -6,6 +6,10 @@
 
 [![DieGrid in English](docs/english.png)](https://7w0nder5.github.io/017-diegrid/?lang=en#reversal)
 
+**[Reproduce the simulation](tests/droop-interaction.test.mjs)** · `node --test tests/droop-interaction.test.mjs`
+
+Cross capacitor placement with switching timing in four runs. Verify equal charge and DC droop before measuring the interaction in peak droop.
+
 In the [web app](https://7w0nder5.github.io/017-diegrid/?lang=en), press `/` or select the search icon. Search in English or Chinese, then use the arrow keys and `Enter`. Switching views keeps your data. Built-in examples open in a separate tab.
 
 ## Which peak should I use?

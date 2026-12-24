@@ -8,6 +8,10 @@ DieGrid 让你从这条波形出发，追查端口耦合、比较时序与器件
 
 [![四芯粒供电与电源轨波形](docs/overview.png)](https://7w0nder5.github.io/017-diegrid/#reversal)
 
+**[复算仿真](tests/droop-interaction.test.mjs)** · `node --test tests/droop-interaction.test.mjs`
+
+把接入电容与错峰开关拆成 2×2 对照。核对四组负载电荷和直流压降，计算两个因素共同作用时额外增加的峰值压降。
+
 在[网页版](https://7w0nder5.github.io/017-diegrid/)，按 `/` 或点放大镜，用中文、英文或编号查找。用方向键选择，按 `Enter` 打开。切换视图会保留当前数据，内置示例会另开标签页。
 
 ## 为什么命令行里有两个峰值？
