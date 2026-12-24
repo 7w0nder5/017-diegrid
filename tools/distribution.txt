@@ -75,6 +75,7 @@ src/spice.mjs
 src/thermal.mjs
 tests/assembly.test.mjs
 tests/diagnosis.test.mjs
+tests/droop-interaction.test.mjs
 tests/guard.test.mjs
 tests/io.test.mjs
 tests/power.test.mjs
