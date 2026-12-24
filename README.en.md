@@ -1,10 +1,12 @@
 # DieGrid · Chiplet power integrity and electrothermal lab
 
-[Open the lab](https://7w0nder5.github.io/017-diegrid/) · [Offline release](https://github.com/7w0nder5/017-diegrid/releases/latest) · [中文](README.md)
+[Open the lab](https://7w0nder5.github.io/017-diegrid/?lang=en) · [Offline release](https://github.com/7w0nder5/017-diegrid/releases/latest) · [中文](README.md)
 
 **Can two more decoupling capacitors push a rail over its droop limit?** The starting design draws the same integrated charge in all four runs. Its DC drop remains close to 16.29 mV. Yet the transient peak rises from about 77.91 mV to 85.80 mV after adding two capacitor branches. A different pair of 48 nF parts at ports 1 and 2 brings the peak down to about 53.71 mV. Placement, capacitance and parasitics all change in that last comparison.
 
-[![DieGrid in English](docs/english.png)](https://7w0nder5.github.io/017-diegrid/#reversal)
+[![DieGrid in English](docs/english.png)](https://7w0nder5.github.io/017-diegrid/?lang=en#reversal)
+
+In the [web app](https://7w0nder5.github.io/017-diegrid/?lang=en), press `/` or select the search icon. Search in English or Chinese, then use the arrow keys and `Enter`. Switching views keeps your data. Built-in examples open in a separate tab.
 
 ## Which peak should I use?
 
@@ -20,15 +22,15 @@ Choose one of 23 editable experiments, then explore the 25 views. Focus a graph 
 
 | Experiment | What to change | What to inspect |
 | --- | --- | --- |
-| [Peak classification](https://7w0nder5.github.io/017-diegrid/#miss) | Compare sampled and continuous peak estimates | An 80 mV crossing missed by the midpoint trace |
-| [Launch order](https://7w0nder5.github.io/017-diegrid/#recover) | Move through the schedule ranking | The best order and spacing at fixed charge |
-| [Transfer impedance](https://7w0nder5.github.io/017-diegrid/#transfer) | Choose a drive and a sense port | Self and transfer paths on a shared rail |
-| [Component selection](https://7w0nder5.github.io/017-diegrid/#budget) | Adjust area and install a part pair | Nominal peak, worst of nine corners and independent tolerances |
-| [Pad placement](https://7w0nder5.github.io/017-diegrid/#pads) | Compare eight-contact layouts | Intact droop and the most damaging single open |
-| [Protection](https://7w0nder5.github.io/017-diegrid/#protect) | Run the same plant with and without limiting | Service, loss, thermal storage, violations and recovery |
-| [Thermal sensing](https://7w0nder5.github.io/017-diegrid/#ev6/sensors) | Lose a sensor and vary the smoothing penalty | Reconstruction error and negative estimates |
-| [Measurement fitting](https://7w0nder5.github.io/017-diegrid/#extract) | Import complex impedance | Held-out frequencies, effective rank and time-domain response |
-| [Evidence](https://7w0nder5.github.io/017-diegrid/#reversal/evidence) | Select a witness or apply a frozen layout | The exact circuit or operating point behind a reported outcome |
+| [Peak classification](https://7w0nder5.github.io/017-diegrid/?lang=en#miss) | Compare sampled and continuous peak estimates | An 80 mV crossing missed by the midpoint trace |
+| [Launch order](https://7w0nder5.github.io/017-diegrid/?lang=en#recover) | Move through the schedule ranking | The best order and spacing at fixed charge |
+| [Transfer impedance](https://7w0nder5.github.io/017-diegrid/?lang=en#transfer) | Choose a drive and a sense port | Self and transfer paths on a shared rail |
+| [Component selection](https://7w0nder5.github.io/017-diegrid/?lang=en#budget) | Adjust area and install a part pair | Nominal peak, worst of nine corners and independent tolerances |
+| [Pad placement](https://7w0nder5.github.io/017-diegrid/?lang=en#pads) | Compare eight-contact layouts | Intact droop and the most damaging single open |
+| [Protection](https://7w0nder5.github.io/017-diegrid/?lang=en#protect) | Run the same plant with and without limiting | Service, loss, thermal storage, violations and recovery |
+| [Thermal sensing](https://7w0nder5.github.io/017-diegrid/?lang=en#ev6/sensors) | Lose a sensor and vary the smoothing penalty | Reconstruction error and negative estimates |
+| [Measurement fitting](https://7w0nder5.github.io/017-diegrid/?lang=en#extract) | Import complex impedance | Held-out frequencies, effective rank and time-domain response |
+| [Evidence](https://7w0nder5.github.io/017-diegrid/?lang=en#reversal/evidence) | Select a witness or apply a frozen layout | The exact circuit or operating point behind a reported outcome |
 
 ## What the experiments show
 

@@ -154,6 +154,7 @@ validation/timing/minutes.jsonl
 validation/timing/summary.json
 web/app.mjs
 web/assembly.mjs
+web/finder.mjs
 web/index.html
 web/package.mjs
 web/plots.mjs

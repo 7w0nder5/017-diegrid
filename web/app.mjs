@@ -1,3 +1,4 @@
+import { bindFinder, findButton, labEnglish, rememberLanguage } from './finder.mjs'
 import { L, language, F, E, icon, rail, button, controls, select, radio, caption, badge } from './ui.mjs'
 import { clearPlots, bindPlots } from './plots.mjs'
 import { railView } from './power.mjs'
@@ -41,7 +42,7 @@ const seeds=cases.map(q=>q.id)
 const $=q=>document.querySelector(q)
 const side=$('#side'),view=$('#view'),modal=$('#modal'),file=$('#file')
 const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4,layout:0,sigma:.04,lambda:.0005,failed:0})
-let en=false,id='reversal',page='overview',p=preset(),ui=initial(),dirty=false
+let en=labEnglish(),id='reversal',page='overview',p=preset(),ui=initial(),dirty=false
 let currentText='',impedanceCsv='',spiceRows=null,fileMode='',toastId,epoch=0
 const cache=new Map()
 function memo(key,fn) {
@@ -121,7 +122,7 @@ function render() {
     select('case',L('实验工程','Experiment'),id,cases.map((v,j)=>[v.id,String(j+1).padStart(2,'0')+' · '+L(v.zh,v.en)+(dirty&&id===v.id?' *':'')]))+
     '<div class="grow"></div>'+
     button('reset',icon('reset'),'iconbtn','aria-label="'+L('恢复内置示例','Reset example')+'" title="'+L('重置','Reset')+'"')+
-    button('language',icon('globe')+L('EN','中文'),'')+
+    findButton(en)+button('language',icon('globe')+L('EN','中文'),'')+
     button('page-project',icon('edit')+'<span class="label">'+L('参数','Edit')+'</span>','narrow','aria-label="'+L('编辑工程','Edit project')+'"')+
     button('exports',icon('down')+'<span class="label">'+L('导出','Export')+'</span>','primary','aria-label="'+L('导出','Export')+'"')
   const showStrategy=item.group===1||['overview','capture','report','spice'].includes(page)
@@ -300,7 +301,7 @@ function action(key) {
     if(!v.pads.includes(v.opened)) v.opened=-1
   },key.startsWith('pads-')?'mesh':null)
   switch(key) {
-    case 'language':en=!en;return render()
+    case 'language':en=!en;rememberLanguage(en);return render()
     case 'reset':return loadExample(id)
     case 'menu':side.classList.toggle('open');if(side.classList.contains('open')) showNav();return
     case 'close':return modal.close()
@@ -383,5 +384,9 @@ file.addEventListener('change',async()=>{
     notify(L('已载入本地数据','Local data loaded'))
   } catch(e) {error(e)}
 })
+bindFinder(()=>({
+  english:en,views:pages.map(row=>[row.id,row.zh,row.en]),
+  examples:cases.map(row=>[row.id,row.zh,row.en]),go
+}))
 window.addEventListener('hashchange',parseHash)
 parseHash()

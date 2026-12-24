@@ -1,25 +1,25 @@
 {
-  "startUtc": "2026-12-22T13:02:41.320+00:00",
+  "startUtc": "2026-12-24T05:55:33.924+00:00",
   "inputs": {
-    "docs/index.html": "7723d04143ac4cc272c4bab12cfe413e39e42ec91b417983e1a53b40c296714d",
-    "validation/browser.py": "a33f27a9896155dff1fd1a8fd7cea0bfd216c5737bfeaf760969b2f81d931d44"
+    "docs/index.html": "0f5a63ef0cb0d80374f7f12781b8d5f08538603ab4e894e7e99710c3be514100",
+    "validation/browser.py": "c26b56bcccb1533aaba52e8de89dcee2b5d8b44d4e0158dfd347834005418c5b"
   },
   "python": "3.12.12",
   "playwright": "1.66.1",
   "offline": true,
   "shots": {
-    "overview": "cadbef9b012e30a732fd908c0e2c232802ce54aa24cf8024e01d04e07d7769ba",
-    "bounds": "a81ff510bcbb282a674330570eb993a0b4725c5a8cca890bc9cdb79e77672447",
-    "fourier": "1cda124e01d3db8f601364189aac35657e376b2764436efcc5749a74f5ece1ab",
-    "placement": "0d17f86248dea44e789271acab3271da56024f19741abcc2b1240f295ce0ba94",
-    "plane": "c8551d79a358201e063456362305769dd2c94e423e2865d00bd25dff84af052e",
-    "heat": "e02e8475c8ca607c03131d9231b01e0c78334011c0b44127731deb161fb3cb7b",
-    "feedback": "4a8a41c89b702ab60a5d73dfab55a3fa10bda9e7f9d4863b683f88a8df060883",
-    "sensing": "d416c07ba1b0ddc407eda8559b4df314c391ebddc9129769b213f5594258469a",
-    "fit": "dfd8847240fa7594260aec5a960928a62071acf1f3f028b07ee86d320341c543",
-    "validation": "a307c051391688bfde721fd82cf50ecb0bf8051f462a7efbad009fa82857e469",
-    "english": "395768f5a91ec994c4b904b08af1d14ca97c84b8eb59c8e3622b59184602a78c",
-    "mobile": "81fd67ef5be71f471de4420973c9d36e91b613591bc7056cb5ad870f901cc1d7"
+    "overview": "1317423f6d854a3b6f662c140093d64a2e8ba774939a017757c80623be54fe10",
+    "bounds": "57d02c66cb8a0ade51750aad881819791cebd7bd8d13ff1518764442772116f9",
+    "fourier": "83cb0e80dc3da20f30c89945b7aa6151ad553ff37c5e98186638a77b566cc7f6",
+    "placement": "60b6c7676e90c2d073fc78c613c0bfbc3e542951b11f791ac5e30a14647a8f3d",
+    "plane": "fa710b1e5cd686287138a6461e26faea8bbed416e6a04ebe9431700e5e470d50",
+    "heat": "ce9ea027a4d58d11902ea79154990a30a44ad511609bf755b2320693f9fe62f5",
+    "feedback": "c6f8f9adf42abb76e197bbd0b33cb06c7da568ca578bf82633d1af22b5ecf3e1",
+    "sensing": "fa58954b8ecebb86c0cce6746f64617b54dc10d88456d82a7dac0ba0f4028d95",
+    "fit": "27d1ab0e56a4260f50dd7fa58f10face4d2e97ab18e6543323a020901f46a319",
+    "validation": "83b4bbf2bbb9f76e29d7a5fd13799361dbf931adc05eb5321e266a157d87b3d8",
+    "english": "2342126ed94da4c2edd8e73e6366e88d45cb1d0fb48e1ed4dfe924e4ba15a275",
+    "mobile": "d873e1e49d8c9e5ff9319c6217131a4f6b4d16a962c4b9f079902693263cd6d3"
   },
   "sweeps": [
     {
@@ -43,7 +43,7 @@
       "views": 25
     }
   ],
-  "edge": "159.0.4402.72",
+  "edge": "159.0.4402.78",
   "cases": [
     "reversal",
     "rescue",
@@ -108,7 +108,7 @@
     80.94101264032345,
     75.22202685922213
   ],
-  "seconds": 50.75073360001261,
-  "utc": "2026-12-22T13:03:32.071+00:00",
+  "seconds": 38.862094900003285,
+  "utc": "2026-12-24T05:56:12.785+00:00",
   "errors": []
 }
