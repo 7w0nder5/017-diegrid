@@ -14,7 +14,9 @@ DieGrid 让你从这条波形出发，追查端口耦合、比较时序与器件
 
 **[公开阻抗测量](validation/public-capacitor.json)** · 对 Kareem 与 Hur 的 [2,200 µF 铝电解电容扫频](https://data.mendeley.com/datasets/92d7z8wxrj/1)按频率分组留出。单组串联 RLC 在 4 Hz–8 MHz 的 2,140 个留出观测上平均绝对相对误差为 93.99%。限定在 4 Hz–10 kHz 重新拟合，200 个留出观测为 2.64%。两者评价频带不同。这项实验揭示集总模型的带宽限制，不可据此校准封装 nF 支路。
 
-`python validation/public_capacitor.py --archive sweep.zip --download` 按 CC BY 4.0 来源下载校验并复算，已有数据时省略 `--download`。
+`python validation/public_capacitor.py --archive sweep.zip --download` 按 CC BY 4.0 来源下载校验并复算，已有数据时省略 `--download`。若下载受限，从上方数据页选择 Download All，保留原 ZIP 并传给 `--archive`。
+
+三个文件名均含 3.3V，10,703 行的 `DC Bias (V)` 列却均为 1 V。报告按原始列值记录，实际施加的偏压尚未确认。这里只比较频率与阻抗，不推断偏压效应。
 
 **[复算仿真](tests/droop-interaction.test.mjs)** · `node --test tests/droop-interaction.test.mjs`
 

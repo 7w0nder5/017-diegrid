@@ -27,6 +27,7 @@
   },
   "conditions": {
     "dcBiasV": 1.0,
+    "biasNote": "Entry names include 3.3V. All 10703 rows report 1 V in DC Bias (V). Actual applied bias is unresolved. Do not infer bias dependence.",
     "acLevelVrms": 0.1,
     "integration": "SLOW2",
     "ambientTemperatureC": {

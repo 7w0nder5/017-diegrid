@@ -14,7 +14,8 @@ import json
 import math
 from pathlib import Path
 from statistics import median
-from urllib.request import urlopen
+from tempfile import NamedTemporaryFile
+from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 DATASET_DOI = "10.17632/92d7z8wxrj.1"
@@ -31,10 +32,10 @@ HEADER = ("No.", "Time (sec)", "Frequency (Hz)", "DC Bias (V)", "AC Level (V)", 
 
 
 def verify_archive(path: Path) -> dict:
-    digest = sha256(path.read_bytes()).hexdigest()
     size = path.stat().st_size
     if size != ARCHIVE_BYTES:
         raise ValueError(f"archive size {size} does not equal {ARCHIVE_BYTES}")
+    digest = sha256(path.read_bytes()).hexdigest()
     if digest != ARCHIVE_SHA256:
         raise ValueError(f"archive SHA-256 {digest} does not equal {ARCHIVE_SHA256}")
     return {"bytes": size, "sha256": digest}
@@ -42,21 +43,27 @@ def verify_archive(path: Path) -> dict:
 
 def download_archive(path: Path) -> dict:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".part")
-    digest = sha256()
-    size = 0
+    if path.exists():
+        return verify_archive(path)
+    request = Request(DOWNLOAD_URL, headers={
+        "User-Agent": "DieGrid/1.0 (https://github.com/7w0nder5/017-diegrid)"
+    })
+    temporary = None
     try:
-        with urlopen(DOWNLOAD_URL, timeout=60) as response, temporary.open("wb") as output:
+        with urlopen(request, timeout=60) as response, NamedTemporaryFile(
+            dir=path.parent, delete=False
+        ) as output:
+            temporary = Path(output.name)
             while block := response.read(1024 * 1024):
+                if output.tell() + len(block) > ARCHIVE_BYTES:
+                    raise ValueError("download exceeds published archive size")
                 output.write(block)
-                digest.update(block)
-                size += len(block)
-        if size != ARCHIVE_BYTES or digest.hexdigest() != ARCHIVE_SHA256:
-            raise ValueError(f"download verification failed: bytes={size}, sha256={digest.hexdigest()}")
+        info = verify_archive(temporary)
         temporary.replace(path)
+        return info
     finally:
-        temporary.unlink(missing_ok=True)
-    return {"bytes": size, "sha256": digest.hexdigest()}
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def _float(value: str, name: str) -> float:
@@ -168,8 +175,8 @@ def _grouped_split(rows: list[dict]) -> tuple[list[dict], list[dict]]:
     return training, holdout
 
 
-def analyze_archive(path: Path, *, verify: bool = True) -> dict:
-    archive = verify_archive(path) if verify else {"bytes": path.stat().st_size, "sha256": sha256(path.read_bytes()).hexdigest()}
+def analyze_archive(path: Path) -> dict:
+    archive = verify_archive(path)
     with ZipFile(path) as zipped:
         missing = [entry for entry in ENTRIES if entry not in zipped.namelist()]
         if missing:
@@ -214,6 +221,7 @@ def analyze_archive(path: Path, *, verify: bool = True) -> dict:
         },
         "conditions": {
             "dcBiasV": biases[0],
+            "biasNote": "Entry names include 3.3V. All 10703 rows report 1 V in DC Bias (V). Actual applied bias is unresolved. Do not infer bias dependence.",
             "acLevelVrms": levels[0],
             "integration": "SLOW2",
             "ambientTemperatureC": {"nominal": 22, "tolerance": 2},
@@ -253,6 +261,8 @@ def main() -> int:
     parser.add_argument("--download", action="store_true", help="download the exact version-1 archive before analysis")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.output and args.output.resolve() == args.archive.resolve():
+        parser.error("output must differ from the input archive")
     if args.download:
         download_archive(args.archive)
     report = analyze_archive(args.archive)

@@ -1,3 +1,5 @@
+from io import BytesIO
+from unittest.mock import patch
 import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -67,6 +69,24 @@ class PublicCapacitorTest(unittest.TestCase):
                 subject.verify_archive(path)
         finally:
             temporary.cleanup()
+
+    def test_bad_download_never_replaces_existing_input(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "source.zip"
+            path.write_bytes(b"preserve")
+            with patch.object(subject, "urlopen") as fetch:
+                with self.assertRaisesRegex(ValueError, "archive size"):
+                    subject.download_archive(path)
+                fetch.assert_not_called()
+            self.assertEqual(path.read_bytes(), b"preserve")
+
+    def test_overlong_response_is_deleted_without_publishing_it(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "source.zip"
+            with patch.object(subject, "urlopen", return_value=BytesIO(b"abc")), patch.object(subject, "ARCHIVE_BYTES", 2):
+                with self.assertRaisesRegex(ValueError, "exceeds"):
+                    subject.download_archive(path)
+            self.assertEqual(list(path.parent.iterdir()), [])
 
     def test_grouped_split_keeps_duplicate_frequency_together(self):
         rows = [{"frequencyHz": frequency, "tag": tag} for frequency, tag in [
