@@ -48,6 +48,15 @@ examples/reversal.json
 examples/ring.json
 examples/skew.json
 examples/transfer.json
+fpga/README.md
+fpga/bench.py
+fpga/board.sv
+fpga/board_tb.sv
+fpga/experiment.sv
+fpga/generate.mjs
+fpga/icebreaker.pcf
+fpga/implementation.json
+fpga/test_bench.py
 package.json
 rtl/diegrid_guard.v
 rtl/guard_formal.sv
@@ -57,6 +66,7 @@ src/data.mjs
 src/enclosure.mjs
 src/ev6.mjs
 src/evidence.mjs
+src/guard-measurement.mjs
 src/guard.mjs
 src/hardware.mjs
 src/identify.mjs
@@ -76,10 +86,12 @@ src/thermal.mjs
 tests/assembly.test.mjs
 tests/diagnosis.test.mjs
 tests/droop-interaction.test.mjs
+tests/guard-measurement.test.mjs
 tests/guard.test.mjs
 tests/io.test.mjs
 tests/power.test.mjs
 tests/probes.test.mjs
+tests/public-capacitor.test.mjs
 tests/refinement.test.mjs
 tests/thermal.test.mjs
 tests/verification.test.mjs
@@ -87,6 +99,7 @@ tools/build.mjs
 tools/distribution.txt
 tools/evidence.mjs
 tools/examples.mjs
+tools/guard-capture.mjs
 tools/guard.mjs
 tools/package.py
 tools/thermal.mjs
@@ -127,7 +140,10 @@ validation/parts/summary.json
 validation/probe-fixture.mjs
 validation/probe.json
 validation/probe_reference.py
+validation/public-capacitor.json
 validation/public.py
+validation/public_capacitor.py
+validation/public_capacitor_test.py
 validation/reference.json
 validation/reference.py
 validation/resolution.mjs

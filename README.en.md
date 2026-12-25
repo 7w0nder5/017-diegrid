@@ -6,6 +6,14 @@
 
 [![DieGrid in English](docs/english.png)](https://7w0nder5.github.io/017-diegrid/?lang=en#reversal)
 
+**[iCEBreaker guard](fpga/README.md)** · RTL and synthesized UART traces match the reference on 512 lane-cycles of undervoltage, temperature, latch and recovery events. Bitstream built, physical board untested. Check [external traces](tests/guard-measurement.test.mjs) via `node tools/guard-capture.mjs capture.json`. Exit codes 0, 1 and 2 indicate match, mismatch and invalid input.
+
+The [two-cycle fixture](tests/guard-measurement.test.mjs) defines the input. Limit each CLI input to 16 MiB and 32,768 consecutive cycles from reset. Hardware records require the raw file digest in `evidence.sha256`. Published traces also require `license`, HTTPS `authorizationUrl` and `retrieved` (YYYY-MM-DD). Verify the original file and permissions separately.
+
+**[Measured impedance](validation/public-capacitor.json)** · Using [Kareem and Hur's 2,200 µF electrolytic sweep](https://data.mendeley.com/datasets/92d7z8wxrj/1) under CC BY 4.0, a single series RLC fit gives 93.99% mean absolute percentage error on 2,140 held-out observations over 4 Hz–8 MHz. A separate 4 Hz–10 kHz fit gives 2.64% on 200 held-out observations. Different bands are scored. This study cannot calibrate the package-scale nF network.
+
+Run `python validation/public_capacitor.py --archive sweep.zip --download` to fetch and verify the source. Omit `--download` when using a local copy.
+
 **[Reproduce the simulation](tests/droop-interaction.test.mjs)** · `node --test tests/droop-interaction.test.mjs`
 
 Cross capacitor placement with switching timing in four runs. Verify equal charge and DC droop before measuring the interaction in peak droop.

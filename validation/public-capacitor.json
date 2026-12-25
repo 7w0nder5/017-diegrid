@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "evidence": {
+    "classification": "public-measurement",
+    "title": "Aluminum Electrolytic Capacitor Sweep & Broadband",
+    "authors": [
+      "AKEEM BAYO KAREEM",
+      "Jangwook Hur"
+    ],
+    "doi": "10.17632/92d7z8wxrj.1",
+    "source": "https://data.mendeley.com/datasets/92d7z8wxrj/1",
+    "download": "https://data.mendeley.com/public-api/zip/92d7z8wxrj/download/1",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseCheck": "Dataset page reviewed manually on 2026-12-25. Archive digest covers data only.",
+    "instrument": "HIOKI IM3536 LCR meter; four-terminal Kelvin",
+    "published": "2026-05-08",
+    "archive": {
+      "bytes": 17734580,
+      "sha256": "4cc0257c2ca5fdee6ad237b79ceb8dc3fbd19cde27d402d1a7a119587bc7b8b8"
+    },
+    "entries": [
+      "Aluminum Electrolytic Capacitor Sweep & Broadband/2200uf/data_2200uf_3.3V_Sweep 1-SM6rL9.csv",
+      "Aluminum Electrolytic Capacitor Sweep & Broadband/2200uf/data_2200uf_3.3V_Sweep 2-JWdZOG.csv",
+      "Aluminum Electrolytic Capacitor Sweep & Broadband/2200uf/data_2200uf_3.3V_Sweep 3-gHaQYo.csv"
+    ]
+  },
+  "conditions": {
+    "dcBiasV": 1.0,
+    "acLevelVrms": 0.1,
+    "integration": "SLOW2",
+    "ambientTemperatureC": {
+      "nominal": 22,
+      "tolerance": 2
+    },
+    "frequencyHz": {
+      "minimum": 4.0,
+      "maximum": 8000000.0
+    },
+    "units": {
+      "frequency": "Hz",
+      "impedance": "ohm",
+      "capacitance": "F",
+      "voltage": "V RMS"
+    }
+  },
+  "samples": {
+    "totalRows": 10703,
+    "uniqueFrequencies": 10701,
+    "perSweep": [
+      1001,
+      1901,
+      7801
+    ],
+    "overlapFrequenciesHz": [
+      10000.0,
+      200000.0
+    ]
+  },
+  "seriesCsConsistency": {
+    "meanAbsoluteOhm": 3.3658459322558546e-06,
+    "maxAbsoluteOhm": 0.00042505681241777893,
+    "meanRelativePercent": 0.0019610642080766377,
+    "maxRelativePercent": 0.04022188422756606,
+    "relativeSamples": 10703
+  },
+  "seriesRlc": {
+    "split": "sorted frequency groups modulo 5; remainder 4 held out (20%); duplicate boundary observations remain in one partition",
+    "method": "unweighted least squares of signed reactance; median series resistance",
+    "resistanceOhm": 0.18675,
+    "inductanceH": 1.1042913886696571e-07,
+    "capacitanceF": 0.0021188925324819676,
+    "trainingSamples": 8563,
+    "trainingImpedanceError": {
+      "meanAbsoluteOhm": 0.08557189580578405,
+      "maxAbsoluteOhm": 103.34501316882339,
+      "meanRelativePercent": 94.05599895344959,
+      "maxRelativePercent": 680.1408431537478,
+      "relativeSamples": 8563
+    },
+    "holdoutSamples": 2140,
+    "holdoutImpedanceError": {
+      "meanAbsoluteOhm": 0.07355386773396005,
+      "maxAbsoluteOhm": 0.20755681846681173,
+      "meanRelativePercent": 93.98543114974773,
+      "maxRelativePercent": 676.2651722659153,
+      "relativeSamples": 2140
+    }
+  },
+  "bandLocalSeriesRlc": {
+    "interpretation": "A physical series-RLC equivalent is fitted only where the sweep includes the capacitive-to-inductive transition. The narrower result quantifies the limit of one frequency-invariant three-element model.",
+    "fits": [
+      {
+        "frequencyBand": "4 Hz to 10 kHz",
+        "method": "unweighted least squares of signed reactance; median series resistance",
+        "resistanceOhm": 0.02381,
+        "inductanceH": 1.0031320485819956e-07,
+        "capacitanceF": 0.002118816411884271,
+        "trainingSamples": 802,
+        "trainingImpedanceError": {
+          "meanAbsoluteOhm": 0.0027532760055883464,
+          "maxAbsoluteOhm": 0.08083722146810945,
+          "meanRelativePercent": 2.591054347708296,
+          "maxRelativePercent": 8.245377104070732,
+          "relativeSamples": 802
+        },
+        "holdoutSamples": 200,
+        "holdoutImpedanceError": {
+          "meanAbsoluteOhm": 0.0025750893924265943,
+          "maxAbsoluteOhm": 0.059932088102001346,
+          "meanRelativePercent": 2.6352504212992085,
+          "maxRelativePercent": 8.219813099168993,
+          "relativeSamples": 200
+        }
+      }
+    ],
+    "notFitted": [
+      {
+        "frequencyBand": "above 10 kHz to 200 kHz",
+        "reason": "inductive-only observations do not identify capacitance independently"
+      },
+      {
+        "frequencyBand": "above 200 kHz to 8 MHz",
+        "reason": "inductive-only observations do not identify capacitance independently"
+      }
+    ]
+  },
+  "comparability": {
+    "comparable": "frequency-indexed impedance units, series-RLC calculation and residual reporting",
+    "notComparable": "This 2200 uF aluminum electrolytic component and its fixture are not the DieGrid package/board nF branches, workload, or digital guard.",
+    "decisionBoundary": "The fit validates the offline analysis path only; it does not calibrate DieGrid, qualify an FPGA board, or certify hardware randomness/reliability."
+  }
+}

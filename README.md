@@ -8,6 +8,14 @@ DieGrid 让你从这条波形出发，追查端口耦合、比较时序与器件
 
 [![四芯粒供电与电源轨波形](docs/overview.png)](https://7w0nder5.github.io/017-diegrid/#reversal)
 
+**[iCEBreaker 四路保护逻辑](fpga/README.md)** · 对照欠压、过热、故障锁存与恢复。128 拍共 512 个通道周期的 RTL 和综合后网表输出均与参考模型一致。已生成位流，尚未上板。外部逐周期记录可用 `node tools/guard-capture.mjs capture.json` [核对](tests/guard-measurement.test.mjs)。一致、失配和无效输入的退出码分别为 0、1、2。
+
+外部记录按 [两拍样例](tests/guard-measurement.test.mjs) 填写。命令行一次读取一个文件，最多 16 MiB、32,768 拍，第一拍从复位释放后开始。硬件记录须填原始采集文件的 `evidence.sha256`。公开记录还须填 `license`、HTTPS `authorizationUrl` 和获取日 `retrieved`（YYYY-MM-DD）。工具校验字段格式并保留来源，复核者要另行比对原件和许可。
+
+**[公开阻抗测量](validation/public-capacitor.json)** · 对 Kareem 与 Hur 的 [2,200 µF 铝电解电容扫频](https://data.mendeley.com/datasets/92d7z8wxrj/1)按频率分组留出。单组串联 RLC 在 4 Hz–8 MHz 的 2,140 个留出观测上平均绝对相对误差为 93.99%。限定在 4 Hz–10 kHz 重新拟合，200 个留出观测为 2.64%。两者评价频带不同。这项实验揭示集总模型的带宽限制，不可据此校准封装 nF 支路。
+
+`python validation/public_capacitor.py --archive sweep.zip --download` 按 CC BY 4.0 来源下载校验并复算，已有数据时省略 `--download`。
+
 **[复算仿真](tests/droop-interaction.test.mjs)** · `node --test tests/droop-interaction.test.mjs`
 
 把接入电容与错峰开关拆成 2×2 对照。核对四组负载电荷和直流压降，计算两个因素共同作用时额外增加的峰值压降。
