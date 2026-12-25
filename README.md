@@ -12,7 +12,11 @@ DieGrid 让你从这条波形出发，追查端口耦合、比较时序与器件
 
 外部记录按 [两拍样例](tests/guard-measurement.test.mjs) 填写。命令行一次读取一个文件，最多 16 MiB、32,768 拍，第一拍从复位释放后开始。硬件记录须填原始采集文件的 `evidence.sha256`。公开记录还须填 `license`、HTTPS `authorizationUrl` 和获取日 `retrieved`（YYYY-MM-DD）。工具校验字段格式并保留来源，复核者要另行比对原件和许可。
 
-**[公开阻抗测量](validation/public-capacitor.json)** · 对 Kareem 与 Hur 的 [2,200 µF 铝电解电容扫频](https://data.mendeley.com/datasets/92d7z8wxrj/1)按频率分组留出。单组串联 RLC 在 4 Hz–8 MHz 的 2,140 个留出观测上平均绝对相对误差为 93.99%。限定在 4 Hz–10 kHz 重新拟合，200 个留出观测为 2.64%。两者评价频带不同。这项实验揭示集总模型的带宽限制，不可据此校准封装 nF 支路。
+**[修复限流值回绕](rtl/counter_tb.sv)** · 扩展恢复时间时，第 4 拍的 64 × 4 原本会在 8 位寄存器中变成 0。对齐软件模型后，6 拍恢复的完整序列是 128、64、128、192、224、224、255。对两种计数器的 2–255 拍长度做 254 组配对仿真，逐组检查 767 拍。
+
+**[同一留出集上的阻抗对照](validation/public-capacitor.json)** · 使用 Kareem 与 Hur 的 [2,200 µF 铝电解电容扫频](https://data.mendeley.com/datasets/92d7z8wxrj/1)。频率分组后每 5 组留出 1 组。在 4 Hz–8 MHz 的同一批 2,140 个观测上，只把串联电阻从中位数改为按训练集阻抗幅值平方倒数加权的均值，幅值 MAPE 从 93.99% 降至 6.04%，平均绝对误差从 73.55 降至 39.42 mΩ。同时对电抗加权时 MAPE 为 8.52%，平均绝对误差反升至 150.68 mΩ。
+
+再把 200 kHz 以上的 7,800 个观测全部留出，基准、仅电阻加权、两项加权的 MAPE 分别为 7.75%、7.73%、16.01%。邻近频点上的优势没有延续到高频外推。这项分析无法标定封装 nF 支路。
 
 `python validation/public_capacitor.py --archive sweep.zip --download` 按 CC BY 4.0 来源下载校验并复算，已有数据时省略 `--download`。若下载受限，从上方数据页选择 Download All，保留原 ZIP 并传给 `--archive`。
 

@@ -45,7 +45,7 @@ def packed(state,droop,thermal):
     return (fault<<48)|(t<<44)|(d<<40)|(mode<<32)|limit
 def initial():
     return {'mode':[0]*4,'limit':[255]*4,'bad':[0]*4,'good':[0]*4}
-def step(old,frame):
+def step(old,frame,persistent=3,recovery=4):
     out={k:v[:] for k,v in old.items()}
     droop=[v<=720 for v in frame['supplyMv']]
     thermal=[v>=95 for v in frame['temperatureC']]
@@ -62,8 +62,8 @@ def step(old,frame):
                 out['limit'][i]=255; out['bad'][i]=0; out['good'][i]=0
         elif mode==1:
             if trip:
-                if old['bad'][i]>=2:
-                    out['mode'][i]=3; out['limit'][i]=0; out['bad'][i]=3; out['good'][i]=0
+                if old['bad'][i]>=persistent-1:
+                    out['mode'][i]=3; out['limit'][i]=0; out['bad'][i]=persistent; out['good'][i]=0
                 else:
                     out['limit'][i]=64; out['bad'][i]=old['bad'][i]+1; out['good'][i]=0
             elif release:
@@ -73,7 +73,7 @@ def step(old,frame):
                 out['mode'][i]=1; out['limit'][i]=64; out['bad'][i]=1; out['good'][i]=0
             elif release:
                 good=old['good'][i]+1
-                if good>=4:
+                if good>=recovery:
                     out['mode'][i]=0; out['limit'][i]=255; out['bad'][i]=0; out['good'][i]=0
                 else:
                     out['good'][i]=good; out['limit'][i]=min(224,64*good)
@@ -81,7 +81,7 @@ def step(old,frame):
             if frame['clearFault'][i] and release:
                 out['mode'][i]=2; out['limit'][i]=64; out['bad'][i]=0; out['good'][i]=1
             else:
-                out['limit'][i]=0; out['bad'][i]=3; out['good'][i]=0
+                out['limit'][i]=0; out['bad'][i]=persistent; out['good'][i]=0
     return out,droop,thermal
 
 start_utc=utc(); before=time.perf_counter()
@@ -104,6 +104,33 @@ sim_text=run([VVP,sim,'+VECTORS=out/guard/vectors.mem'],env=environment)
 rtl=[line.lower() for line in sim_text.splitlines() if re.fullmatch(r'[0-9a-fA-F]{13}',line)]
 rtl_mismatch=sum(a!=b['packed'] for a,b in zip(rtl,vectors['outputs']))+abs(len(rtl)-COUNT)
 
+# Exercise a legal non-default recovery parameter.  The JavaScript model
+# saturates its Q8 command at 224; an 8-bit RTL multiply used to wrap to zero
+# on the fourth and fifth recovery samples when RECOVERY_CYCLES exceeded four.
+parameter_frames=[]
+safe={'supplyMv':[800]*4,'temperatureC':[40]*4,'injectFault':[0]*4,'clearFault':[0]*4}
+bad={**safe,'supplyMv':[700,800,800,800]}
+parameter_frames=[bad]+[safe]*6
+parameter_state=initial(); parameter_expected=[]; parameter_memory=[]
+for frame in parameter_frames:
+    parameter_state,droop,thermal=step(parameter_state,frame,recovery=6)
+    parameter_expected.append(f'{packed(parameter_state,droop,thermal):013x}')
+    supply=sum(value<<(12*i) for i,value in enumerate(frame['supplyMv']))
+    temperature=sum(value<<(10*i) for i,value in enumerate(frame['temperatureC']))
+    inject=sum(value<<i for i,value in enumerate(frame['injectFault']))
+    clear=sum(value<<i for i,value in enumerate(frame['clearFault']))
+    parameter_memory.append(f'{(clear<<92)|(inject<<88)|(temperature<<48)|supply:024x}')
+parameter_mem=out/'recovery6.mem'
+parameter_mem.write_text('\n'.join(parameter_memory)+'\n',encoding='ascii')
+parameter_sim=out/'recovery6.vvp'
+run([IVERILOG,'-g2012','-s','guard_tb',f'-Pguard_tb.COUNT={len(parameter_frames)}',
+     '-Pguard_tb.RECOVERY_CYCLES=6','-o',parameter_sim,'rtl/diegrid_guard.v','rtl/guard_tb.sv'],env=environment)
+parameter_text=run([VVP,parameter_sim,'+VECTORS=out/guard/recovery6.mem'],env=environment)
+parameter_rtl=[line.lower() for line in parameter_text.splitlines() if re.fullmatch(r'[0-9a-fA-F]{13}',line)]
+parameter_mismatch=sum(a!=b for a,b in zip(parameter_rtl,parameter_expected))+abs(len(parameter_rtl)-len(parameter_expected))
+if parameter_mismatch:
+    raise AssertionError({'parameterMismatch':parameter_mismatch,'rtl':parameter_rtl,'expected':parameter_expected})
+
 formal_cache=out/'cache'
 formal_cache.mkdir(parents=True,exist_ok=True)
 environment['YOWASP_CACHE_DIR']=str(formal_cache)
@@ -122,19 +149,21 @@ if 'Induction step proven: SUCCESS!' not in induction:
     raise AssertionError('Inductive argument incomplete')
 mutations=[]
 original=(ROOT/'rtl/diegrid_guard.v').read_text('utf8')
+cell_source,top_source=original.split('\nmodule diegrid_guard #(',1)
 for label,before_value,after_value in [
     ('droop threshold','TRIP_MV=720','TRIP_MV=719'),
     ('persistence','PERSIST_CYCLES=3','PERSIST_CYCLES=4'),
     ('recovery','RECOVERY_CYCLES=4','RECOVERY_CYCLES=5')]:
-    assert original.count(before_value)==1
-    (out/'mutant.v').write_text(original.replace(before_value,after_value),'utf8')
+    assert cell_source.count(before_value)==1
+    mutant=cell_source.replace(before_value,after_value)+'\nmodule diegrid_guard #('+top_source
+    (out/'mutant.v').write_text(mutant,'utf8')
     result=formal('out/guard/mutant.v',bounded.replace('-verify','-falsify'))
     if 'SAT proof finished - model found: FAIL!' not in result:
         raise AssertionError('Undetected mutation '+label)
     mutations.append(label)
 synthesis_text=run([YOSYS,'-p','read_verilog -sv rtl/diegrid_guard.v; synth -top diegrid_guard; check -assert'],env=environment)
 synthesis_passed='ERROR:' not in synthesis_text
-if python_mismatch or rtl_mismatch or not proof_passed or not synthesis_passed:
+if python_mismatch or rtl_mismatch or parameter_mismatch or not proof_passed or not synthesis_passed:
     raise AssertionError({'pythonMismatch':python_mismatch,'rtlMismatch':rtl_mismatch,'rtlLines':len(rtl),
         'rtlFirst':rtl[:2],'expectedFirst':[x['packed'] for x in vectors['outputs'][:2]],
         'proofPassed':proof_passed,'synthesisPassed':synthesis_passed,'formalTail':formal_text[-2000:]})
@@ -154,6 +183,8 @@ report={
     'sources':source_hashes,
     'seed':vectors['seed'],'vectors':COUNT,'cyclesCompared':COUNT,
     'pythonMismatch':python_mismatch,'rtlMismatch':rtl_mismatch,
+    'parameterCoverage':{'recoveryCycles':6,'cyclesCompared':len(parameter_frames),
+                         'rtlMismatch':parameter_mismatch,'limitQ8Lane0':[128,64,128,192,224,224,255]},
     'proof':{'engine':'yowasp-yosys sat','bound':BOUND,'passed':proof_passed,'warnings':0,
              'temporalInduction':True,'states':8,'mutationsDetected':mutations},
     'synthesis':{'engine':'yowasp-yosys synth','top':'diegrid_guard','passed':synthesis_passed},

@@ -42,7 +42,12 @@ always @(posedge clk) begin
     RECOVER: if(trip) begin state<=LIMITED; current_limit_q8<=8'd64; bad_cycles<=1; good_cycles<=0; end
       else if(release_ok) begin
         if(good_cycles+1'b1>=RECOVERY_CYCLES) begin state<=NORMAL; current_limit_q8<=8'd255; bad_cycles<=0; good_cycles<=0; end
-        else begin good_cycles<=good_cycles+1'b1; current_limit_q8<=64*(good_cycles+1'b1); end
+        else begin
+          good_cycles<=good_cycles+1'b1;
+          // Recovery settings longer than four cycles must hold the highest
+          // protective command instead of wrapping the 8-bit multiplication.
+          current_limit_q8<=(good_cycles>=8'd3)?8'd224:64*(good_cycles+1'b1);
+        end
       end
     FAULT: if(clear_fault&&release_ok) begin state<=RECOVER; current_limit_q8<=8'd64; bad_cycles<=0; good_cycles<=1; end
       else begin current_limit_q8<=0; bad_cycles<=PERSIST_CYCLES; good_cycles<=0; end
@@ -51,7 +56,10 @@ always @(posedge clk) begin
 end
 endmodule
 
-module diegrid_guard(
+module diegrid_guard #(
+  parameter integer PERSIST_CYCLES=3,
+  parameter integer RECOVERY_CYCLES=4
+)(
   input wire clk,input wire rst_n,input wire [47:0] supply_mv,input wire [39:0] temperature_c,
   input wire [3:0] inject_fault,input wire [3:0] clear_fault,
   output wire [31:0] current_limit_q8,output wire [7:0] state,
@@ -59,7 +67,7 @@ module diegrid_guard(
 );
 genvar i;
 generate for(i=0;i<4;i=i+1) begin:cells
-  diegrid_guard_cell guard_cell(
+  diegrid_guard_cell #(.PERSIST_CYCLES(PERSIST_CYCLES),.RECOVERY_CYCLES(RECOVERY_CYCLES)) guard_cell(
     .clk(clk),.rst_n(rst_n),.supply_mv(supply_mv[i*12+:12]),.temperature_c(temperature_c[i*10+:10]),
     .inject_fault(inject_fault[i]),.clear_fault(clear_fault[i]),.current_limit_q8(current_limit_q8[i*8+:8]),
     .state(state[i*2+:2]),.droop_alarm(droop_alarm[i]),.thermal_alarm(thermal_alarm[i]),.fault_latched(fault_latched[i])

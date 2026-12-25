@@ -10,7 +10,11 @@
 
 The [two-cycle fixture](tests/guard-measurement.test.mjs) defines the input. Limit each CLI input to 16 MiB and 32,768 consecutive cycles from reset. Hardware records require the raw file digest in `evidence.sha256`. Published traces also require `license`, HTTPS `authorizationUrl` and `retrieved` (YYYY-MM-DD). Verify the original file and permissions separately.
 
-**[Measured impedance](validation/public-capacitor.json)** · Using [Kareem and Hur's 2,200 µF electrolytic sweep](https://data.mendeley.com/datasets/92d7z8wxrj/1) under CC BY 4.0, a single series RLC fit gives 93.99% mean absolute percentage error on 2,140 held-out observations over 4 Hz–8 MHz. A separate 4 Hz–10 kHz fit gives 2.64% on 200 held-out observations. Different bands are scored. This study cannot calibrate the package-scale nF network.
+**[Recovery overflow](rtl/counter_tb.sv)** · With a longer recovery, 64 × 4 wrapped to zero in an 8-bit register. Clamping at 224 restores the six-step recovery sequence after the initial trip. Checked 254 pairs of counter lengths over 767 cycles each, covering lengths 2–255 for both counters.
+
+**[Same-band impedance comparison](validation/public-capacitor.json)** · Fit a series RLC to [Kareem and Hur's 2,200 µF sweep](https://data.mendeley.com/datasets/92d7z8wxrj/1) under CC BY 4.0. Holding out every fifth frequency group gives 2,140 observations from 4 Hz to 8 MHz. Replacing median ESR with a training mean weighted by 1/|Z|² cuts magnitude MAPE from 93.99% to 6.04% and MAE from 73.55 to 39.42 mΩ. Weighting reactance too gives 8.52% MAPE but 150.68 mΩ MAE.
+
+Hold out all 7,800 readings above 200 kHz instead and the same three fits give 7.75%, 7.73% and 16.01% MAPE. Local interpolation gains barely transfer to extrapolation. The electrolytic sweep cannot calibrate the package nF network.
 
 Run `python validation/public_capacitor.py --archive sweep.zip --download` to fetch and verify the source. Omit `--download` when using a local copy. If the endpoint rejects a request, use Download All on the dataset page and point `--archive` to the unmodified ZIP.
 

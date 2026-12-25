@@ -49,6 +49,14 @@ test('four released cycles restore full current in controlled steps',()=>{
   assert.deepEqual(rows.slice(1).map(x=>x.limitQ8[0]),[64,128,192,255])
   assert.equal(rows.at(-1).mode[0],0)
 })
+test('long recovery settings saturate at 224 instead of wrapping the 8-bit command',()=>{
+  const bad=withFrame({supplyMv:[700,800,800,800]}),ok=safe()
+  let state=createGuard({recoveryCycles:6})
+  const rows=[]
+  for(const frame of [bad,ok,ok,ok,ok,ok,ok]) {state=stepGuard(state,frame); rows.push(state)}
+  assert.deepEqual(rows.map(x=>x.limitQ8[0]),[128,64,128,192,224,224,255])
+  assert.deepEqual(rows.map(x=>x.mode[0]),[1,2,2,2,2,2,0])
+})
 test('fault clear is ignored until voltage and temperature release',()=>{
   const inject=withFrame({injectFault:[1,0,0,0]}),clearBand=withFrame({supplyMv:[750,800,800,800],clearFault:[1,0,0,0]})
   const s=guardTrace([inject,clearBand]).at(-1)

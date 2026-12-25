@@ -58,6 +58,7 @@ fpga/icebreaker.pcf
 fpga/implementation.json
 fpga/test_bench.py
 package.json
+rtl/counter_tb.sv
 rtl/diegrid_guard.v
 rtl/guard_formal.sv
 rtl/guard_tb.sv

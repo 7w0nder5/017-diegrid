@@ -88,6 +88,144 @@
       "relativeSamples": 2140
     }
   },
+  "fitSensitivity": {
+    "objective": "Inverse squared measured magnitude weights on training rows only. Evaluate magnitude MAPE and absolute errors on the original grouped holdout.",
+    "weightedROnly": {
+      "method": "unweighted least squares of signed reactance; relative least squares series resistance",
+      "resistanceOhm": 0.026449716182937417,
+      "inductanceH": 1.1042913886696571e-07,
+      "capacitanceF": 0.0021188925324819676,
+      "trainingSamples": 8563,
+      "trainingImpedanceError": {
+        "meanAbsoluteOhm": 0.05145182485622449,
+        "maxAbsoluteOhm": 103.47038081793534,
+        "meanRelativePercent": 6.056531192138786,
+        "maxRelativePercent": 99.9289005813329,
+        "relativeSamples": 8563
+      },
+      "holdoutSamples": 2140,
+      "holdoutImpedanceError": {
+        "meanAbsoluteOhm": 0.03941818221139238,
+        "maxAbsoluteOhm": 0.1833422212162268,
+        "meanRelativePercent": 6.044236529661245,
+        "maxRelativePercent": 35.940308476632616,
+        "relativeSamples": 2140
+      }
+    },
+    "weightedXOnly": {
+      "method": "relative least squares of signed reactance; median series resistance",
+      "resistanceOhm": 0.18675,
+      "inductanceH": 1.0428728359318168e-07,
+      "capacitanceF": 0.0020189379860432594,
+      "trainingSamples": 8563,
+      "trainingImpedanceError": {
+        "meanAbsoluteOhm": 0.19717588652353876,
+        "maxAbsoluteOhm": 103.34632583956012,
+        "meanRelativePercent": 96.83062936365765,
+        "maxRelativePercent": 680.1886384460138,
+        "relativeSamples": 8563
+      },
+      "holdoutSamples": 2140,
+      "holdoutImpedanceError": {
+        "meanAbsoluteOhm": 0.18510037012655167,
+        "maxAbsoluteOhm": 0.3573938157780292,
+        "meanRelativePercent": 96.75969825708347,
+        "maxRelativePercent": 676.3174155308363,
+        "relativeSamples": 2140
+      }
+    },
+    "weightedBoth": {
+      "method": "relative least squares of signed reactance; relative least squares series resistance",
+      "resistanceOhm": 0.026449716182937417,
+      "inductanceH": 1.0428728359318168e-07,
+      "capacitanceF": 0.0020189379860432594,
+      "trainingSamples": 8563,
+      "trainingImpedanceError": {
+        "meanAbsoluteOhm": 0.16276832083871656,
+        "maxAbsoluteOhm": 103.47400643821202,
+        "meanRelativePercent": 8.53278751772013,
+        "maxRelativePercent": 99.93240210752145,
+        "relativeSamples": 8563
+      },
+      "holdoutSamples": 2140,
+      "holdoutImpedanceError": {
+        "meanAbsoluteOhm": 0.1506746452022208,
+        "maxAbsoluteOhm": 0.3606652266978072,
+        "meanRelativePercent": 8.518509333536173,
+        "maxRelativePercent": 28.389540308209497,
+        "relativeSamples": 2140
+      }
+    },
+    "extrapolation": {
+      "trainThroughHz": 200000,
+      "baseline": {
+        "method": "unweighted least squares of signed reactance; median series resistance",
+        "resistanceOhm": 0.03123,
+        "inductanceH": 1.1708422083024883e-07,
+        "capacitanceF": 0.0021178475612510864,
+        "trainingSamples": 2903,
+        "trainingImpedanceError": {
+          "meanAbsoluteOhm": 0.0474431862623496,
+          "maxAbsoluteOhm": 103.46470232988554,
+          "meanRelativePercent": 18.88593086007736,
+          "maxRelativePercent": 99.92341645086682,
+          "relativeSamples": 2903
+        },
+        "holdoutSamples": 7800,
+        "holdoutImpedanceError": {
+          "meanAbsoluteOhm": 0.14134764936743152,
+          "maxAbsoluteOhm": 0.2907256834610301,
+          "meanRelativePercent": 7.752015247171858,
+          "maxRelativePercent": 44.17886167338222,
+          "relativeSamples": 7800
+        }
+      },
+      "weightedROnly": {
+        "method": "unweighted least squares of signed reactance; relative least squares series resistance",
+        "resistanceOhm": 0.026180702832833292,
+        "inductanceH": 1.1708422083024883e-07,
+        "capacitanceF": 0.0021178475612510864,
+        "trainingSamples": 2903,
+        "trainingImpedanceError": {
+          "meanAbsoluteOhm": 0.04502084739210784,
+          "maxAbsoluteOhm": 103.46655171540696,
+          "meanRelativePercent": 11.677312365912876,
+          "maxRelativePercent": 99.92520253747873,
+          "relativeSamples": 2903
+        },
+        "holdoutSamples": 7800,
+        "holdoutImpedanceError": {
+          "meanAbsoluteOhm": 0.14125473868016822,
+          "maxAbsoluteOhm": 0.2907009010325048,
+          "meanRelativePercent": 7.730609723607826,
+          "maxRelativePercent": 44.1403046402475,
+          "relativeSamples": 7800
+        }
+      },
+      "weightedBoth": {
+        "method": "relative least squares of signed reactance; relative least squares series resistance",
+        "resistanceOhm": 0.026180702832833292,
+        "inductanceH": 9.396619610058703e-08,
+        "capacitanceF": 0.0020637454486500304,
+        "trainingSamples": 2903,
+        "trainingImpedanceError": {
+          "meanAbsoluteOhm": 0.038797267493935784,
+          "maxAbsoluteOhm": 103.4800645745506,
+          "meanRelativePercent": 6.0544517571765955,
+          "maxRelativePercent": 99.93825289205614,
+          "relativeSamples": 2903
+        },
+        "holdoutSamples": 7800,
+        "holdoutImpedanceError": {
+          "meanAbsoluteOhm": 0.4628241960904168,
+          "maxAbsoluteOhm": 0.8780824963030094,
+          "meanRelativePercent": 16.009826545098228,
+          "maxRelativePercent": 18.466164424882816,
+          "relativeSamples": 7800
+        }
+      }
+    }
+  },
   "bandLocalSeriesRlc": {
     "interpretation": "A physical series-RLC equivalent is fitted only where the sweep includes the capacitive-to-inductive transition. The narrower result quantifies the limit of one frequency-invariant three-element model.",
     "fits": [

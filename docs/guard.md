@@ -37,6 +37,14 @@ Counter observation ports exist only in formal builds. The monitor starts
 after one reset edge. Subsequent inputs are unrestricted binary values.
 The four-lane packing is exercised by simulation.
 
+The top-level RTL also exposes the persistence and recovery lengths as
+parameters.  A separate seven-cycle co-simulation sets recovery to six cycles
+and checks the command sequence `128, 64, 128, 192, 224, 224, 255`.  This is an
+important width boundary: without explicit saturation, `64 * 4` wraps to zero
+when assigned to an 8-bit command.  The reference model and RTL now both hold
+224 until the configured recovery count is reached.  The saved report records
+this parameterized comparison independently from the default formal proof.
+
 Elaboration uses explicit wires and a strict connectivity check. The script
 rejects warnings and requires counterexamples from three modified RTL copies
 that change the trip threshold, persistence length and recovery length.

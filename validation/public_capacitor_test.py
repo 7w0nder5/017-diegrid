@@ -62,6 +62,23 @@ class PublicCapacitorTest(unittest.TestCase):
         self.assertAlmostEqual(fit["capacitanceF"], capacitance, places=12)
         self.assertLess(fit["trainingImpedanceError"]["maxAbsoluteOhm"], 1e-12)
 
+    def test_relative_fit_has_no_access_to_holdout_and_matches_noiseless_data(self):
+        rows = []
+        for f in (4, 300, 2000, 10000, 50000, 1000000):
+            w = 2*math.pi*f
+            x = w*100e-9-1/(w*0.002)
+            rows.append(dict(frequencyHz=f, seriesResistanceOhm=0.04,
+                             seriesCapacitanceF=-1/(w*x), impedanceOhm=math.hypot(0.04, x)))
+        for r in (True, False):
+            for x in (True, False):
+                fit = subject._fit_series_rlc(rows[:-1], rows[-1:], weight_r=r, weight_x=x)
+                shifted = subject._fit_series_rlc(rows[:-1], [dict(rows[-1], impedanceOhm=125)], weight_r=r, weight_x=x)
+                self.assertLess(fit.pop("holdoutImpedanceError")["meanAbsoluteOhm"], 1e-10)
+                self.assertGreater(shifted.pop("holdoutImpedanceError")["meanAbsoluteOhm"], 100)
+                self.assertEqual(fit, shifted)
+        with self.assertRaisesRegex(ValueError, "positive impedance"):
+            subject._fit_series_rlc([dict(rows[0], impedanceOhm=0), *rows[1:]], weight_x=True)
+
     def test_archive_verifier_fails_closed(self):
         temporary, path = self.make_archive()
         try:

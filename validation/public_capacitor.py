@@ -125,7 +125,8 @@ def _percent_errors(actual: list[float], predicted: list[float]) -> dict:
     }
 
 
-def _fit_series_rlc(rows: list[dict], evaluation: list[dict] | None = None) -> dict:
+def _fit_series_rlc(rows: list[dict], evaluation: list[dict] | None = None, *,
+                    weight_r: bool = False, weight_x: bool = False) -> dict:
     omega = [2 * math.pi * row["frequencyHz"] for row in rows]
     measured_z = [row["impedanceOhm"] for row in rows]
     measured_r = [row["seriesResistanceOhm"] for row in rows]
@@ -136,6 +137,15 @@ def _fit_series_rlc(rows: list[dict], evaluation: list[dict] | None = None) -> d
     reference = math.sqrt(min(omega) * max(omega))
     a = [value / reference for value in omega]
     b = [-reference / value for value in omega]
+    # Minimize sum |Z_model - Z_meter|^2 / |Z_meter|^2 on training data.
+    # Resistance and signed reactance have disjoint parameters. Switching
+    # the two weights independently isolates the effect of ESR estimation.
+    if not measured_z or any(z <= 0 for z in measured_z):
+        raise ValueError("training requires positive impedance magnitudes")
+    if weight_x:
+        a = [v / z for v, z in zip(a, measured_z)]
+        b = [v / z for v, z in zip(b, measured_z)]
+        reactance = [v / z for v, z in zip(reactance, measured_z)]
     aa = sum(value * value for value in a)
     ab = sum(x * y for x, y in zip(a, b))
     bb = sum(value * value for value in b)
@@ -149,6 +159,9 @@ def _fit_series_rlc(rows: list[dict], evaluation: list[dict] | None = None) -> d
     inductance = alpha / reference
     capacitance = 1 / (beta * reference)
     resistance = median(measured_r)
+    if weight_r:
+        weights = [1 / (z*z) for z in measured_z]
+        resistance = math.fsum(w*r for w, r in zip(weights, measured_r)) / math.fsum(weights)
     if inductance <= 0 or capacitance <= 0:
         raise ValueError("series RLC fit produced a non-physical L or C")
     def errors(samples: list[dict]) -> dict:
@@ -156,7 +169,8 @@ def _fit_series_rlc(rows: list[dict], evaluation: list[dict] | None = None) -> d
         predicted = [math.hypot(resistance, w * inductance - 1 / (w * capacitance)) for w in sample_omega]
         return _percent_errors([row["impedanceOhm"] for row in samples], predicted)
     return {
-        "method": "unweighted least squares of signed reactance; median series resistance",
+        "method": (("relative" if weight_x else "unweighted") + " least squares of signed reactance; "
+                   + ("relative least squares" if weight_r else "median") + " series resistance"),
         "resistanceOhm": resistance,
         "inductanceH": inductance,
         "capacitanceF": capacitance,
@@ -202,6 +216,10 @@ def analyze_archive(path: Path) -> dict:
     low_band = [row for row in rows if row["frequencyHz"] <= 10_000]
     low_training, low_holdout = _grouped_split(low_band)
     band_fits = [{"frequencyBand": "4 Hz to 10 kHz", **_fit_series_rlc(low_training, low_holdout)}]
+    # Unlike the interleaved holdout, nothing above the cutoff is seen
+    # during the contiguous extrapolation test, including duplicate entries.
+    lower = [row for row in rows if row["frequencyHz"] <= 200_000]
+    upper = [row for row in rows if row["frequencyHz"] > 200_000]
     return {
         "schemaVersion": 1,
         "evidence": {
@@ -238,6 +256,18 @@ def analyze_archive(path: Path) -> dict:
         "seriesRlc": {
             "split": "sorted frequency groups modulo 5; remainder 4 held out (20%); duplicate boundary observations remain in one partition",
             **_fit_series_rlc(training, holdout),
+        },
+        "fitSensitivity": {
+            "objective": "Inverse squared measured magnitude weights on training rows only. Evaluate magnitude MAPE and absolute errors on the original grouped holdout.",
+            "weightedROnly": _fit_series_rlc(training, holdout, weight_r=True),
+            "weightedXOnly": _fit_series_rlc(training, holdout, weight_x=True),
+            "weightedBoth": _fit_series_rlc(training, holdout, weight_r=True, weight_x=True),
+            "extrapolation": {
+                "trainThroughHz": 200_000,
+                "baseline": _fit_series_rlc(lower, upper),
+                "weightedROnly": _fit_series_rlc(lower, upper, weight_r=True),
+                "weightedBoth": _fit_series_rlc(lower, upper, weight_r=True, weight_x=True),
+            },
         },
         "bandLocalSeriesRlc": {
             "interpretation": "A physical series-RLC equivalent is fitted only where the sweep includes the capacitive-to-inductive transition. The narrower result quantifies the limit of one frequency-invariant three-element model.",

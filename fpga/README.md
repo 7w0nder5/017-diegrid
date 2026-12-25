@@ -8,13 +8,24 @@
 
 | 目标频率 | 布线后静态估计 | 逻辑单元 | 4 Kbit RAM | 串口记录 |
 | --- | --- | --- | --- | --- |
-| 12 MHz | 37.29 MHz | 832 / 5280 | 9 / 30 | 128 |
+| 12 MHz | 35.58 MHz | 894 / 5280 | 9 / 30 | 128 |
 
 **Offline implementation. No physical board was programmed or measured.** Frequency is a static timing estimate for the selected part and seed. RTL and synthesized functional simulations do not include routed delays.
 
 128 consecutive cycles rotate faults across four lanes, covering trip, hysteresis, recovery and forced faults. Bits 58–52 of each 64-bit word hold the cycle index. The low 52 bits match packGuardOutput. The combinational alarms are registered alongside the state transition.
 
 All 512 lane-cycles use synthetic digital inputs. No rail voltage, temperature or real protection latency was measured.
+
+## 参数边界 / Counter limits
+
+在仓库根目录用 Icarus Verilog 运行 [计数器测试](../rtl/counter_tb.sv)。持续时间 k 从 2 到 255，恢复时间取 257−k。254 对参数覆盖两种计数器的每种合法长度，未穷举配对组合。每对检查 767 拍，覆盖故障锁存、清除、欠压及过热释放。默认配置的位流回放与参数仿真分别核对。
+
+The 254 pairs cover each supported length once per counter, with 767 checked cycles per pair. They exercise recovery from both a latched fault and a transient trip. The bitstream uses the default lengths.
+
+~~~sh
+iverilog -g2012 -s counter_tb -o counters.vvp rtl/diegrid_guard.v rtl/counter_tb.sv
+vvp counters.vvp
+~~~
 
 ## 复现 / Reproduce
 
