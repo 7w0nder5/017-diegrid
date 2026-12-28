@@ -11,7 +11,8 @@ import { rankParts } from './src/parts.mjs'
 import { spectrum } from './src/impedance.mjs'
 import { maxGap, searchSchedule, replaySchedule } from './src/schedule.mjs'
 import { harmonics } from './src/spectral.mjs'
-import { enumeratePads, analyzePads, sheetBasis, solveMesh } from './src/mesh.mjs'
+import { analyzePads, sheetBasis, solveMesh } from './src/mesh.mjs'
+import { rankPlacements } from './src/placement.mjs'
 import { equilibrium, feedback } from './src/coupling.mjs'
 import { memoryWords, outputWords, frameCsv } from './src/hardware.mjs'
 import { spiceDeck } from './src/spice.mjs'
@@ -26,6 +27,7 @@ rails PROJECT                paired voltage bounds and conservation
 bound PROJECT                refine active strategy at 0.625 ps
 parts PROJECT                nominal and nine-corner capacitor rankings
 place PROJECT                exhaust all placements at fixed pad count
+place-two PROJECT            include all pairs of open contacts (at least 3 pads)
 faults PROJECT               individual contact outages
 fixed PROJECT                steady electrothermal iteration
 schedule PROJECT             compare launch orders
@@ -71,8 +73,9 @@ function run(args) {
     case 'rails':return railSummary(draw)
     case 'bound':return peakBounds(draw,focus.strategy,{split:32})
     case 'parts':return rankParts(draw,{budget:focus.budget,spread})
-    case 'place': {
-      const {ranking,...result}=enumeratePads(meshFor(plant),plant.pads.length)
+    case 'place':
+    case 'place-two': {
+      const {ranking,...result}=rankPlacements(meshFor(plant),plant.pads.length,action==='place'?1:2)
       return result
     }
     case 'faults':return analyzePads(sheetBasis(meshFor(plant)),plant.pads)

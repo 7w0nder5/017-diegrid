@@ -1,5 +1,7 @@
 # DieGrid · Chiplet power integrity and electrothermal lab
 
+Run `node cli.mjs place-two pads` to compare intact, single-open and double-open supply layouts. In this DC model a change of two pad locations cuts the worst double-open drop from 61.709 to 60.127 mV while adding 3.726 mV to the intact peak. The search evaluates 476,190 cases using 32,318 distinct surviving sets.
+
 [Open the lab](https://7w0nder5.github.io/017-diegrid/?lang=en) · [Offline release](https://github.com/7w0nder5/017-diegrid/releases/latest) · [中文](README.md)
 
 **Can two more decoupling capacitors push a rail over its droop limit?** The starting design draws the same integrated charge in all four runs. Its DC drop remains close to 16.29 mV. Yet the transient peak rises from about 77.91 mV to 85.80 mV after adding two capacitor branches. A different pair of 48 nF parts at ports 1 and 2 brings the peak down to about 53.71 mV. Placement, capacitance and parasitics all change in that last comparison.

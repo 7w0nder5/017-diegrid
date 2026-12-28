@@ -6,6 +6,8 @@
 
 DieGrid 让你从这条波形出发，追查端口耦合、比较时序与器件、断开供电焊点，再查看限流保护对温升和有效请求的影响。浏览器内提供 25 个中英文视图和 23 个可编辑工程。计算在本地完成。
 
+[同时断开两个焊点](docs/manual.md)时，按单点容错选出的布局仍然合适吗？在 `pads` 算例中，重新布局使最坏双开路压降从 61.709 降至 60.127 mV，代价是正常供电时多损失 3.726 mV。运行 `node cli.mjs place-two pads` 查看具体断点和可选布局。
+
 [![四芯粒供电与电源轨波形](docs/overview.png)](https://7w0nder5.github.io/017-diegrid/#reversal)
 
 **[iCEBreaker 四路保护逻辑](fpga/README.md)** · 对照欠压、过热、故障锁存与恢复。128 拍共 512 个通道周期的 RTL 和综合后网表输出均与参考模型一致。已生成位流，尚未上板。外部逐周期记录可用 `node tools/guard-capture.mjs capture.json` [核对](tests/guard-measurement.test.mjs)。一致、失配和无效输入的退出码分别为 0、1、2。

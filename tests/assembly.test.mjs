@@ -5,6 +5,7 @@ import { pulseDesign, pulseRun } from '../src/pulse.mjs'
 import { catalog, install, rankParts, processCorner, vary, evaluateParts } from '../src/parts.mjs'
 import { equilibrium, feedback, plantOptions } from '../src/coupling.mjs'
 import { ev6 } from '../src/ev6.mjs'
+import { rankPlacements } from '../src/placement.mjs'
 
 const near=(a,b,e=1e-7)=>assert.ok(Math.abs(a-b)<e,`${a} vs ${b}`)
 const sum=x=>x.reduce((a,b)=>a+b,0)
@@ -85,6 +86,34 @@ test('all 16 contacts leaves one placement',()=>{
   const r=enumeratePads(plate({size:8}),16)
   assert.equal(r.count,1)
   assert.deepEqual(r.nominal,r.robust)
+})
+
+test('shared surviving sets agree with rank-one updates for every four-pad layout',()=>{
+  const p=plate({size:8,temperature:[25,45,60,92],hotspots:[{chiplet:2,x:.25,y:.8,fraction:.3}]})
+  const basis=sheetBasis(p),result=rankPlacements(p,4)
+  assert.equal(result.solves,1820+560)
+  for(const row of result.ranking){
+    const r=analyzePads(basis,row.pads)
+    near(row.worst,r.worst)
+    near(row.peak,r.peak)
+  }
+})
+test('double opens agree with full nodal solves down to a lone supply',()=>{
+  const p=plate({size:8,temperature:[25,45,60,92]})
+  const result=rankPlacements(p,3,2)
+  assert.equal(result.solves,560+120+16)
+  assert.equal(result.cases,560*7)
+  for(const row of result.ranking){
+    const actual=solveMesh(p,row.pads.filter(k=>!row.opened.includes(k)))
+    near(row.worst,actual.peak)
+    near(row.worst,Math.max(...row.pads.map(k=>solveMesh(p,[k]).peak)))
+  }
+  assert.throws(()=>rankPlacements(p,2,2))
+  assert.throws(()=>rankPlacements(p,4,3))
+  const cold=rankPlacements(plate({size:8,currents:[0,0,0,0]}),16,2)
+  assert.equal(cold.solves,137)
+  assert.deepEqual(cold.robust.opened,[])
+  assert.equal(cold.robust.worst,0)
 })
 test('decap catalogue is unique and obeys area budget',()=>{
   assert.equal(catalog(0).length,1)

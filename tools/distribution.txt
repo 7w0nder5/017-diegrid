@@ -75,6 +75,7 @@ src/impedance.mjs
 src/mesh.mjs
 src/network.mjs
 src/parts.mjs
+src/placement.mjs
 src/probes.mjs
 src/project.mjs
 src/pulse.mjs

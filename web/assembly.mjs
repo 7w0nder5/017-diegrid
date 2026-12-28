@@ -1,7 +1,8 @@
 import { L, F, N, percent, palette, port, button, go, note, badge, card, grid, metrics, table, select, number, slider, controls, radio, portControl, portOptions, caption } from './ui.mjs'
 import { line, field, bars, scatter } from './plots.mjs'
 import { vector } from '../src/network.mjs'
-import { solveMesh, sheetBasis, analyzePads, enumeratePads } from '../src/mesh.mjs'
+import { solveMesh, sheetBasis, analyzePads } from '../src/mesh.mjs'
+import { rankPlacements } from '../src/placement.mjs'
 import { thermalModel, solveSteady, simulateTransient } from '../src/thermal.mjs'
 import { equilibrium, feedback } from '../src/coupling.mjs'
 import { ev6 } from '../src/ev6.mjs'
@@ -78,12 +79,20 @@ export function assemblyView(c) {
         card(L('恒流负载与铜层','Current demand and plate'),railInputs(plant)+hotInputs(plant)+caption(L('这里的安培值表示整区负载，乘以负载倍数。该平面与纳秒级脉冲网络采用不同的空间和时间尺度。','Region currents are multiplied by activity. This DC plate is distinct from the nanosecond pulse model.')),12,number('scale',L('负载倍数','Activity ×'),plant.scale,.1,2.5)))
     }
     if(page==='placement') {
-      const r=memo('placement',()=>enumeratePads(sheet,pads.length))
+      const r=memo('placement',()=>rankPlacements(sheet,pads.length))
+      const two=pads.length>=3?memo('placement-two',()=>rankPlacements(sheet,pads.length,2)):null
+      const prior=two?.ranking.find(v=>v.pads.join(',')===r.robust.pads.join(','))
+      const comparison=two?table([L('设计目标','Design'),L('焊点','Pads'),L('最坏断点','Worst opens'),'mV'],
+        [prior,two.robust].map((v,i)=>[i?L('容忍两处','Two opens'):L('容忍一处','One open'),v.pads.join(', '),v.opened.join(', ')||'—',F(v.worst,3)]))+
+        caption(L('两种方案都复核完好、单开路和双开路。相同剩余焊点共用一次求解。','Both designs face intact, single and double outages. Each surviving set is solved once.'))+
+        caption(N(two.cases)+L(' 个工况，',' cases, ')+N(two.solves)+L(' 次求解',' solves')):
+        note(L('比较双开路需要至少三个焊点。','Use at least three contacts for double outages.'))
       return stats+grid(card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
         caption(L('每种布局均复算完整供电和每一个单点开路。相近点合并显示。','Every layout is evaluated intact and with every individual contact open. Nearby plot points are merged.')),7,badge(N(r.count)+' × '+(pads.length+1))),
         card(L('最优方案对照','Best layouts'),bars([[L('正常最优','Intact optimum'),r.nominal.peak],[L('其最坏开路','Its worst open'),r.nominal.worst,palette[2]],[L('容错最优','Fault optimum'),r.robust.peak],[L('其最坏开路','Its worst open'),r.robust.worst,palette[2]]],'mV')+
           note(L('采用容错最优方案，最坏压降降低 ','Minimax placement reduces worst drop by ')+F(r.nominal.worst-r.robust.worst,3)+' mV'+L('，完整供电压降增加 ',' and increases intact drop by ')+F(r.robust.peak-r.nominal.peak,3)+' mV.')+go('mesh',L('调整焊点数量','Change pad count')),5),
-        card(L('帕累托前沿','Pareto frontier'),padsTable(r.frontier),12,badge(N(r.frontier.length))))
+        card(L('同时断开两个焊点','Two simultaneous opens'),comparison,12),
+        card(L('单点开路帕累托前沿','Single-open Pareto frontier'),padsTable(r.frontier),12,badge(N(r.frontier.length))))
     }
     const missing=plant.opened>=0?plant.opened:faults.missing??pads[0]
     const target=faults.faults.find(x=>x.pad===missing)
