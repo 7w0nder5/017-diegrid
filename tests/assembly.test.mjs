@@ -101,6 +101,7 @@ test('shared surviving sets agree with rank-one updates for every four-pad layou
 test('double opens agree with full nodal solves down to a lone supply',()=>{
   const p=plate({size:8,temperature:[25,45,60,92]})
   const result=rankPlacements(p,3,2)
+  assert.deepEqual(result.single,rankPlacements(p,3,1))
   assert.equal(result.solves,560+120+16)
   assert.equal(result.cases,560*7)
   for(const row of result.ranking){

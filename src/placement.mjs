@@ -9,7 +9,7 @@ export function rankPlacements(p,budget,opens=1) {
   limit(budget,opens+1,16,'Pad count',true)
   const basis=sheetBasis(p)
   const peaks=new Float64Array(1<<16).fill(NaN)
-  const ranking=[],pads=[]
+  const ranking=[],single=[],pads=[]
   let solves=0
   function peak(mask) {
     if(Number.isNaN(peaks[mask])) {
@@ -27,11 +27,13 @@ export function rankPlacements(p,budget,opens=1) {
       const high=peak(mask^(1<<pad))
       if(high>worst) {worst=high;missing=pad}
     }
+    const layout=pads.slice()
+    if(opens===2) single.push({pads:layout,peak:intact,worst,missing})
     if(opens===2) for(let i=0;i<budget;i++) for(let j=i+1;j<budget;j++) {
       const high=peak(mask^(1<<pads[i])^(1<<pads[j]))
       if(high>worst) {worst=high;pair=[pads[i],pads[j]]}
     }
-    const row={pads:pads.slice(),peak:intact,worst}
+    const row={pads:layout,peak:intact,worst}
     if(opens===1) row.missing=missing
     else row.opened=pair??(missing===null?[]:[missing])
     ranking.push(row)
@@ -45,6 +47,17 @@ export function rankPlacements(p,budget,opens=1) {
     }
   }
   visit(0,0)
+  const result=summarize(ranking,budget,opens,solves)
+  if(opens===2) {
+    // Keep the single-open reference for UI comparisons without a second
+    // enumeration. Each (budget-1) subset belongs to 17-budget layouts.
+    const intact=ranking.length
+    result.single=summarize(single,budget,1,intact+intact*budget/(17-budget))
+  }
+  return result
+}
+
+function summarize(ranking,budget,opens,solves) {
   ranking.sort((a,b)=>a.peak-b.peak||a.worst-b.worst)
   let best=Infinity
   const frontier=ranking.filter(r=>{

@@ -79,8 +79,8 @@ export function assemblyView(c) {
         card(L('恒流负载与铜层','Current demand and plate'),railInputs(plant)+hotInputs(plant)+caption(L('这里的安培值表示整区负载，乘以负载倍数。该平面与纳秒级脉冲网络采用不同的空间和时间尺度。','Region currents are multiplied by activity. This DC plate is distinct from the nanosecond pulse model.')),12,number('scale',L('负载倍数','Activity ×'),plant.scale,.1,2.5)))
     }
     if(page==='placement') {
-      const r=memo('placement',()=>rankPlacements(sheet,pads.length))
       const two=pads.length>=3?memo('placement-two',()=>rankPlacements(sheet,pads.length,2)):null
+      const r=two?.single??memo('placement',()=>rankPlacements(sheet,pads.length))
       const prior=two?.ranking.find(v=>v.pads.join(',')===r.robust.pads.join(','))
       const comparison=two?table([L('设计目标','Design'),L('焊点','Pads'),L('最坏断点','Worst opens'),'mV'],
         [prior,two.robust].map((v,i)=>[i?L('容忍两处','Two opens'):L('容忍一处','One open'),v.pads.join(', '),v.opened.join(', ')||'—',F(v.worst,3)]))+

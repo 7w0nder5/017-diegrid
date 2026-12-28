@@ -75,7 +75,7 @@ function run(args) {
     case 'parts':return rankParts(draw,{budget:focus.budget,spread})
     case 'place':
     case 'place-two': {
-      const {ranking,...result}=rankPlacements(meshFor(plant),plant.pads.length,action==='place'?1:2)
+      const {ranking,single,...result}=rankPlacements(meshFor(plant),plant.pads.length,action==='place'?1:2)
       return result
     }
     case 'faults':return analyzePads(sheetBasis(meshFor(plant)),plant.pads)

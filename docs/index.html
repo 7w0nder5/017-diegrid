@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-qGmQG6LVnLRQdfNPustpHhBNmjoxk32F7l8Z2jdlatk='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-qtQBxB+8ylXsqC8yXMWGujakcjmqGNaBz0x7J8HP4YI='; base-uri 'none'; form-action 'none'">
 <meta name="description" content="DieGrid · 多芯粒封装供电完整性、热扩散与闭环保护实验台。Offline power integrity and electrothermal design lab for chiplet packages.">
 <title>DieGrid 017 · Chiplet Lab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310303e'/%3E%3Cpath fill='%237be4c1' d='M5 5h10v10H5zM17 5h10v10H17zM5 17h10v10H5z'/%3E%3Cpath fill='%23efad5b' d='M17 17h10v10H17z'/%3E%3C/svg%3E">
@@ -2948,7 +2948,7 @@ function rankPlacements(p,budget,opens=1) {
   limit(budget,opens+1,16,'Pad count',true)
   const basis=sheetBasis(p)
   const peaks=new Float64Array(1<<16).fill(NaN)
-  const ranking=[],pads=[]
+  const ranking=[],single=[],pads=[]
   let solves=0
   function peak(mask) {
     if(Number.isNaN(peaks[mask])) {
@@ -2966,11 +2966,13 @@ function rankPlacements(p,budget,opens=1) {
       const high=peak(mask^(1<<pad))
       if(high>worst) {worst=high;missing=pad}
     }
+    const layout=pads.slice()
+    if(opens===2) single.push({pads:layout,peak:intact,worst,missing})
     if(opens===2) for(let i=0;i<budget;i++) for(let j=i+1;j<budget;j++) {
       const high=peak(mask^(1<<pads[i])^(1<<pads[j]))
       if(high>worst) {worst=high;pair=[pads[i],pads[j]]}
     }
-    const row={pads:pads.slice(),peak:intact,worst}
+    const row={pads:layout,peak:intact,worst}
     if(opens===1) row.missing=missing
     else row.opened=pair??(missing===null?[]:[missing])
     ranking.push(row)
@@ -2984,6 +2986,17 @@ function rankPlacements(p,budget,opens=1) {
     }
   }
   visit(0,0)
+  const result=summarize(ranking,budget,opens,solves)
+  if(opens===2) {
+    // Keep the single-open reference for UI comparisons without a second
+    // enumeration. Each (budget-1) subset belongs to 17-budget layouts.
+    const intact=ranking.length
+    result.single=summarize(single,budget,1,intact+intact*budget/(17-budget))
+  }
+  return result
+}
+
+function summarize(ranking,budget,opens,solves) {
   ranking.sort((a,b)=>a.peak-b.peak||a.worst-b.worst)
   let best=Infinity
   const frontier=ranking.filter(r=>{
@@ -3080,8 +3093,8 @@ function assemblyView(c) {
         card(L('恒流负载与铜层','Current demand and plate'),railInputs(plant)+hotInputs(plant)+caption(L('这里的安培值表示整区负载，乘以负载倍数。该平面与纳秒级脉冲网络采用不同的空间和时间尺度。','Region currents are multiplied by activity. This DC plate is distinct from the nanosecond pulse model.')),12,number('scale',L('负载倍数','Activity ×'),plant.scale,.1,2.5)))
     }
     if(page==='placement') {
-      const r=memo('placement',()=>rankPlacements(sheet,pads.length))
       const two=pads.length>=3?memo('placement-two',()=>rankPlacements(sheet,pads.length,2)):null
+      const r=two?.single??memo('placement',()=>rankPlacements(sheet,pads.length))
       const prior=two?.ranking.find(v=>v.pads.join(',')===r.robust.pads.join(','))
       const comparison=two?table([L('设计目标','Design'),L('焊点','Pads'),L('最坏断点','Worst opens'),'mV'],
         [prior,two.robust].map((v,i)=>[i?L('容忍两处','Two opens'):L('容忍一处','One open'),v.pads.join(', '),v.opened.join(', ')||'—',F(v.worst,3)]))+
@@ -3503,7 +3516,7 @@ const evidence={
   "mismatches": 0
  },
  "decimal": {
-  "startUtc": "2026-12-28T22:36:31.605+00:00",
+  "startUtc": "2026-12-28T22:43:47.940+00:00",
   "python": "3.12.12",
   "inputs": {
    "validation/decimal_peak.py": "b61616f270e315a1cc48a5dfb847ba467819199b768ed849bb8f74755dff3d0e",
@@ -3511,10 +3524,10 @@ const evidence={
    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
    "src/project.mjs": "1304c26eeca843f44bb9da5b09d1b059ba798251dbc919f01f9891e102e24407",
-   "cli.mjs": "9819c6f1744e71718198e4cdad4e27676c2d96ecdc94e95e8f9cd427deb7048d"
+   "cli.mjs": "e43ea00c33d3316f781ff75d3f771dba829ba4a39351f6c854158fb5393e7b0c"
   },
-  "seconds": 9.765127199993003,
-  "utc": "2026-12-28T22:36:41.370+00:00",
+  "seconds": 10.412601700008963,
+  "utc": "2026-12-28T22:43:58.353+00:00",
   "rows": [
    {
     "seed": 17049347,
