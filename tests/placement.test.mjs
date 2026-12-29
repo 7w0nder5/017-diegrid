@@ -15,6 +15,96 @@ const project=preset('pads')
 const study=placementStudy(project)
 const shifted=[22,23,14,9],movedToIO=[22,21,14,11]
 
+// Independent boundary check. With no saturated regions every transfer
+// of at most d amps is a mixture of the nominal load and 12 single moves.
+test('redistribution beats nominal minimax across all 11 surviving layouts',t=>{
+  const caps=[40,50,62]
+  const {original,best,solves,layouts}=study.migration(caps)
+  assert.equal(layouts,11)
+  assert.equal(solves,296)
+  near(original.radiusA,.29022311263485734)
+  assert.deepEqual(original.witness.opened,[])
+  assert.equal(original.witness.site,240)
+  assert.deepEqual(best.pads,[1,2,4,5,6,11,13,14])
+  near(best.radiusA,.34009078389092134)
+  assert.deepEqual(best.witness.opened,[1,4])
+  assert.ok(best.witness.replay.errorMv<1e-9)
+  const valid=study.search.ranking.filter(r=>r.peak<=40 && r.singleWorst<=50 && r.worst<=62)
+  assert.equal(valid.length,11)
+  let trials=0
+  function worst(pads,d) {
+    let high=0
+    const outage=[[]]
+    for(const k of pads) {
+      outage.push([k])
+      for(const j of pads) if(j<k) outage.push([j,k])
+    }
+    for(let i=0;i<4;i++) for(let j=0;j<4;j++) if(i!==j) {
+      const currents=project.plant.currents.slice()
+      currents[i]-=d
+      currents[j]+=d
+      const sheet=meshFor({...project.plant,currents})
+      for(const opened of outage) {
+        const active=pads.filter(k=>!opened.includes(k))
+        const peak=solveMesh(sheet,active).peak
+        high=Math.max(high,peak/caps[opened.length])
+        trials++
+      }
+    }
+    return high
+  }
+  near(worst(best.pads,best.radiusA),1)
+  assert.ok(worst(best.pads,best.radiusA-1e-5)<1)
+  for(const row of valid) assert.ok(worst(row.pads,best.radiusA+1e-5)>1)
+  t.diagnostic(trials+' direct nodal replays across all directed shifts')
+})
+
+test('regional current limits force multiple donors and receivers before violation',()=>{
+  const p=preset('pads')
+  p.plant.pads=Array.from({length:16},(_,i)=>i)
+  p.plant.currents=[74,51,40,6]
+  p.plant.scale=.5
+  const fixed=placementStudy(p)
+  const {best,maximumA}=fixed.migration([80,80,47.5])
+  assert.equal(maximumA,114)
+  near(best.radiusA,25.120545985511274)
+  const {currents,opened}=best.witness
+  assert.equal(currents[0],80)
+  assert.equal(currents[3],0)
+  near(currents.reduce((s,x)=>s+x),171)
+  near(currents.reduce((s,x,i)=>s+Math.abs(x-p.plant.currents[i]),0)/2,best.radiusA)
+  for(const eps of [-1e-5,1e-5]) {
+    const shifted=currents.slice()
+    shifted[1]+=eps
+    shifted[2]-=eps
+    const sheet=meshFor({...p.plant,currents:shifted})
+    const peak=solveMesh(sheet,best.pads.filter(k=>!opened.includes(k))).peak
+    assert.equal(peak>47.5,eps>0)
+  }
+  const loose=fixed.migration([80,80,80])
+  assert.equal(loose.best.allLoads,true)
+  assert.equal(loose.best.witness,null)
+  assert.equal(loose.best.radiusA,114)
+  p.plant.currents.fill(0)
+  const empty=placementStudy(p).migration([1,1,1])
+  assert.equal(empty.best.radiusA,0)
+  assert.equal(empty.best.allLoads,true)
+})
+
+test('migration reports are isolated, preserve infeasibility and match CLI',()=>{
+  assert.equal(study.migration([40,49,61]).best,null)
+  const q=study.migration(limits)
+  assert.deepEqual(q.best.pads,solution)
+  assert.equal(q.best.witness.from,1)
+  assert.equal(q.best.witness.to,2)
+  q.best.witness.currents.fill(0)
+  const cmd=['cli.mjs','place-shift','pads','40','50','61']
+  const result=JSON.parse(execFileSync(process.execPath,cmd,{encoding:'utf8'}))
+  assert.deepEqual(result,study.migration(limits))
+  assert.throws(()=>study.migration([40,,61]))
+  assert.equal(spawnSync(process.execPath,[...cmd,'0']).status,1)
+})
+
 test('the only survivor of three limits is absent from both 2D frontiers',()=>{
   const {decision:d,replay}=study.assess(limits)
   assert.equal(d.feasible,true)

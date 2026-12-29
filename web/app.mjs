@@ -2,7 +2,7 @@ import { bindFinder, findButton, labEnglish, rememberLanguage } from './finder.m
 import { L, language, F, E, icon, rail, button, controls, select, radio, caption, badge } from './ui.mjs'
 import { clearPlots, bindPlots } from './plots.mjs'
 import { railView } from './power.mjs'
-import { assemblyView, padReport, pairReport } from './assembly.mjs'
+import { assemblyView, padReport, pairReport, shiftReport } from './assembly.mjs'
 import { projectEditor, reportPage, evidencePage } from './records.mjs'
 import { cases, preset, switches, readProject, writeProject, validateProject } from '../src/project.mjs'
 import { pulseDesign, pulseNetwork, pulseRun, strategies } from '../src/pulse.mjs'
@@ -42,7 +42,7 @@ const seeds=cases.map(q=>q.id)
 const $=q=>document.querySelector(q)
 const side=$('#side'),view=$('#view'),modal=$('#modal'),file=$('#file')
 const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4,layout:0,sigma:.04,lambda:.0005,failed:0,
-  intactLimit:40,singleLimit:50,doubleLimit:61,alt0:22,alt1:23,alt2:14,alt3:9})
+  intactLimit:40,singleLimit:50,doubleLimit:61,alt0:22,alt1:23,alt2:14,alt3:9,shift:0})
 let en=labEnglish(),id='reversal',page='overview',p=preset(),ui=initial(),dirty=false
 let currentText='',impedanceCsv='',spiceRows=null,fileMode='',toastId,epoch=0
 const cache=new Map()
@@ -228,6 +228,7 @@ function save(key) {
     case 'report':return download('report.json',JSON.stringify(summary(p),null,2)+'\n')
     case 'placement':return download('placement.json',JSON.stringify(padReport(context()),null,2)+'\n')
     case 'pair':return download('placement-pair.json',JSON.stringify(pairReport(context()),null,2)+'\n')
+    case 'shift':return download('placement-shift.json',JSON.stringify(shiftReport(context()),null,2)+'\n')
     case 'evidence':return download('evidence.json',JSON.stringify(evidence,null,2)+'\n')
     case 'trace':return download('midpoint.csv',waveformCsv(samples()))
     case 'input':return download('current.csv',currentText||currentCsv(samples()))

@@ -54,6 +54,26 @@ export function pairReport(c) {
   const {intactLimit,singleLimit,doubleLimit}=c.ui
   return padStudy(c).across([intactLimit,singleLimit,doubleLimit],lanes.map(i=>c.ui['alt'+i]))
 }
+export function shiftReport(c) {
+  const {intactLimit,singleLimit,doubleLimit}=c.ui
+  return padStudy(c).migration([intactLimit,singleLimit,doubleLimit])
+}
+function shiftCard(c) {
+  const title=L('负载会往哪个方向移动？','What if the direction of the load shift is unknown?')
+  const hint=caption(L('从工况 A 出发，保持总电流不变。每区 0 至 80 A，均为乘负载倍数前的数值。转移量只计流出电流，各区可同时变化。','Start at A and hold total demand fixed. Allow 0 to 80 A per region before activity scaling. Count outgoing current once, with simultaneous changes allowed.'))
+  if(!c.ui.shift) return card(title,hint,12,button('set-shift-1',L('计算全方向余量','Find safe redistribution'),'mini'))
+  const {layouts,solves,original,best}=shiftReport(c)
+  const controls=button('save-shift',L('转移边界','Boundary')+' JSON','mini')+' '+button('set-shift-0',L('收起','Hide'),'mini')
+  if(!best) return card(title,hint+note(L('起始负载已无可行布局。','No layout passes the starting load.'),'warn'),12,controls)
+  const rows=[original,best].map(({pads,radiusA,witness:w},i)=>[
+    i?L('转移量最大','Largest safe shift'):L('原负载最优','Nominal optimum'),pads.join(', '),F(Math.floor(radiusA*1e6)/1e6,6),
+    w?w.currents.map(x=>F(x,4)).join(', '):L('全部可行','All loads pass'),
+    w?.opened.map(k=>'P'+k).join(' + ')||'—',w?.site??'—',w?.limitMv??'—'])
+  return card(title,hint+table([L('目标','Objective'),L('焊点','Pads'),L('安全转移量','Safe shift')+' A',
+    L('临界四区电流','Boundary currents')+' A',L('开路','Open'),L('节点','Cell'),'mV'],rows)+
+    caption(N(layouts)+L(' 个起始布局，',' nominal layouts, ')+N(solves)+L(' 次矩阵分解。每次复用四组单位电流响应，临界电流另行求解。温度和热点占比固定。',' matrix factorizations. Reuse four unit responses and independently replay the boundary. Temperature and hotspot fractions stay fixed.'))+
+    button('pads-'+best.pads.join('_'),L('应用转移量最大布局','Apply shift optimum'),'mini'),12,controls)
+}
 function pairCard(c) {
   const {decision:d,endpoints:{A,B},replay,retainA,alternateCurrents:b}=pairReport(c)
   const {currents:a,scale}=c.p.plant
@@ -153,7 +173,7 @@ export function assemblyView(c) {
         caption(L('两种方案都复核完好、单开路和双开路。相同剩余焊点共用一次求解。','Both designs face intact, single and double outages. Each surviving set is solved once.'))+
         caption(N(two.cases)+L(' 个工况，',' cases, ')+N(two.solves)+L(' 次求解',' solves')):
         note(L('比较双开路需要至少三个焊点。','Use at least three contacts for double outages.'))
-      return grid(two?budgetCard(c)+pairCard(c):'',card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
+      return grid(two?budgetCard(c)+pairCard(c)+shiftCard(c):'',card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
         caption(L('每种布局均复算完整供电和每一个单点开路。相近点合并显示。','Every layout is evaluated intact and with every individual contact open. Nearby plot points are merged.')),7,badge(N(r.count)+' × '+(pads.length+1))),
         card(L('最优方案对照','Best layouts'),bars([[L('正常最优','Intact optimum'),r.nominal.peak],[L('其最坏开路','Its worst open'),r.nominal.worst,palette[2]],[L('容错最优','Fault optimum'),r.robust.peak],[L('其最坏开路','Its worst open'),r.robust.worst,palette[2]]],'mV')+
           note(L('采用容错最优方案，最坏压降降低 ','Minimax placement reduces worst drop by ')+F(r.nominal.worst-r.robust.worst,3)+' mV'+L('，完整供电压降增加 ',' and increases intact drop by ')+F(r.robust.peak-r.nominal.peak,3)+' mV.')+go('mesh',L('调整焊点数量','Change pad count')),5),

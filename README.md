@@ -14,6 +14,10 @@ DieGrid 让你从这条波形出发，追查端口耦合、比较时序与器件
 
 运行 `node cli.mjs place-pair pads 40 50 61 22 23 14 9`，再把末四项改为 `22 21 14 11`。两次都在同一组焊点上检查三个限值，报告包含各档最坏负载、断点、节点和余量。[原理和适用条件](docs/manual.md) · [独立枚举两组负载的 952,380 个工况](tests/placement.test.mjs)
 
+**如果调度器能在四区之间任意迁移负载呢？** 保持总电流 68 A，在[焊点布局](https://7w0nder5.github.io/017-diegrid/#pads)点“计算全方向余量”。40、50、61 mV 预算下，计算 B 向存储区转移约 **0.290223 A** 就会让焊点完好时的节点 240 达到 40 mV，比先前指定方向更早触限。
+
+把双开路上限改为 62 mV，运行 `node cli.mjs place-shift pads 40 50 62`。11 个布局在原负载下达标。以原负载的预算占用率选址仍只能保证 0.290223 A。换一处焊点后，任意方向的安全转移量可达 0.340090 A，提升约 17.2%。[定义与复算](docs/manual.md) · [逐布局、逐方向验证](tests/placement.test.mjs)
+
 [![四芯粒供电与电源轨波形](docs/overview.png)](https://7w0nder5.github.io/017-diegrid/#reversal)
 
 **[iCEBreaker 四路保护逻辑](fpga/README.md)** · 对照欠压、过热、故障锁存与恢复。128 拍共 512 个通道周期的 RTL 和综合后网表输出均与参考模型一致。已生成位流，尚未上板。外部逐周期记录可用 `node tools/guard-capture.mjs capture.json` [核对](tests/guard-measurement.test.mjs)。一致、失配和无效输入的退出码分别为 0、1、2。

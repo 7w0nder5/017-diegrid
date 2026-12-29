@@ -33,6 +33,7 @@ place-limit PROJECT L0 L1 L2 screen layouts and replay the best load margin unde
 place-pair PROJECT L0 L1 L2 I0 I1 I2 I3
                              require the same layout for both loads and all mixes
                              I0..I3 are the second load in A before activity scaling
+place-shift PROJECT L0 L1 L2 maximize safe redistribution in A at fixed total load
 faults PROJECT               individual contact outages
 fixed PROJECT                steady electrothermal iteration
 schedule PROJECT             compare launch orders
@@ -62,7 +63,7 @@ function run(args) {
     check(args.length===1,'list takes no arguments')
     return cases
   }
-  const count=action==='place-pair'?9:action==='place-limit'?5:['fit','replay'].includes(action)?3:2
+  const count=action==='place-pair'?9:['place-limit','place-shift'].includes(action)?5:['fit','replay'].includes(action)?3:2
   check(args.length===count,'Argument count. Use --help')
   if(action==='seed') {
     check(/^(0|[1-9]\d{0,9})$/.test(file),'Expected decimal seed')
@@ -80,12 +81,14 @@ function run(args) {
     case 'bound':return peakBounds(draw,focus.strategy,{split:32})
     case 'parts':return rankParts(draw,{budget:focus.budget,spread})
     case 'place-limit':
+    case 'place-shift':
     case 'place-pair': {
       const limits=placementLimits(args.slice(2,5).map(value=>{
         check(/^\d+(?:\.\d+)?$/.test(value),'Expected decimal mV')
         return Number(value)
       }))
       if(action==='place-limit') return placementStudy(p).assess(limits)
+      if(action==='place-shift') return placementStudy(p).migration(limits)
       const amps=fourValues(args.slice(5).map(value=>{
         check(/^\d+(?:\.\d+)?$/.test(value),'Expected decimal A')
         return Number(value)

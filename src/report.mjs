@@ -3,7 +3,7 @@ import { refinePeak } from './enclosure.mjs'
 import { spectrum, impedance, phasors } from './impedance.mjs'
 import { searchSchedule, maxGap } from './schedule.mjs'
 import { plate, solveMesh, sheetBasis, analyzePads, fourValues } from './mesh.mjs'
-import { rankPlacements, screenPlacements, replayPlacement, pairedRanking, replayPair, transferLimit } from './placement.mjs'
+import { rankPlacements, screenPlacements, replayPlacement, pairedRanking, replayPair, transferLimit, migrationStudy } from './placement.mjs'
 import { feedback, equilibrium } from './coupling.mjs'
 import { switches, validateProject } from './project.mjs'
 
@@ -55,7 +55,13 @@ export function placementStudy(project) {
       count:search.count,cases:2*search.cases,solves:search.solves+(pair.b===search?0:pair.b.solves),
       endpoints:{A,B},decision,replay,retainA}
   }
-  return {search,assess,across}
+  let saved
+  function migration(limits) {
+    if(!saved || !Array.isArray(limits) || limits.length!==3 || !saved.limitsMv.every((v,i)=>v===limits[i]))
+      saved=migrationStudy(search,limits,Array.from(source.plant.currents),currents=>meshFor({...source.plant,currents}))
+    return structuredClone({schema:'diegrid-migration/1',source,...saved})
+  }
+  return {search,assess,across,migration}
 }
 export function railSummary(draw) {
   return strategies.map(strategy=>{

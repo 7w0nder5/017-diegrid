@@ -200,7 +200,20 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     assert json.loads(save('pair'))==shifted
     report['placementPair']={'shared':[r['decision']['remaining'][-1] for r in [shifted,io]],
                              'replays':len(io['replay']['rows'])}
+    click('set-shift-1')
+    base=json.loads(save('shift'))
+    assert abs(base['best']['radiusA']-.290223112635)<1e-8
+    edit('doubleLimit',62)
+    wide=json.loads(save('shift'))
+    assert wide['layouts']==11 and wide['best']['pads']==[1,2,4,5,6,11,13,14]
+    assert wide['best']['witness']['opened']==[1,4]
+    assert '0.340090' in pg.locator('#view').inner_text()
+    edit('doubleLimit',61)
+    assert json.loads(save('shift'))==base
+    report['migration']=[base['layouts'],wide['layouts']]
     edit('singleLimit',49)
+    assert json.loads(save('shift'))['best'] is None
+    click('set-shift-0')
     tight=json.loads(save('placement'))
     assert tight['decision']['remaining']==[1471,84,0] and not tight['decision']['feasible']
     assert '无可行布局' in pg.locator('#view').inner_text()

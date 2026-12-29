@@ -42,6 +42,14 @@ Replace the last four arguments with `22 21 14 11` to move 2 A to I/O. One layou
 
 For each fixed outage the conductance matrix stays constant. Every node's drop is affine in the load mixture. The maximum over nodes is convex, so both endpoints bound every interior peak even when the hottest node changes. The report includes 37 independent direct solves at each endpoint and at the midpoint, checking all 256 cells. The [regression](tests/placement.test.mjs) also enumerates all 952,380 endpoint cases for the first pair. These results assume fixed temperature, resistances and hotspot shares. They do not cover self-heating or independently varying regional currents outside this line segment.
 
+## How much current can the scheduler move in any direction?
+
+Open [Pad placement](https://7w0nder5.github.io/017-diegrid/?lang=en#pads) and select **Find safe redistribution**. Keep the total at 68 A. With 40, 50 and 61 mV limits, moving about 0.290223 A from compute B to memory brings cell 240 to 40 mV even with all contacts intact. Checking only the previous compute A to compute B direction would overstate the margin.
+
+Run `node cli.mjs place-shift pads 40 50 62`. Eleven layouts pass at the nominal load. The best nominal layout still allows only 0.290223 A in every direction. Replacing P9 with P13 raises the guaranteed amount to 0.340090 A, about **17.2%** more. The first limit now occurs when P1 and P4 open and demand moves from I/O to compute A.
+
+The transfer budget counts current leaving the donor regions once, equivalent to half the sum of absolute changes. Each region stays within 0–80 A before activity scaling. For each surviving contact set, solve the four unit responses with one factorization. At each cell, move current from the lowest voltage sensitivity to the highest until a region saturates or the drop reaches its limit. This maximizes the drop for a given transfer budget under the fixed linear model. The [tests](tests/placement.test.mjs) independently check all 12 directed moves for each feasible layout near the optimum and exercise multiple saturated regions. Temperature and hotspot shares remain fixed.
+
 ## Which peak should I use?
 
 Run `node cli.mjs rails reversal`. For `bank`, the sampled midpoint result is about 85.73 mV. The continuous peak lies within 85.798–85.805 mV. Both exceed 80 mV. Refine the step if the budget falls between `lower` and `upper`.

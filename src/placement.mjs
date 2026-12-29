@@ -1,5 +1,5 @@
 import { check, limit } from './network.mjs'
-import { sheetBasis, analyzePads, solveMesh } from './mesh.mjs'
+import { sheetBasis, analyzePads, solveMesh, sheetSolver } from './mesh.mjs'
 
 // Fixed loads and temperature: opening contacts changes only the set left
 // connected. Canonical masks share those solves across different layouts.
@@ -139,6 +139,103 @@ function eachOutage(pads,run) {
 }
 function record(r) {
   return {peakMv:r.peak,site:r.site,kclA:r.kcl,powerResidual:r.powerResidual}
+}
+
+// Fixed total current and 0..80 A per region before scaling. Every amp
+// leaves one region and enters another. A cut bounds both sides of the flow.
+function maxMove(amps) {
+  let largest=0
+  for(let mask=1;mask<15;mask++) {
+    let give=0,take=0
+    for(let i=0;i<4;i++) {
+      if(mask&(1<<i)) give+=amps[i]
+      else take+=80-amps[i]
+    }
+    largest=Math.max(largest,Math.min(give,take))
+  }
+  return largest
+}
+
+// At a fixed node the drop is a linear functional of the load vector.
+// Exchange from the least sensitive available donor into the most
+// sensitive receiver. A saturated region leaves the active list forever.
+function firstViolation(response,amps,cap) {
+  let best=null
+  const order=[0,1,2,3]
+  for(let site=0;site<response[0].length;site++) {
+    const gain=response.map(v=>v[site])
+    let room=cap-amps.reduce((s,x,i)=>s+x*gain[i],0)
+    check(room>=-1e-7,'Nominal replay exceeds budget')
+    room=Math.max(0,room)
+    if(best && room>=best.radiusA*(Math.max(...gain)-Math.min(...gain))) continue
+    order.sort((i,j)=>gain[i]-gain[j]||i-j)
+    const currents=amps.slice()
+    let lo=0,hi=3,moved=0
+    while(lo<hi) {
+      const from=order[lo],to=order[hi],slope=gain[to]-gain[from]
+      if(slope<=0) break
+      const roomA=80-currents[to],amount=Math.min(currents[from],roomA)
+      if(amount*slope>room) {
+        const last=room/slope
+        currents[from]-=last
+        currents[to]+=last
+        if(!best || moved+last<best.radiusA)
+          best={radiusA:moved+last,currents,site,limitMv:cap,from,to,slopeMvPerA:slope}
+        break
+      }
+      room-=amount*slope
+      moved+=amount
+      if(best && moved>=best.radiusA) break
+      if(amount===currents[from]) lo++
+      if(amount===roomA) hi--
+      currents[from]-=amount
+      currents[to]+=amount
+    }
+  }
+  return best
+}
+
+// Only layouts that pass at zero displacement can have a nonempty safe
+// region. One factorization per surviving set serves four unit-current
+// fields, including all hotspot fractions and the activity multiplier.
+export function migrationStudy(study,limits,amps,mesh) {
+  const nominal=screenPlacements(study,limits)
+  const limitsMv=nominal.limitsMv,maximumA=maxMove(amps)
+  const sheet=mesh(amps),units=amps.map((_,i)=>mesh(amps.map((_,k)=>Number(i===k))).load)
+  const cache=new Map()
+  let best=null,original=null,layouts=0
+  for(const row of study.ranking) {
+    if(row.peak>limitsMv[0] || row.singleWorst>limitsMv[1] || row.worst>limitsMv[2]) continue
+    layouts++
+    const {pads}=row
+    let witness=null
+    eachOutage(pads,opened=>{
+      const active=pads.filter(k=>!opened.includes(k))
+      const mask=active.reduce((m,k)=>m|(1<<k),0)
+      // At fixed pad count the mask determines how many pads opened.
+      if(!cache.has(mask)) {
+        const solve=sheetSolver(sheet,active)
+        const cap=Math.min(...limitsMv.slice(opened.length))
+        cache.set(mask,firstViolation(units.map(solve),amps,cap))
+      }
+      const hit=cache.get(mask)
+      if(hit && (!witness || hit.radiusA<witness.radiusA)) witness={...hit,opened}
+    })
+    const radiusA=witness?.radiusA??maximumA
+    const result={pads:pads.slice(),radiusA,allLoads:witness===null,witness}
+    if(pads.every((k,i)=>k===nominal.pads[i])) original=result
+    if(!best || radiusA>best.radiusA) best=result
+  }
+  check(layouts===nominal.remaining[2],'Migration enumeration mismatch')
+  for(const layout of new Set([best,original])) {
+    const w=layout?.witness
+    if(!w) continue
+    const direct=solveMesh(mesh(w.currents),layout.pads.filter(k=>!w.opened.includes(k)))
+    const errorMv=Math.max(Math.abs(direct.drop[w.site]-w.limitMv),Math.abs(direct.peak-w.limitMv))
+    check(errorMv<1e-7,'Migration boundary replay mismatch')
+    w.replay={...record(direct),errorMv}
+  }
+  return {limitsMv,layouts,maximumA,solves:cache.size,original,best}
 }
 // Rebuild the full conductance matrix for each outage of the chosen layout.
 // This path does not use the floating-sheet basis or the surviving-set cache.
