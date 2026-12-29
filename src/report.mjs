@@ -3,12 +3,39 @@ import { refinePeak } from './enclosure.mjs'
 import { spectrum, impedance, phasors } from './impedance.mjs'
 import { searchSchedule, maxGap } from './schedule.mjs'
 import { plate, solveMesh, sheetBasis, analyzePads } from './mesh.mjs'
+import { rankPlacements, screenPlacements, replayPlacement } from './placement.mjs'
 import { feedback, equilibrium } from './coupling.mjs'
 import { switches, validateProject } from './project.mjs'
 
 export function meshFor(p) {
   const {pads,currents,sheet,contact,hotspots,alpha,ambient,scale}=p
   return plate({pads,currents:currents.map(i=>i*scale),sheet,contact,hotspots,alpha,temperature:Array(4).fill(ambient)})
+}
+// meshFor gives every edge *and* contact the same temperature multiplier.
+// Consequently the optimal layout and binding stage do not change as a
+// uniform temperature varies. This identity does not hold with self-heating.
+function ambientRange({ambient,alpha},utilization) {
+  const at=t=>utilization*(1+alpha*(t-ambient)/(1+alpha*(ambient-25)))
+  const minC=0,maxC=80
+  if(at(minC)>1) return {minC,maxC,range:'none',limitC:null}
+  if(at(maxC)<=1) return {minC,maxC,range:'all',limitC:null}
+  const limitC=ambient+(1-utilization)*(1+alpha*(ambient-25))/(alpha*utilization)
+  return {minC,maxC,range:'partial',limitC}
+}
+// Reuse the same physical search as limits change. A project edit gets a
+// fresh study. The JSON keeps both the original project and the chosen pads.
+export function placementStudy(project) {
+  const source=structuredClone(validateProject(project))
+  const sheet=meshFor(source.plant)
+  const search=rankPlacements(sheet,sheet.pads.length,2)
+  function assess(limits) {
+    const decision=screenPlacements(search,limits)
+    const replay=replayPlacement(sheet,decision)
+    const {count,cases,solves}=search
+    const uniformAmbient=ambientRange(source.plant,decision.utilization)
+    return {schema:'diegrid-placement/1',source,count,cases,solves,decision,uniformAmbient,replay}
+  }
+  return {search,assess}
 }
 export function railSummary(draw) {
   return strategies.map(strategy=>{

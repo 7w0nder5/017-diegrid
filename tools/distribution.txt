@@ -91,6 +91,7 @@ tests/droop-interaction.test.mjs
 tests/guard-measurement.test.mjs
 tests/guard.test.mjs
 tests/io.test.mjs
+tests/placement.test.mjs
 tests/power.test.mjs
 tests/probes.test.mjs
 tests/public-capacitor.test.mjs

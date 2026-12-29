@@ -180,8 +180,35 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     assert name()=='page-scope'
     goto('pads')
     shot('placement')
-    pg.locator('[data-action^="pads-"]').first.click()
+    trial=json.loads(save('placement'))
+    selected=trial['decision']['pads']
+    assert selected==[1,2,4,5,6,9,11,14]
+    assert trial['decision']['remaining']==[1471,282,1]
+    assert trial['decision']['feasible'] and len(trial['replay']['rows'])==37
+    assert trial['replay']['maxErrorMv']<1e-7
+    edit('singleLimit',49)
+    tight=json.loads(save('placement'))
+    assert tight['decision']['remaining']==[1471,84,0] and not tight['decision']['feasible']
+    assert '无可行布局' in pg.locator('#view').inner_text()
+    assert not pg.locator('#view .card').first.locator('[data-action^="pads-"]').count()
+    click('language')
+    assert 'No feasible layout' in pg.locator('#view').inner_text()
+    click('language')
+    edit('singleLimit',50)
+    assert json.loads(save('placement'))==trial
+    assert '36.2015' in pg.locator('#view').inner_text()
+    edit('ambient',37)
+    hot=json.loads(save('placement'))
+    assert hot['source']['plant']['ambient']==37 and hot['decision']['remaining']==[1203,194,0]
+    assert abs(hot['uniformAmbient']['limitC']-trial['uniformAmbient']['limitC'])<1e-8
+    edit('ambient',35)
+    assert json.loads(save('placement'))==trial
+    report['placement']={'pads':selected,'remaining':[r['decision']['remaining'] for r in [trial,tight]],
+                         'at37C':hot['decision']['remaining'],'replays':len(trial['replay']['rows'])}
+    click('pads-'+'_'.join(map(str,selected)))
     assert name()=='page-mesh'
+    click('exports')
+    assert json.loads(save('project'))['plant']['pads']==selected
     click('toggle-0')
     good('toggle')
     assert len(save('mesh').splitlines())==257

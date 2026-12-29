@@ -20,6 +20,7 @@ for(const [name,damage] of [
   ['duplicate view',s=>s.pages[4]=s.pages[3]],
   ['missing viewport data',s=>s.sweeps=[{},{},{},{}]],
   ['wrong language',s=>s.sweeps[1].language='zh-CN'],
+  ['wrong placement count',s=>s.placement.remaining[1][2]++],
   ['incomplete replay',s=>s.replayed.pop()],
   ['altered CSV peak',s=>s.wavePeakMv[0]+=.001]
 ]) test('browser audit rejects '+name,()=>{

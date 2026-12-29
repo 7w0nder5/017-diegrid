@@ -1,8 +1,8 @@
 {
-  "startUtc": "2026-12-28T22:44:05.448+00:00",
+  "startUtc": "2026-12-29T12:25:29.059+00:00",
   "inputs": {
-    "docs/index.html": "88d21128b49a911e7184e99e764d47af95d324dbed09358f71ebed1f02eedee4",
-    "validation/browser.py": "c26b56bcccb1533aaba52e8de89dcee2b5d8b44d4e0158dfd347834005418c5b"
+    "docs/index.html": "f5b5d5167c7bcc783e708bd9fd314499f7fdc9e13da8b2a38e89ceebae89f655",
+    "validation/browser.py": "6007a7d70fb1fdf1dee1410da0c24489db27b31fa9f4e896cf052aad980fd355"
   },
   "python": "3.12.12",
   "playwright": "1.66.1",
@@ -11,8 +11,8 @@
     "overview": "1317423f6d854a3b6f662c140093d64a2e8ba774939a017757c80623be54fe10",
     "bounds": "57d02c66cb8a0ade51750aad881819791cebd7bd8d13ff1518764442772116f9",
     "fourier": "83cb0e80dc3da20f30c89945b7aa6151ad553ff37c5e98186638a77b566cc7f6",
-    "placement": "e22320f123e73676faf0a8dd498ba8d624bc8149348f3947965544694e82f808",
-    "plane": "d26bb5e713ff410642eb66b33663100775febb34ddfea5996f61ff2f04c57fe1",
+    "placement": "cde645415179c669a2c368034b0c2b220179067e8ac4422cf7d23bdbcda1a668",
+    "plane": "6bcb270c98a850d7fe4427a35a7d4d6187d409eece06ecd9f48008c3334321d9",
     "heat": "ce9ea027a4d58d11902ea79154990a30a44ad511609bf755b2320693f9fe62f5",
     "feedback": "c6f8f9adf42abb76e197bbd0b33cb06c7da568ca578bf82633d1af22b5ecf3e1",
     "sensing": "fa58954b8ecebb86c0cce6746f64617b54dc10d88456d82a7dac0ba0f4028d95",
@@ -96,6 +96,36 @@
     "page-spice",
     "page-evidence"
   ],
+  "placement": {
+    "pads": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      9,
+      11,
+      14
+    ],
+    "remaining": [
+      [
+        1471,
+        282,
+        1
+      ],
+      [
+        1471,
+        84,
+        0
+      ]
+    ],
+    "at37C": [
+      1203,
+      194,
+      0
+    ],
+    "replays": 37
+  },
   "replayed": [
     "frozen-0-firstRegression",
     "frozen-0-largestBenefit",
@@ -108,7 +138,7 @@
     80.94101264032345,
     75.22202685922213
   ],
-  "seconds": 42.7790917000093,
-  "utc": "2026-12-28T22:44:48.227+00:00",
+  "seconds": 46.899875100003555,
+  "utc": "2026-12-29T12:26:15.959+00:00",
   "errors": []
 }

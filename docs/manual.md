@@ -2,6 +2,24 @@
 
 [在线工作台](https://7w0nder5.github.io/017-diegrid/) · [工程文件](../examples/reversal.json) · [电路方法](electrical.md) · [验证记录](validation.md)
 
+## 35 °C 只有一个布局达标，升到 37 °C 呢
+
+打开[八焊点布局](https://7w0nder5.github.io/017-diegrid/#pads)，四区直流负载固定为 24、21、14、9 A。16 个位置取 8 个，先保留正常压降不超过 40 mV 的布局，再检查至多一处和至多两处开路。限值为演示参数。表中峰值取所有网格节点及该档允许的全部断点组合中的最大值。
+
+| 工况 | 示例限值 | 累计合格数 | 选中布局最坏断点 | 峰值 |
+| --- | ---: | ---: | --- | ---: |
+| 正常 | 40 mV | 1,471 | 无 | 39.7561 mV |
+| 至多一处开路 | 50 mV | 282 | P9 | 49.1128 mV |
+| 至多两处开路 | 61 mV | 1 | P2、P6 | 60.7261 mV |
+
+唯一布局为 P1、P2、P4、P5、P6、P9、P11、P14。要是先截取“正常与单开路”或“正常与双开路”的二维帕累托前沿，都会把它丢掉。两种筛法各自忽略了一档约束。
+
+1. 把温度从 35 改为 37 °C。正常峰值升至 40.0546 mV，最坏双开路峰值升至 61.1820 mV。重新搜索全部布局后，无解。
+2. 恢复 35 °C，把单开路限值从 50 改为 49 mV。通过前两关的布局还剩 84 个，第三关全部淘汰。此时固定四区电流比例，总需求须降至约 67.8438 A 或更低。
+3. 恢复 50 mV，点“应用达标布局”。供电平面会改用新焊点，保存工程即可保留选址。改预算只影响本页，温度会写回工程。
+
+在命令行运行 `node cli.mjs place-limit pads 40 50 61`，或者点“预算与复核 JSON”。三项输入均为 0.001 至 800 mV 的十进制数。输出 `diegrid-placement/1` 中，`source` 保留应用前的工程，`decision` 给出布局、限值、瓶颈和剩余数量，`replay.rows` 保留每种断点的峰值、行优先节点编号、节点电流残差和功率残差。无解时 `decision.feasible` 为 `false`，仍可查看最接近限值的布局。计数采用未舍入的峰值，60.7261 mV 比临界值略低，60.7262 mV 才够。
+
 ## 多断一个焊点，会改变布局选择吗
 
 在 [八焊点布局](https://7w0nder5.github.io/017-diegrid/#pads) 中，保持温度、负载和铜层不变。分别运行 `node cli.mjs place pads` 和 `node cli.mjs place-two pads`。第二条命令同时检查完好、一个断点和两个断点。至少要有三个焊点才能做这项比较。
@@ -40,7 +58,7 @@
 | 10 谐波重建 | 改变截断阶数，与直接解比较 | 分别观察周期假设和首尾修正 |
 | 11 去耦选型 | 比较标称、九角和面积，应用元件 | 选型时保留当前是否错峰 |
 | 12 供电平面 | 切换焊点，检查局部高压降 | 静态页使用环境温度 |
-| 13 焊点布局 | 搜索同数量的所有布局 | 比较完好和单点开路的最坏值 |
+| 13 焊点布局 | 设定正常、单开路、双开路压降预算 | 检查累计合格数、电流上限和临界均温 |
 | 14 单点开路 | 逐一断开供电位置 | 每次只移除一处 |
 | 15 分层热图 | 改变热点、查看四层 | 颜色范围随当前图变化，比较时看数值 |
 | 16 温升过程 | 调节观察时长 | 瞬态与热稳态的峰值可不同 |
@@ -92,6 +110,8 @@ node cli.mjs report examples/redesign.json
 node cli.mjs parts budget
 node cli.mjs schedule recover
 node cli.mjs place pads
+node cli.mjs place-two pads
+node cli.mjs place-limit pads 40 50 61
 node cli.mjs faults open
 node cli.mjs fit extract examples/impedance.csv
 node cli.mjs replay capture examples/currents.csv

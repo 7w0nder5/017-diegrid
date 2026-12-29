@@ -10,6 +10,9 @@ DieGrid 017   |   1.0.0   |   多芯粒供电与热耦合实验台
 3. 在“验证记录”中重放工况。点击“导出”保存工程和报告。
 4. 更换工程前保存参数。示例链接不会保存编辑、外部文件或临时显示设置。
 
+选择“八个供电焊点”，保留 40、50、61 mV 三档预算。把均温从 35 改为 37 °C，
+观察唯一达标的布局如何越限。点击“预算与复核 JSON”保存限值、工程和逐项复算。
+
 操作手册在 docs/manual.md，模型说明在 docs/electrical.md。
 复现命令与局限在 docs/validation.md。MANIFEST.sha256 列出包内文件摘要。
 这是教育与研究用仿真，未针对真实封装校准。
@@ -24,6 +27,10 @@ Start with “When extra capacitance hurts”. Switch between Synchronous and
 Decoupled, compare the peak bounds with 80 mV, then load “Relocated 48 nF pair”.
 Save your project before changing examples. A link stores the example and view
 only. Keep imported files and temporary display settings separately.
+
+In “Eight supply contacts”, keep the 40, 50 and 61 mV limits and change
+ambient from 35 to 37 °C. The last layout fails. Use “Limits and replay JSON”
+to save the three budgets, source design and individual fault results.
 
 See README.en.md for examples, verification and limitations.
 With Node.js 22 or later, run node --test and node validation/audit.mjs.

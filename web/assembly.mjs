@@ -6,7 +6,7 @@ import { rankPlacements } from '../src/placement.mjs'
 import { thermalModel, solveSteady, simulateTransient } from '../src/thermal.mjs'
 import { equilibrium, feedback } from '../src/coupling.mjs'
 import { ev6 } from '../src/ev6.mjs'
-import { meshFor } from '../src/report.mjs'
+import { meshFor, placementStudy } from '../src/report.mjs'
 
 const lanes=[0,1,2,3]
 const modes=()=>L(['正常','限流','恢复','锁存'],['Normal','Limited','Recover','Latched'])
@@ -43,6 +43,44 @@ function padsTable(rows) {
   return table([L('焊点编号','Contacts'),L('正常','Intact')+' mV',L('最坏','Worst')+' mV',L('断开','Open'),''],rows.map(v=>[
     v.pads.join(' · '),F(v.peak,3),F(v.worst,3),v.missing==null?'—':'P'+v.missing,button('pads-'+v.pads.join('_'),L('应用','Apply'),'mini')]))
 }
+function padStudy(c) {
+  return c.memo('placement-two',()=>placementStudy(c.p))
+}
+export function padReport(c) {
+  const {intactLimit,singleLimit,doubleLimit}=c.ui
+  return padStudy(c).assess([intactLimit,singleLimit,doubleLimit])
+}
+function budgetCard(c) {
+  const {count,decision:d,replay,uniformAmbient:t,source:{plant}}=padReport(c)
+  const labels=L(['正常','至多一处开路','至多两处开路'],['Intact','Up to one open','Up to two opens'])
+  const fields=['intactLimit','singleLimit','doubleLimit']
+  const inputs=controls(...d.limitsMv.map((x,i)=>number(fields[i],labels[i]+' · mV',x,.001,800)),
+    number('ambient',L('环境温度','Ambient')+' · °C',plant.ambient,t.minC,t.maxC))
+  const summary=d.feasible?N(d.remaining[2])+' / '+N(count)+L(' 个布局达标',' layouts pass'):
+    L('无可行布局。下表列出最接近要求的方案。','No feasible layout. The table shows the lowest worst-case utilization.')
+  const scale=d.loadFactor===null?L('没有可表示的有限倍率','No finite scale to display'):
+    L('电流上限为当前的 ','Uniform current limit is ')+F(d.loadFactor,6)+L(' 倍',' × present current')
+  const body=table([L('工况','Cases'),L('累计合格数','Still feasible'),L('最坏断点','Worst opens'),
+    L('限值','Limit')+' mV',L('峰值','Peak')+' mV',L('余量','Slack')+' mV',L('判定','Decision')],
+    d.stages.map(s=>[
+      labels[s.upTo]+(s.binding?' '+badge(L('瓶颈','Binding')):''),N(s.remaining),
+      s.opened.map(k=>'P'+k).join(' + ')||'—',s.limitMv,F(s.peakMv,4),
+      Math.abs(s.marginMv)<.0001 && s.marginMv!==0?s.marginMv.toExponential(3):F(s.marginMv,4),
+      s.marginMv>=0?badge(L('达标','Pass'),'pass'):badge(L('越限','Over'),'fail')
+    ]))
+  const mark=d.feasible?button('pads-'+d.pads.join('_'),L('应用达标布局','Apply feasible layout'),'mini'):''
+  const amps=plant.currents.reduce((a,b)=>a+b,0)*plant.scale
+  const thermal=t.range==='partial'?L('当前电流下临界均温 ','Uniform temperature limit at this load ')+F(t.limitC,4)+' °C':
+    t.range==='none'?L('0 至 80 °C 全程无解','No feasible layout from 0 to 80 °C'):L('0 至 80 °C 全程可行','Feasible throughout 0 to 80 °C')
+  const input=L('当前总电流 ','Total current ')+F(amps,3)+' A · '+plant.pads.length+L(' 个焊点',' pads')
+  return card(L('三档压降预算 · 固定焊点数量','Three drop budgets at fixed pad count'),inputs+
+    caption(input)+note(summary+' · '+scale+' · '+thermal,d.feasible?'':'warn')+
+    '<div class="row"><p>'+L('选中焊点','Selected pads')+'　'+d.pads.join(' · ')+'</p>'+mark+'</div>'+body+
+    caption(L('每行继续筛选上一行的布局。选择最高预算占用率最小的布局。电流上限固定温度和各区电流比例，温度上限固定电流且假定铜层和接触点均温，不计自热。示例限值随本页 JSON 导出。',
+      'Each row filters the preceding set. Minimize the highest fraction of budget used. Scale currents together at fixed temperature, or vary uniform sheet and contact temperature at fixed load. No self-heating. This JSON includes the example limits.'))+
+    caption(N(replay.rows.length)+L(' 个工况逐一重建节点方程，峰值最大差异 ',' full nodal replays. Maximum peak difference ')+replay.maxErrorMv.toExponential(2)+' mV.'),
+    12,button('save-placement',L('预算与复核','Limits and replay')+' JSON','mini'))
+}
 function hotName(layer) {
   return L(['硅层','热界面层','均热层','冷却层'],['Silicon','TIM','Spreader','Cooling'])[layer]
 }
@@ -63,7 +101,7 @@ export function assemblyView(c) {
     const stats=metrics([[L('最大直流压降','Peak DC drop'),F(base.peak,3),'mV',L('环境温度下','At ambient')],
       [L('铜层损耗','Sheet loss'),F(base.sheetLoss*.001,3),'W'],
       [L('焊点损耗','Contact loss'),F(base.contactLoss*.001,3),'W'],
-      [L('最坏开路压降','Worst open'),F(faults.worst,3),'mV',faults.missing==null?'—':'P'+faults.missing,faults.worst>80?'fail':'pass']])
+      [L('当前布局最坏单开路','Current worst single open'),F(faults.worst,3),'mV',faults.missing==null?'—':'P'+faults.missing,faults.worst>80?'fail':'pass']])
     if(page==='mesh') {
       const amp=Math.max(...base.current.map(Math.abs))||1
       const arrows=sheet.edges.flatMap(([a,b],i)=>{
@@ -79,7 +117,7 @@ export function assemblyView(c) {
         card(L('恒流负载与铜层','Current demand and plate'),railInputs(plant)+hotInputs(plant)+caption(L('这里的安培值表示整区负载，乘以负载倍数。该平面与纳秒级脉冲网络采用不同的空间和时间尺度。','Region currents are multiplied by activity. This DC plate is distinct from the nanosecond pulse model.')),12,number('scale',L('负载倍数','Activity ×'),plant.scale,.1,2.5)))
     }
     if(page==='placement') {
-      const two=pads.length>=3?memo('placement-two',()=>rankPlacements(sheet,pads.length,2)):null
+      const two=pads.length>=3?padStudy(c).search:null
       const r=two?.single??memo('placement',()=>rankPlacements(sheet,pads.length))
       const prior=two?.ranking.find(v=>v.pads.join(',')===r.robust.pads.join(','))
       const comparison=two?table([L('设计目标','Design'),L('焊点','Pads'),L('最坏断点','Worst opens'),'mV'],
@@ -87,7 +125,7 @@ export function assemblyView(c) {
         caption(L('两种方案都复核完好、单开路和双开路。相同剩余焊点共用一次求解。','Both designs face intact, single and double outages. Each surviving set is solved once.'))+
         caption(N(two.cases)+L(' 个工况，',' cases, ')+N(two.solves)+L(' 次求解',' solves')):
         note(L('比较双开路需要至少三个焊点。','Use at least three contacts for double outages.'))
-      return stats+grid(card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
+      return grid(two?budgetCard(c):'',card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
         caption(L('每种布局均复算完整供电和每一个单点开路。相近点合并显示。','Every layout is evaluated intact and with every individual contact open. Nearby plot points are merged.')),7,badge(N(r.count)+' × '+(pads.length+1))),
         card(L('最优方案对照','Best layouts'),bars([[L('正常最优','Intact optimum'),r.nominal.peak],[L('其最坏开路','Its worst open'),r.nominal.worst,palette[2]],[L('容错最优','Fault optimum'),r.robust.peak],[L('其最坏开路','Its worst open'),r.robust.worst,palette[2]]],'mV')+
           note(L('采用容错最优方案，最坏压降降低 ','Minimax placement reduces worst drop by ')+F(r.nominal.worst-r.robust.worst,3)+' mV'+L('，完整供电压降增加 ',' and increases intact drop by ')+F(r.robust.peak-r.nominal.peak,3)+' mV.')+go('mesh',L('调整焊点数量','Change pad count')),5),

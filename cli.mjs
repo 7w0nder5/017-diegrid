@@ -5,20 +5,20 @@ import { cases, preset, readProject, writeProject, switches } from './src/projec
 import { pulseRun, pulseNetwork, pulseDesign } from './src/pulse.mjs'
 import { replayCurrents, waveformCsv, currentCsv, encodeRows, parseMeasurements } from './src/data.mjs'
 import { identify } from './src/identify.mjs'
-import { summary, railSummary, meshFor } from './src/report.mjs'
+import { summary, railSummary, meshFor, placementStudy } from './src/report.mjs'
 import { peakBounds } from './src/enclosure.mjs'
 import { rankParts } from './src/parts.mjs'
 import { spectrum } from './src/impedance.mjs'
 import { maxGap, searchSchedule, replaySchedule } from './src/schedule.mjs'
 import { harmonics } from './src/spectral.mjs'
 import { analyzePads, sheetBasis, solveMesh } from './src/mesh.mjs'
-import { rankPlacements } from './src/placement.mjs'
+import { rankPlacements, placementLimits } from './src/placement.mjs'
 import { equilibrium, feedback } from './src/coupling.mjs'
 import { memoryWords, outputWords, frameCsv } from './src/hardware.mjs'
 import { spiceDeck } from './src/spice.mjs'
 import { thermalReplay } from './src/probes.mjs'
 
-const usage=`DieGrid 1.0 | node cli.mjs ACTION [PROJECT] [INPUT]
+const usage=`DieGrid 1.0 | node cli.mjs ACTION [PROJECT] [INPUT ...]
 list                         example metadata including IDs and default views
 project ID                   export JSON
 seed UINT32                  generate JSON from a reproducible seed
@@ -28,6 +28,8 @@ bound PROJECT                refine active strategy at 0.625 ps
 parts PROJECT                nominal and nine-corner capacitor rankings
 place PROJECT                exhaust all placements at fixed pad count
 place-two PROJECT            include all pairs of open contacts (at least 3 pads)
+place-limit PROJECT L0 L1 L2 screen layouts and replay the best load margin under
+                             limits for up to 0, 1, 2 opens (0.001 to 800 mV)
 faults PROJECT               individual contact outages
 fixed PROJECT                steady electrothermal iteration
 schedule PROJECT             compare launch orders
@@ -57,7 +59,8 @@ function run(args) {
     check(args.length===1,'list takes no arguments')
     return cases
   }
-  check(args.length===(['fit','replay'].includes(action)?3:2),'Argument count. Use --help')
+  const count=action==='place-limit'?5:['fit','replay'].includes(action)?3:2
+  check(args.length===count,'Argument count. Use --help')
   if(action==='seed') {
     check(/^(0|[1-9]\d{0,9})$/.test(file),'Expected decimal seed')
     return writeProject({...preset(),draw:pulseDesign(Number(file))})
@@ -73,6 +76,13 @@ function run(args) {
     case 'rails':return railSummary(draw)
     case 'bound':return peakBounds(draw,focus.strategy,{split:32})
     case 'parts':return rankParts(draw,{budget:focus.budget,spread})
+    case 'place-limit': {
+      const limits=placementLimits(args.slice(2).map(value=>{
+        check(/^\d+(?:\.\d+)?$/.test(value),'Expected decimal mV')
+        return Number(value)
+      }))
+      return placementStudy(p).assess(limits)
+    }
     case 'place':
     case 'place-two': {
       const {ranking,single,...result}=rankPlacements(meshFor(plant),plant.pads.length,action==='place'?1:2)

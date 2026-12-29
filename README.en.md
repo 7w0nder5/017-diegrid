@@ -1,7 +1,5 @@
 # DieGrid · Chiplet power integrity and electrothermal lab
 
-Run `node cli.mjs place-two pads` to compare intact, single-open and double-open supply layouts. In this DC model a change of two pad locations cuts the worst double-open drop from 61.709 to 60.127 mV while adding 3.726 mV to the intact peak. The search evaluates 476,190 cases using 32,318 distinct surviving sets.
-
 [Open the lab](https://7w0nder5.github.io/017-diegrid/?lang=en) · [Offline release](https://github.com/7w0nder5/017-diegrid/releases/latest) · [中文](README.md)
 
 **Can two more decoupling capacitors push a rail over its droop limit?** The starting design draws the same integrated charge in all four runs. Its DC drop remains close to 16.29 mV. Yet the transient peak rises from about 77.91 mV to 85.80 mV after adding two capacitor branches. A different pair of 48 nF parts at ports 1 and 2 brings the peak down to about 53.71 mV. Placement, capacitance and parasitics all change in that last comparison.
@@ -28,6 +26,14 @@ Cross capacitor placement with switching timing in four runs. Verify equal charg
 
 In the [web app](https://7w0nder5.github.io/017-diegrid/?lang=en), press `/` or select the search icon. Search in English or Chinese, then use the arrow keys and `Enter`. Switching views keeps your data. Built-in examples open in a separate tab.
 
+## Why does a 2 °C rise rule out every layout?
+
+In [Pad placement](https://7w0nder5.github.io/017-diegrid/?lang=en#pads), keep the 68 A demand and use example budgets of 40, 50 and 61 mV for zero, up to one and up to two opens. At 35 °C the successive filters leave 1,471, 282 and just **one** of 12,870 layouts. Its contacts are 1, 2, 4, 5, 6, 9, 11 and 14. Neither two-dimensional Pareto frontier contains this solution. A layout with a better intact and double-open peak can still fail the single-open limit.
+
+Increase ambient temperature to 37 °C. Opening P2 and P6 now gives 61.1820 mV. No layout passes. At the original 35 °C, tightening the single-open budget to 49 mV also rules out every layout. In that case the maximum proportional demand falls to 67.8438 A. The model holds the four current ratios fixed. The 36.2015 °C crossover at the original limits assumes uniform linear resistance drift and excludes self-heating.
+
+Use `node cli.mjs place-limit pads 40 50 61` or save **Limits and replay JSON**. The report contains the source project, limits, remaining counts, chosen pads and 37 direct nodal solves. Only a feasible layout can be applied from this panel. When no layout passes, the report still shows the smallest worst-case budget utilization and the necessary load reduction. The [independent regression](tests/placement.test.mjs) checks the full set of 476,190 cases with 32,318 distinct grounded sheets.
+
 ## Which peak should I use?
 
 Run `node cli.mjs rails reversal`. For `bank`, the sampled midpoint result is about 85.73 mV. The continuous peak lies within 85.798–85.805 mV. Both exceed 80 mV. Refine the step if the budget falls between `lower` and `upper`.
@@ -46,7 +52,7 @@ Choose one of 23 editable experiments, then explore the 25 views. Focus a graph 
 | [Launch order](https://7w0nder5.github.io/017-diegrid/?lang=en#recover) | Move through the schedule ranking | The best order and spacing at fixed charge |
 | [Transfer impedance](https://7w0nder5.github.io/017-diegrid/?lang=en#transfer) | Choose a drive and a sense port | Self and transfer paths on a shared rail |
 | [Component selection](https://7w0nder5.github.io/017-diegrid/?lang=en#budget) | Adjust area and install a part pair | Nominal peak, worst of nine corners and independent tolerances |
-| [Pad placement](https://7w0nder5.github.io/017-diegrid/?lang=en#pads) | Compare eight-contact layouts | Intact droop and the most damaging single open |
+| [Pad placement](https://7w0nder5.github.io/017-diegrid/?lang=en#pads) | Adjust the three budgets or ambient temperature | Feasible counts, maximum DC load and the limiting fault |
 | [Protection](https://7w0nder5.github.io/017-diegrid/?lang=en#protect) | Run the same plant with and without limiting | Service, loss, thermal storage, violations and recovery |
 | [Thermal sensing](https://7w0nder5.github.io/017-diegrid/?lang=en#ev6/sensors) | Lose a sensor and vary the smoothing penalty | Reconstruction error and negative estimates |
 | [Measurement fitting](https://7w0nder5.github.io/017-diegrid/?lang=en#extract) | Import complex impedance | Held-out frequencies, effective rank and time-domain response |
@@ -71,6 +77,9 @@ node cli.mjs list
 node cli.mjs rails reversal
 node cli.mjs report examples/protect.json
 node cli.mjs schedule recover
+node cli.mjs place-two pads
+node cli.mjs place-limit pads 40 50 61
+node --test tests/placement.test.mjs
 node cli.mjs replay capture examples/currents.csv
 node cli.mjs fit extract examples/impedance.csv
 node cli.mjs sensors ev6
