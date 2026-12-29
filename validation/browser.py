@@ -186,6 +186,20 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     assert trial['decision']['remaining']==[1471,282,1]
     assert trial['decision']['feasible'] and len(trial['replay']['rows'])==37
     assert trial['replay']['maxErrorMv']<1e-7
+    shifted=json.loads(save('pair'))
+    assert shifted['decision']['remaining']==[1170,175,0]
+    assert shifted['endpoints']['B']['remaining'][-1]==5
+    assert shifted['replay']['midpointErrorMv']<1e-9
+    assert '16.4573%' in pg.locator('#view').inner_text()
+    click('pair-io')
+    io=json.loads(save('pair'))
+    assert io['decision']['remaining']==[1236,163,1]
+    assert io['decision']['pads']==selected and io['retainA']['fractionB']==1
+    assert io['decision']['stages'][2]['endpoint']=='B'
+    click('pair-compute')
+    assert json.loads(save('pair'))==shifted
+    report['placementPair']={'shared':[r['decision']['remaining'][-1] for r in [shifted,io]],
+                             'replays':len(io['replay']['rows'])}
     edit('singleLimit',49)
     tight=json.loads(save('placement'))
     assert tight['decision']['remaining']==[1471,84,0] and not tight['decision']['feasible']

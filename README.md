@@ -10,6 +10,10 @@ DieGrid 让你从这条波形出发，追查端口耦合、比较时序与器件
 
 运行 `node cli.mjs place-limit pads 40 50 61`，查看筛选过程和选中布局的 37 次独立节点复算。这里的限值是示例，临界温度 36.2015 °C 仅适用于固定电流、均匀温度和线性电阻温漂的直流模型。[操作与反例](docs/manual.md) · [独立枚举测试](tests/placement.test.mjs)
 
+**总电流同为 68 A，能沿用这套焊点吗？** 在[焊点布局](https://7w0nder5.github.io/017-diegrid/#pads)把 2 A 从计算 A 移到计算 B。原负载有 1 种布局达标，新负载有 5 种，交集为空。原布局只能转移约 0.3291 A，继续移动会在 P2 和 P6 同时开路时越过 61 mV。若把 2 A 移到 I/O，原布局可以覆盖整段变化。
+
+运行 `node cli.mjs place-pair pads 40 50 61 22 23 14 9`，再把末四项改为 `22 21 14 11`。两次都在同一组焊点上检查三个限值，报告包含各档最坏负载、断点、节点和余量。[原理和适用条件](docs/manual.md) · [独立枚举两组负载的 952,380 个工况](tests/placement.test.mjs)
+
 [![四芯粒供电与电源轨波形](docs/overview.png)](https://7w0nder5.github.io/017-diegrid/#reversal)
 
 **[iCEBreaker 四路保护逻辑](fpga/README.md)** · 对照欠压、过热、故障锁存与恢复。128 拍共 512 个通道周期的 RTL 和综合后网表输出均与参考模型一致。已生成位流，尚未上板。外部逐周期记录可用 `node tools/guard-capture.mjs capture.json` [核对](tests/guard-measurement.test.mjs)。一致、失配和无效输入的退出码分别为 0、1、2。

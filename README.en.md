@@ -34,6 +34,14 @@ Increase ambient temperature to 37 °C. Opening P2 and P6 now gives 61.1820 mV. 
 
 Use `node cli.mjs place-limit pads 40 50 61` or save **Limits and replay JSON**. The report contains the source project, limits, remaining counts, chosen pads and 37 direct nodal solves. Only a feasible layout can be applied from this panel. When no layout passes, the report still shows the smallest worst-case budget utilization and the necessary load reduction. The [independent regression](tests/placement.test.mjs) checks the full set of 476,190 cases with 32,318 distinct grounded sheets.
 
+## Can one layout cover two 68 A workloads?
+
+Run `node cli.mjs place-pair pads 40 50 61 22 23 14 9` or open [Pad placement](https://7w0nder5.github.io/017-diegrid/?lang=en#pads). Moving 2 A from compute A to compute B leaves five valid layouts at the second endpoint. None coincides with the sole original solution. The smallest worst-case utilization is **100.6503%**, with P13 open under the original load. Keeping the original optimum allows a shift of only 0.3291 A before opening P2 and P6 reaches 61 mV.
+
+Replace the last four arguments with `22 21 14 11` to move 2 A to I/O. One layout covers both loads and every mixture in between. The limiting drop is 60.8469 mV with P2 and P6 open. Both sets of four regional currents use the project's activity multiplier.
+
+For each fixed outage the conductance matrix stays constant. Every node's drop is affine in the load mixture. The maximum over nodes is convex, so both endpoints bound every interior peak even when the hottest node changes. The report includes 37 independent direct solves at each endpoint and at the midpoint, checking all 256 cells. The [regression](tests/placement.test.mjs) also enumerates all 952,380 endpoint cases for the first pair. These results assume fixed temperature, resistances and hotspot shares. They do not cover self-heating or independently varying regional currents outside this line segment.
+
 ## Which peak should I use?
 
 Run `node cli.mjs rails reversal`. For `bank`, the sampled midpoint result is about 85.73 mV. The continuous peak lies within 85.798–85.805 mV. Both exceed 80 mV. Refine the step if the budget falls between `lower` and `upper`.

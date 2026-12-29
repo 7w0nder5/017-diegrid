@@ -1,8 +1,8 @@
 {
-  "startUtc": "2026-12-29T12:25:29.059+00:00",
+  "startUtc": "2026-12-29T13:25:52.725+00:00",
   "inputs": {
-    "docs/index.html": "f5b5d5167c7bcc783e708bd9fd314499f7fdc9e13da8b2a38e89ceebae89f655",
-    "validation/browser.py": "6007a7d70fb1fdf1dee1410da0c24489db27b31fa9f4e896cf052aad980fd355"
+    "docs/index.html": "5d880054cd36818fdaa992902fea0c049b0512fd2e57f05024efffc6e8858573",
+    "validation/browser.py": "20eeed9c180f36262d9dbdb6ef351c661d653566df8841045456fe13e0f8306c"
   },
   "python": "3.12.12",
   "playwright": "1.66.1",
@@ -11,8 +11,8 @@
     "overview": "1317423f6d854a3b6f662c140093d64a2e8ba774939a017757c80623be54fe10",
     "bounds": "57d02c66cb8a0ade51750aad881819791cebd7bd8d13ff1518764442772116f9",
     "fourier": "83cb0e80dc3da20f30c89945b7aa6151ad553ff37c5e98186638a77b566cc7f6",
-    "placement": "cde645415179c669a2c368034b0c2b220179067e8ac4422cf7d23bdbcda1a668",
-    "plane": "6bcb270c98a850d7fe4427a35a7d4d6187d409eece06ecd9f48008c3334321d9",
+    "placement": "c7a3ee7c90a31ee9a95a793be5bda9552ba5edb23eda8b6abc7ee2bc3c0d8a2c",
+    "plane": "37453a167be67673b841a91de9b9b953ba4db4ff765ad57fff1a1225c3d54fad",
     "heat": "ce9ea027a4d58d11902ea79154990a30a44ad511609bf755b2320693f9fe62f5",
     "feedback": "c6f8f9adf42abb76e197bbd0b33cb06c7da568ca578bf82633d1af22b5ecf3e1",
     "sensing": "fa58954b8ecebb86c0cce6746f64617b54dc10d88456d82a7dac0ba0f4028d95",
@@ -96,6 +96,13 @@
     "page-spice",
     "page-evidence"
   ],
+  "placementPair": {
+    "shared": [
+      0,
+      1
+    ],
+    "replays": 37
+  },
   "placement": {
     "pads": [
       1,
@@ -138,7 +145,7 @@
     80.94101264032345,
     75.22202685922213
   ],
-  "seconds": 46.899875100003555,
-  "utc": "2026-12-29T12:26:15.959+00:00",
+  "seconds": 49.82449590000033,
+  "utc": "2026-12-29T13:26:42.549+00:00",
   "errors": []
 }

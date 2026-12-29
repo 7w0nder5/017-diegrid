@@ -50,6 +50,34 @@ export function padReport(c) {
   const {intactLimit,singleLimit,doubleLimit}=c.ui
   return padStudy(c).assess([intactLimit,singleLimit,doubleLimit])
 }
+export function pairReport(c) {
+  const {intactLimit,singleLimit,doubleLimit}=c.ui
+  return padStudy(c).across([intactLimit,singleLimit,doubleLimit],lanes.map(i=>c.ui['alt'+i]))
+}
+function pairCard(c) {
+  const {decision:d,endpoints:{A,B},replay,retainA,alternateCurrents:b}=pairReport(c)
+  const {currents:a,scale}=c.p.plant
+  const amps=v=>F(v.reduce((s,x)=>s+x,0)*scale,3)+' A'
+  const fields=controls(...b.map((v,i)=>number('alt'+i,'B · '+port(i)+' · A',v,0,80)))
+  const presets=button('pair-compute','B = [22, 23, 14, 9]','mini')+' '+button('pair-io','B = [22, 21, 14, 11]','mini')
+  const mark=d.feasible?button('pads-'+d.pads.join('_'),L('应用联合布局','Apply joint layout'),'mini'):''
+  const text=d.feasible?L('同一布局覆盖所有混合负载','One layout covers every mixture'):
+    L('没有共同布局。下表列出最大占用率最低的方案','No shared layout. The table shows the smallest worst-case utilization')
+  const cases=table([L('最多开路数','Max opens'),L('仅 A','A only'),L('仅 B','B only'),L('共同达标','Both'),
+    L('最坏负载','Worst load'),L('断点','Open'),L('节点','Cell'),'mV',L('预算占用率','Budget used')],
+    d.stages.map((s,i)=>[i,N(A.remaining[i]),N(B.remaining[i]),N(s.remaining),s.endpoint,
+      s.opened.map(k=>'P'+k).join(' + ')||'—',s.site,F(s.peakMv,4),
+      badge(percent(s.peakMv/s.limitMv,4),s.marginMv<0?'fail':'pass')+(s.binding?' '+L('瓶颈','Binding'):'')]))
+  const transfer=retainA?L('保留 A 最优布局，B 的占比可从 0 提高到 ','Keep the A optimum and increase the B share from 0 to ')+percent(retainA.fractionB,4):
+    L('负载 A 已无解。','No layout passes load A.')
+  return card(L('负载改变后还能用同一布局吗？','Can both loads share one layout?'),
+    caption('A = ['+a.join(', ')+'] · '+L('两组区域电流共用负载倍数 ','Both use the same activity factor ')+scale+
+      ' · A → '+amps(a)+' · B → '+amps(b))+fields+presets+
+    note(text+' · '+d.pads.join(' · ')+' '+mark,d.feasible?'':'warn')+cases+caption(transfer)+
+    caption(L('混合负载 (1−t)A + tB。固定温度、电阻、热点占比和断点时，节点压降随 t 线性变化，峰值受两个端点约束。选中布局逐个断点重算，中点节点最大误差 ',
+      'Mix (1−t)A + tB. With temperature, resistances, hotspot fractions and outages fixed, each node varies linearly. The endpoints bound the peak. Direct midpoint checks across all outages give a maximum nodal error of ')+replay.midpointErrorMv.toExponential(2)+' mV.'),
+    12,button('save-pair',L('两组负载与复核','Load pair and replay')+' JSON','mini'))
+}
 function budgetCard(c) {
   const {count,decision:d,replay,uniformAmbient:t,source:{plant}}=padReport(c)
   const labels=L(['正常','至多一处开路','至多两处开路'],['Intact','Up to one open','Up to two opens'])
@@ -125,7 +153,7 @@ export function assemblyView(c) {
         caption(L('两种方案都复核完好、单开路和双开路。相同剩余焊点共用一次求解。','Both designs face intact, single and double outages. Each surviving set is solved once.'))+
         caption(N(two.cases)+L(' 个工况，',' cases, ')+N(two.solves)+L(' 次求解',' solves')):
         note(L('比较双开路需要至少三个焊点。','Use at least three contacts for double outages.'))
-      return grid(two?budgetCard(c):'',card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
+      return grid(two?budgetCard(c)+pairCard(c):'',card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
         caption(L('每种布局均复算完整供电和每一个单点开路。相近点合并显示。','Every layout is evaluated intact and with every individual contact open. Nearby plot points are merged.')),7,badge(N(r.count)+' × '+(pads.length+1))),
         card(L('最优方案对照','Best layouts'),bars([[L('正常最优','Intact optimum'),r.nominal.peak],[L('其最坏开路','Its worst open'),r.nominal.worst,palette[2]],[L('容错最优','Fault optimum'),r.robust.peak],[L('其最坏开路','Its worst open'),r.robust.worst,palette[2]]],'mV')+
           note(L('采用容错最优方案，最坏压降降低 ','Minimax placement reduces worst drop by ')+F(r.nominal.worst-r.robust.worst,3)+' mV'+L('，完整供电压降增加 ',' and increases intact drop by ')+F(r.robust.peak-r.nominal.peak,3)+' mV.')+go('mesh',L('调整焊点数量','Change pad count')),5),

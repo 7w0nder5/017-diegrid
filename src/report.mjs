@@ -2,8 +2,8 @@ import { pulseRun, pulseNetwork, strategies } from './pulse.mjs'
 import { refinePeak } from './enclosure.mjs'
 import { spectrum, impedance, phasors } from './impedance.mjs'
 import { searchSchedule, maxGap } from './schedule.mjs'
-import { plate, solveMesh, sheetBasis, analyzePads } from './mesh.mjs'
-import { rankPlacements, screenPlacements, replayPlacement } from './placement.mjs'
+import { plate, solveMesh, sheetBasis, analyzePads, fourValues } from './mesh.mjs'
+import { rankPlacements, screenPlacements, replayPlacement, pairedRanking, replayPair, transferLimit } from './placement.mjs'
 import { feedback, equilibrium } from './coupling.mjs'
 import { switches, validateProject } from './project.mjs'
 
@@ -33,9 +33,29 @@ export function placementStudy(project) {
     const replay=replayPlacement(sheet,decision)
     const {count,cases,solves}=search
     const uniformAmbient=ambientRange(source.plant,decision.utilization)
-    return {schema:'diegrid-placement/1',source,count,cases,solves,decision,uniformAmbient,replay}
+    return {schema:'diegrid-placement/1',source:structuredClone(source),count,cases,solves,decision,uniformAmbient,replay}
   }
-  return {search,assess}
+  // Retain just the last load pair so budget edits need no new enumeration.
+  let pair
+  function across(limits,alternate) {
+    const currents=fourValues(alternate,0,80,'Regional currents (A)')
+    const A=screenPlacements(search,limits)
+    const same=other=>currents.every((v,i)=>v===other[i])
+    if(!pair || !same(pair.currents)) {
+      const second=meshFor({...source.plant,currents})
+      const b=same(source.plant.currents)?search:rankPlacements(second,sheet.pads.length,2)
+      const midpoint=meshFor({...source.plant,currents:currents.map((v,i)=>(v+source.plant.currents[i])/2)})
+      pair={currents,second,midpoint,b,joint:pairedRanking(search,b)}
+    }
+    const B=screenPlacements(pair.b,limits)
+    const decision=screenPlacements(pair.joint,limits)
+    const replay=replayPair(sheet,pair.second,pair.midpoint,decision)
+    const retainA=transferLimit(sheet,pair.second,A,pair.joint)
+    return {schema:'diegrid-placement-pair/1',source:structuredClone(source),alternateCurrents:currents.slice(),
+      count:search.count,cases:2*search.cases,solves:search.solves+(pair.b===search?0:pair.b.solves),
+      endpoints:{A,B},decision,replay,retainA}
+  }
+  return {search,assess,across}
 }
 export function railSummary(draw) {
   return strategies.map(strategy=>{

@@ -20,6 +20,21 @@
 
 在命令行运行 `node cli.mjs place-limit pads 40 50 61`，或者点“预算与复核 JSON”。三项输入均为 0.001 至 800 mV 的十进制数。输出 `diegrid-placement/1` 中，`source` 保留应用前的工程，`decision` 给出布局、限值、瓶颈和剩余数量，`replay.rows` 保留每种断点的峰值、行优先节点编号、节点电流残差和功率残差。无解时 `decision.feasible` 为 `false`，仍可查看最接近限值的布局。计数采用未舍入的峰值，60.7261 mV 比临界值略低，60.7262 mV 才够。
 
+## 同为 68 A，负载迁移多少就得改布局
+
+在焊点布局页保留三档预算，A 采用工程里的四区电流。B 可以独立输入，每项 0 至 80 A。两组都要乘以工程中的负载倍数。点两个 B 示例切换迁移方向，再保存“两组负载与复核 JSON”。
+
+| B 的四区电流（A） | 仅 A 达标 | 仅 B 达标 | 共同达标 | 最大预算占用率最低的布局及其瓶颈 |
+|---|---:|---:|---:|---|
+| 22、23、14、9 | 1 | 5 | 0 | 1、2、4、5、6、10、11、13。A 下 P13 断开，50.3252 mV 超过 50 mV |
+| 22、21、14、11 | 1 | 5 | 1 | 1、2、4、5、6、9、11、14。B 下 P2、P6 断开，60.8469 mV 低于 61 mV |
+
+第一行的 A 最优布局在 P2、P6 断开时，节点 15 从 60.7261 mV 升至 62.3902 mV。将每个节点、每个断点的压降约束逐一与区间 0 ≤ t ≤ 1 取交集，得到 B 最大占比 16.4573%。所以原布局能从计算 A 向计算 B 挪约 0.3291 A。该比例描述原布局，表中的瓶颈描述联合优化结果。
+
+固定断点后，温度、电阻和热点占比保持不变。设区域负载为 (1−t)A + tB，节点方程右端随 t 线性变化，系数矩阵不变。每个节点的压降都等于两端的加权平均。取全板最大值后得到凸函数，峰值可能换位置，两端峰值的平均只能给出中点上界。不能用该推导判断带自热反馈的负载或四个区域独立变化的情形。
+
+`diegrid-placement-pair/1` 的 `endpoints` 分别给出两端各自最优布局，`decision` 要求二者使用相同焊点，`retainA` 描述沿用 A 的最优布局时首次碰限的位置，若 A 无解则为 `null`。`replay.rows` 对联合选中的布局逐一重建 A、B 及中点的节点方程，`midpointErrorMv` 比较所有节点的中点压降与两端插值。中点复算用于检查模型实现，连续区间的保证来自上述凸性。
+
 ## 多断一个焊点，会改变布局选择吗
 
 在 [八焊点布局](https://7w0nder5.github.io/017-diegrid/#pads) 中，保持温度、负载和铜层不变。分别运行 `node cli.mjs place pads` 和 `node cli.mjs place-two pads`。第二条命令同时检查完好、一个断点和两个断点。至少要有三个焊点才能做这项比较。
@@ -112,6 +127,8 @@ node cli.mjs schedule recover
 node cli.mjs place pads
 node cli.mjs place-two pads
 node cli.mjs place-limit pads 40 50 61
+node cli.mjs place-pair pads 40 50 61 22 23 14 9
+node cli.mjs place-pair pads 40 50 61 22 21 14 11
 node cli.mjs faults open
 node cli.mjs fit extract examples/impedance.csv
 node cli.mjs replay capture examples/currents.csv

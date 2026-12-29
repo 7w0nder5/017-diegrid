@@ -18,6 +18,7 @@ export function verifyScreens(screen,timing) {
   assert.deepEqual(screen.sweeps,sweeps)
   assert.deepEqual(screen.cases,cases.map(c=>c.id))
   assert.deepEqual(screen.placement,{pads:[1,2,4,5,6,9,11,14],remaining:[[1471,282,1],[1471,84,0]],at37C:[1203,194,0],replays:37})
+  assert.deepEqual(screen.placementPair,{shared:[0,1],replays:37})
   assert.deepEqual(Object.keys(screen.shots).sort(),captures.slice().sort())
   for(const key of captures) assert.match(screen.shots[key],/^[0-9a-f]{64}$/)
   const replayed=[]

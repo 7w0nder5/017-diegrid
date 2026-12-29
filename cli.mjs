@@ -11,7 +11,7 @@ import { rankParts } from './src/parts.mjs'
 import { spectrum } from './src/impedance.mjs'
 import { maxGap, searchSchedule, replaySchedule } from './src/schedule.mjs'
 import { harmonics } from './src/spectral.mjs'
-import { analyzePads, sheetBasis, solveMesh } from './src/mesh.mjs'
+import { analyzePads, sheetBasis, solveMesh, fourValues } from './src/mesh.mjs'
 import { rankPlacements, placementLimits } from './src/placement.mjs'
 import { equilibrium, feedback } from './src/coupling.mjs'
 import { memoryWords, outputWords, frameCsv } from './src/hardware.mjs'
@@ -30,6 +30,9 @@ place PROJECT                exhaust all placements at fixed pad count
 place-two PROJECT            include all pairs of open contacts (at least 3 pads)
 place-limit PROJECT L0 L1 L2 screen layouts and replay the best load margin under
                              limits for up to 0, 1, 2 opens (0.001 to 800 mV)
+place-pair PROJECT L0 L1 L2 I0 I1 I2 I3
+                             require the same layout for both loads and all mixes
+                             I0..I3 are the second load in A before activity scaling
 faults PROJECT               individual contact outages
 fixed PROJECT                steady electrothermal iteration
 schedule PROJECT             compare launch orders
@@ -59,7 +62,7 @@ function run(args) {
     check(args.length===1,'list takes no arguments')
     return cases
   }
-  const count=action==='place-limit'?5:['fit','replay'].includes(action)?3:2
+  const count=action==='place-pair'?9:action==='place-limit'?5:['fit','replay'].includes(action)?3:2
   check(args.length===count,'Argument count. Use --help')
   if(action==='seed') {
     check(/^(0|[1-9]\d{0,9})$/.test(file),'Expected decimal seed')
@@ -76,12 +79,18 @@ function run(args) {
     case 'rails':return railSummary(draw)
     case 'bound':return peakBounds(draw,focus.strategy,{split:32})
     case 'parts':return rankParts(draw,{budget:focus.budget,spread})
-    case 'place-limit': {
-      const limits=placementLimits(args.slice(2).map(value=>{
+    case 'place-limit':
+    case 'place-pair': {
+      const limits=placementLimits(args.slice(2,5).map(value=>{
         check(/^\d+(?:\.\d+)?$/.test(value),'Expected decimal mV')
         return Number(value)
       }))
-      return placementStudy(p).assess(limits)
+      if(action==='place-limit') return placementStudy(p).assess(limits)
+      const amps=fourValues(args.slice(5).map(value=>{
+        check(/^\d+(?:\.\d+)?$/.test(value),'Expected decimal A')
+        return Number(value)
+      }),0,80,'Regional currents (A)')
+      return placementStudy(p).across(limits,amps)
     }
     case 'place':
     case 'place-two': {
